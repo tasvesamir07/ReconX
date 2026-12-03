@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -83,6 +83,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // Shell UI states
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   const fetchPendingQueue = async () => {
@@ -140,6 +141,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!mobileMenuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    mobileDrawerRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileMenuOpen(false);
     };
@@ -672,8 +674,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-in"
             onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
           />
-          <div className="drawer-enter relative w-80 max-w-full h-full flex flex-col z-10 bg-[#121214] border-r border-white/10 shadow-2xl">
+          <div
+            id="mobile-nav-drawer"
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            tabIndex={-1}
+            className="drawer-enter relative w-80 max-w-full h-full flex flex-col z-10 bg-[#121214] border-r border-white/10 shadow-2xl focus:outline-none"
+          >
             <SidebarContent />
           </div>
         </div>
@@ -688,6 +699,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5"
               aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
               <Menu className="w-5 h-5" />
             </button>
