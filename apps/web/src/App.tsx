@@ -1,9 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/auth/AuthContext";
+import { AuthorizationsPage } from "@/pages/AuthorizationsPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { ModeratorPage } from "@/pages/ModeratorPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SystemErrorPage } from "@/pages/SystemErrorPage";
 import { ThemeProvider } from "@/theme/ThemeProvider";
@@ -19,6 +21,8 @@ export function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard/authorizations" element={<AuthorizationsPage />} />
+            <Route path="/dashboard/moderator" element={<ModeratorPage />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route
               path="/403"

@@ -168,6 +168,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Authorizations
+         * @description List authorizations owned by caller (or all if Moderator).
+         */
+        get: operations["list_authorizations_api_v1_authorizations_get"];
+        put?: never;
+        /**
+         * Create Authorization
+         * @description Upload an authorization letter and submit scope for Moderator review.
+         */
+        post: operations["create_authorization_api_v1_authorizations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/authorizations/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Signed Letter
+         * @description Download encrypted letter via short-lived HMAC signed URL + RBAC ownership check.
+         */
+        get: operations["download_signed_letter_api_v1_authorizations_files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Approved Domains
+         * @description List approved domains owned by caller (or all if Moderator).
+         */
+        get: operations["list_approved_domains_api_v1_domains_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderator/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Review Queue
+         * @description Moderator-only: list pending and needs_info authorizations ordered oldest first (SLA).
+         */
+        get: operations["get_review_queue_api_v1_moderator_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderator/authorizations/{auth_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Authorization
+         * @description Moderator-only: approve, request_info, or reject an authorization letter (Admin blocked).
+         */
+        post: operations["review_authorization_api_v1_moderator_authorizations__auth_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderator/domains/{domain_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Domain
+         * @description Moderator-only: revoke an approved domain and cancel active scans.
+         */
+        post: operations["revoke_domain_api_v1_moderator_domains__domain_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -212,6 +336,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ApprovedDomainPublic */
+        ApprovedDomainPublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Authorization Id
+             * Format: uuid
+             */
+            authorization_id: string;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Domain */
+            domain: string;
+            /** Allowed Paths */
+            allowed_paths: string[];
+            /** Allowed Ports */
+            allowed_ports: number[];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** AuditChainVerifyResponse */
         AuditChainVerifyResponse: {
             /** Valid */
@@ -249,6 +409,98 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * AuthStatus
+         * @enum {string}
+         */
+        AuthStatus: "pending" | "needs_info" | "approved" | "rejected" | "revoked" | "expired";
+        /** AuthorizationPublic */
+        AuthorizationPublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /**
+             * Letter File Id
+             * Format: uuid
+             */
+            letter_file_id: string;
+            /** Submitted Company */
+            submitted_company: string;
+            /** Submitted Signer */
+            submitted_signer: string;
+            /** Submitted Domains */
+            submitted_domains: string[];
+            /** Submitted Paths */
+            submitted_paths: string[];
+            /** Ai Extracted */
+            ai_extracted: {
+                [key: string]: unknown;
+            } | null;
+            status: components["schemas"]["AuthStatus"];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewer Note */
+            reviewer_note: string | null;
+            /** Expires At */
+            expires_at: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Signed Letter Url */
+            signed_letter_url?: string | null;
+        };
+        /** Body_create_authorization_api_v1_authorizations_post */
+        Body_create_authorization_api_v1_authorizations_post: {
+            /** Submitted Company */
+            submitted_company: string;
+            /** Submitted Signer */
+            submitted_signer: string;
+            /** Submitted Domains */
+            submitted_domains: string;
+            /**
+             * Submitted Paths
+             * @default /
+             */
+            submitted_paths: string;
+            /**
+             * Letter
+             * Format: binary
+             */
+            letter: string;
+        };
+        /** DomainRevokeRequest */
+        DomainRevokeRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /** DomainRevokeResponse */
+        DomainRevokeResponse: {
+            /**
+             * Domain Id
+             * Format: uuid
+             */
+            domain_id: string;
+            /** Domain */
+            domain: string;
+            /**
+             * Revoked At
+             * Format: date-time
+             */
+            revoked_at: string;
+            /** Cancelled Scans */
+            cancelled_scans: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -384,6 +636,27 @@ export interface components {
             password: string;
             /** Totp Code */
             totp_code: string;
+        };
+        /** ModeratorReviewRequest */
+        ModeratorReviewRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "request_info" | "reject";
+            /** Reviewer Note */
+            reviewer_note: string;
+            /** Approved Domains */
+            approved_domains?: string[];
+            /** Allowed Paths */
+            allowed_paths?: string[];
+            /** Allowed Ports */
+            allowed_ports?: number[];
+            /**
+             * Expires In Days
+             * @default 30
+             */
+            expires_in_days: number;
         };
         /** RegisterWithInviteRequest */
         RegisterWithInviteRequest: {
@@ -678,6 +951,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserPublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_authorizations_api_v1_authorizations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationPublic"][];
+                };
+            };
+        };
+    };
+    create_authorization_api_v1_authorizations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_authorization_api_v1_authorizations_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationPublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_signed_letter_api_v1_authorizations_files__file_id__get: {
+        parameters: {
+            query: {
+                exp: number;
+                sig: string;
+            };
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_approved_domains_api_v1_domains_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedDomainPublic"][];
+                };
+            };
+        };
+    };
+    get_review_queue_api_v1_moderator_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationPublic"][];
+                };
+            };
+        };
+    };
+    review_authorization_api_v1_moderator_authorizations__auth_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auth_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeratorReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorizationPublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_domain_api_v1_moderator_domains__domain_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domain_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DomainRevokeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainRevokeResponse"];
                 };
             };
             /** @description Validation Error */

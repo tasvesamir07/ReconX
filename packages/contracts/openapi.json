@@ -310,6 +310,292 @@
         }
       }
     },
+    "/api/v1/authorizations": {
+      "get": {
+        "tags": [
+          "authorizations"
+        ],
+        "summary": "List Authorizations",
+        "description": "List authorizations owned by caller (or all if Moderator).",
+        "operationId": "list_authorizations_api_v1_authorizations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuthorizationPublic"
+                  },
+                  "type": "array",
+                  "title": "Response List Authorizations Api V1 Authorizations Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "authorizations"
+        ],
+        "summary": "Create Authorization",
+        "description": "Upload an authorization letter and submit scope for Moderator review.",
+        "operationId": "create_authorization_api_v1_authorizations_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_authorization_api_v1_authorizations_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/authorizations/files/{file_id}": {
+      "get": {
+        "tags": [
+          "authorizations"
+        ],
+        "summary": "Download Signed Letter",
+        "description": "Download encrypted letter via short-lived HMAC signed URL + RBAC ownership check.",
+        "operationId": "download_signed_letter_api_v1_authorizations_files__file_id__get",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "File Id"
+            }
+          },
+          {
+            "name": "exp",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Exp"
+            }
+          },
+          {
+            "name": "sig",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sig"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/domains": {
+      "get": {
+        "tags": [
+          "authorizations"
+        ],
+        "summary": "List Approved Domains",
+        "description": "List approved domains owned by caller (or all if Moderator).",
+        "operationId": "list_approved_domains_api_v1_domains_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovedDomainPublic"
+                  },
+                  "type": "array",
+                  "title": "Response List Approved Domains Api V1 Domains Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderator/queue": {
+      "get": {
+        "tags": [
+          "moderator"
+        ],
+        "summary": "Get Review Queue",
+        "description": "Moderator-only: list pending and needs_info authorizations ordered oldest first (SLA).",
+        "operationId": "get_review_queue_api_v1_moderator_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuthorizationPublic"
+                  },
+                  "type": "array",
+                  "title": "Response Get Review Queue Api V1 Moderator Queue Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderator/authorizations/{auth_id}/review": {
+      "post": {
+        "tags": [
+          "moderator"
+        ],
+        "summary": "Review Authorization",
+        "description": "Moderator-only: approve, request_info, or reject an authorization letter (Admin blocked).",
+        "operationId": "review_authorization_api_v1_moderator_authorizations__auth_id__review_post",
+        "parameters": [
+          {
+            "name": "auth_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Auth Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeratorReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderator/domains/{domain_id}/revoke": {
+      "post": {
+        "tags": [
+          "moderator"
+        ],
+        "summary": "Revoke Domain",
+        "description": "Moderator-only: revoke an approved domain and cancel active scans.",
+        "operationId": "revoke_domain_api_v1_moderator_domains__domain_id__revoke_post",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainRevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainRevokeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit-logs": {
       "get": {
         "tags": [
@@ -385,6 +671,78 @@
   },
   "components": {
     "schemas": {
+      "ApprovedDomainPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "authorization_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Authorization Id"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Id"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "allowed_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Paths"
+          },
+          "allowed_ports": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Allowed Ports"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "authorization_id",
+          "client_id",
+          "domain",
+          "allowed_paths",
+          "allowed_ports",
+          "expires_at",
+          "revoked_at",
+          "created_at"
+        ],
+        "title": "ApprovedDomainPublic"
+      },
       "AuditChainVerifyResponse": {
         "properties": {
           "valid": {
@@ -512,6 +870,239 @@
           "created_at"
         ],
         "title": "AuditLogEntry"
+      },
+      "AuthStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "needs_info",
+          "approved",
+          "rejected",
+          "revoked",
+          "expired"
+        ],
+        "title": "AuthStatus"
+      },
+      "AuthorizationPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Id"
+          },
+          "letter_file_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Letter File Id"
+          },
+          "submitted_company": {
+            "type": "string",
+            "title": "Submitted Company"
+          },
+          "submitted_signer": {
+            "type": "string",
+            "title": "Submitted Signer"
+          },
+          "submitted_domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Submitted Domains"
+          },
+          "submitted_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Submitted Paths"
+          },
+          "ai_extracted": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Extracted"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AuthStatus"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Note"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "signed_letter_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Letter Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "client_id",
+          "letter_file_id",
+          "submitted_company",
+          "submitted_signer",
+          "submitted_domains",
+          "submitted_paths",
+          "ai_extracted",
+          "status",
+          "reviewed_by",
+          "reviewer_note",
+          "expires_at",
+          "reviewed_at",
+          "created_at"
+        ],
+        "title": "AuthorizationPublic"
+      },
+      "Body_create_authorization_api_v1_authorizations_post": {
+        "properties": {
+          "submitted_company": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Submitted Company"
+          },
+          "submitted_signer": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Submitted Signer"
+          },
+          "submitted_domains": {
+            "type": "string",
+            "title": "Submitted Domains"
+          },
+          "submitted_paths": {
+            "type": "string",
+            "title": "Submitted Paths",
+            "default": "/"
+          },
+          "letter": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Letter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submitted_company",
+          "submitted_signer",
+          "submitted_domains",
+          "letter"
+        ],
+        "title": "Body_create_authorization_api_v1_authorizations_post"
+      },
+      "DomainRevokeRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "DomainRevokeRequest"
+      },
+      "DomainRevokeResponse": {
+        "properties": {
+          "domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Domain Id"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "revoked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Revoked At"
+          },
+          "cancelled_scans": {
+            "type": "integer",
+            "title": "Cancelled Scans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain_id",
+          "domain",
+          "revoked_at",
+          "cancelled_scans"
+        ],
+        "title": "DomainRevokeResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -810,6 +1401,59 @@
           "totp_code"
         ],
         "title": "MfaEnrollVerifyRequest"
+      },
+      "ModeratorReviewRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "request_info",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "reviewer_note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Reviewer Note"
+          },
+          "approved_domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Approved Domains"
+          },
+          "allowed_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Paths"
+          },
+          "allowed_ports": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Allowed Ports"
+          },
+          "expires_in_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "reviewer_note"
+        ],
+        "title": "ModeratorReviewRequest"
       },
       "RegisterWithInviteRequest": {
         "properties": {

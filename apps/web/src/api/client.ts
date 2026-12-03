@@ -6,6 +6,10 @@ export type LoginResponse = components["schemas"]["LoginResponse"];
 export type MfaEnrollVerifyRequest = components["schemas"]["MfaEnrollVerifyRequest"];
 export type InvitationValidateResponse = components["schemas"]["InvitationValidateResponse"];
 export type RegisterWithInviteRequest = components["schemas"]["RegisterWithInviteRequest"];
+export type AuthorizationPublic = components["schemas"]["AuthorizationPublic"];
+export type ApprovedDomainPublic = components["schemas"]["ApprovedDomainPublic"];
+export type ModeratorReviewRequest = components["schemas"]["ModeratorReviewRequest"];
+export type DomainRevokeResponse = components["schemas"]["DomainRevokeResponse"];
 
 export class ApiError extends Error {
   status: number;
@@ -37,7 +41,8 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const method = (init.method || "GET").toUpperCase();
   const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type") && init.body) {
+  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+  if (!headers.has("Content-Type") && init.body && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
