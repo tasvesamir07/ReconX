@@ -1,6 +1,8 @@
 import os
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List, Optional
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -12,6 +14,9 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     APP_SECRET_KEY: str = "reconx-dev-secret-key-minimum-32-chars-long!"
     DATABASE_URL: str = "postgresql+psycopg://postgres:password@localhost:5432/reconx"
+    DB_POOL_SIZE: int = 10
+    DB_MAX_OVERFLOW: int = 20
+    DB_POOL_TIMEOUT: int = 30
     FRONTEND_BASE_URL: str = "http://localhost:3000"
     BACKEND_PUBLIC_URL: str = "http://localhost:8000"
     CORS_ALLOWED_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
@@ -93,6 +98,18 @@ class Settings(BaseSettings):
     WORKER_OUTPUT_MAX_BYTES: int = 1048576
     WORKER_HEARTBEAT_SECONDS: int = 15
     WORKER_LEASE_SECONDS: int = 60
+    WORKER_POLL_INTERVAL_SECONDS: float = 1.0
+
+    # Execution mode:
+    #   "inline" - execute in API BackgroundTasks (default for local dev/tests)
+    #   "worker" - enqueue to scan_jobs for standalone `python -m app.worker`
+    SCAN_EXECUTION_MODE: str = "inline"
+
+    # Scan execution backend:
+    #   "auto"   - WSL Kali on Windows when installed, native Python otherwise
+    #   "native" - always run the engine with the current Python interpreter
+    #   "wsl"    - prefer WSL Kali, fall back to native when unavailable
+    SCAN_EXECUTION_BACKEND: str = "auto"
 
     # Storage
     STORAGE_DIR: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), "storage")
@@ -159,5 +176,31 @@ class Settings(BaseSettings):
     @property
     def admin_ip_allowlist_cidrs(self) -> List[str]:
         return [cidr.strip() for cidr in self.ADMIN_IP_ALLOWLIST.split(",") if cidr.strip()]
+
+    def validate_production_config(self) -> List[str]:
+        """Validate critical security settings when running in production.
+
+        Raises RuntimeError if unsafe defaults are enabled in production, and
+        returns non-fatal configuration warnings (e.g., wildcard ALLOWED_HOSTS).
+        """
+        warnings: List[str] = []
+        if not self.is_production:
+            return warnings
+
+        if self.APP_SECRET_KEY == "reconx-dev-secret-key-minimum-32-chars-long!" or len(self.APP_SECRET_KEY) < 32:
+            raise RuntimeError(
+                "Refusing production startup with default or short APP_SECRET_KEY."
+            )
+        if self.SEED_DEMO_DATA:
+            raise RuntimeError(
+                "Refusing production startup with SEED_DEMO_DATA=true."
+            )
+        if not self.SESSION_COOKIE_SECURE:
+            raise RuntimeError(
+                "Refusing production startup with SESSION_COOKIE_SECURE=false."
+            )
+        if self.ALLOWED_HOSTS.strip() == "*":
+            warnings.append("ALLOWED_HOSTS is set to '*' in production; restrict to explicit hostnames.")
+        return warnings
 
 settings = Settings()

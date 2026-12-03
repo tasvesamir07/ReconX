@@ -1,9 +1,12 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, ForeignKey, Float, JSON, Text
+
+from sqlalchemy import JSON, Column, DateTime, Float, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 from app.models.base import utc_now
+
 
 class Evidence(Base):
     __tablename__ = "evidence"
@@ -21,3 +24,7 @@ class Evidence(Base):
 
     scan = relationship("Scan", back_populates="evidence_items")
     check_run = relationship("CheckRun", back_populates="evidence_items")
+
+    __table_args__ = (
+        Index("ix_evidence_scan_observed", "scan_id", "observed_at"),
+    )

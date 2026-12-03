@@ -48,7 +48,7 @@ class CaptchaService:
                 503,
                 "CAPTCHA_UNAVAILABLE",
                 "Human verification is temporarily unavailable. Please try again later.",
-            )
+            ) from exc
 
         if not data.get("success"):
             raise ReconXException(

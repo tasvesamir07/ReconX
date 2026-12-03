@@ -1,15 +1,17 @@
-import pytest
+import uuid
 from datetime import timedelta
+
+import pytest
+
 from app.models.base import utc_now
-from app.models.user import User
-from app.models.authorization import ApprovedAsset
-from app.models.scan import Scan, CheckRun
 from app.models.evidence import Evidence
 from app.models.finding import Finding
 from app.models.report import Report
-from app.services.scan_executor import execute_scan_job
+from app.models.scan import CheckRun, Scan
+from app.models.user import User
 from app.services.email_service import LocalMailProvider
-import uuid
+from app.services.scan_executor import execute_scan_job
+
 
 def create_verified_user(client, email, password, name, role="USER"):
     client.post("/api/v1/auth/register", json={

@@ -1,9 +1,22 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, ForeignKey, Integer, Text, JSON, UniqueConstraint
+
+from sqlalchemy import (
+    JSON,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 from app.models.base import utc_now
+
 
 class Scan(Base):
     __tablename__ = "scans"
@@ -37,6 +50,10 @@ class Scan(Base):
     evidence_items = relationship("Evidence", back_populates="scan", cascade="all, delete-orphan")
     findings = relationship("Finding", back_populates="scan", cascade="all, delete-orphan")
     reports = relationship("Report", back_populates="scan", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        Index("ix_scans_org_created", "organization_id", "created_at"),
+    )
 
     @property
     def finding_count(self) -> int:
@@ -74,6 +91,7 @@ class ScanEvent(Base):
 
     __table_args__ = (
         UniqueConstraint("scan_id", "sequence_number", name="uq_scan_event_seq"),
+        Index("ix_scan_events_scan_created", "scan_id", "created_at"),
     )
 
 class CheckRun(Base):

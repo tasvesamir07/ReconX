@@ -1,14 +1,13 @@
+import uuid
+from datetime import timedelta
+
 import pytest
-from app.services.policy_engine import (
-    canonicalize_host,
-    is_ip_prohibited,
-    PolicyEngine
-)
+
 from app.core.exceptions import PolicyViolationError
 from app.models.authorization import ApprovedAsset
 from app.models.base import utc_now
-from datetime import timedelta
-import uuid
+from app.services.policy_engine import PolicyEngine, canonicalize_host, is_ip_prohibited
+
 
 def test_canonicalize_host():
     assert canonicalize_host("https://example.com/some/path") == "example.com"

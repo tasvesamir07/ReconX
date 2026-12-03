@@ -26,9 +26,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import ENGINE_VERSION  # noqa: E402
 from engine import checks as C  # noqa: E402
 from engine import nuclei as N  # noqa: E402
-from engine.http import HttpClient, USER_AGENT  # noqa: E402
-from engine.plan import build_plan, resolve_options, CHECKS as PLAN_CHECKS  # noqa: E402
 from engine.ai_planner import AIPentestPlanner  # noqa: E402
+from engine.http import USER_AGENT, HttpClient  # noqa: E402
+from engine.plan import CHECKS as PLAN_CHECKS
+from engine.plan import resolve_options  # noqa: E402
 
 if os.name == "nt":
     os.system("")  # enable ANSI colours in the Windows console
@@ -138,7 +139,7 @@ def main() -> None:
     print(f"  Target  : {CYAN}{target_url}{RESET}  ({host} → {config['resolved_ip']})")
     print(f"  Preset  : {BOLD}{preset.upper()}{RESET}  budget {budget}s  AI-adaptive check selection")
     print(f"  Platform: {platform.system()} {platform.release()}  Python {platform.python_version()}")
-    print(f"  Tools   : " + ", ".join(f"{t}={'yes' if p else 'no'}" for t, p in tools.items()))
+    print("  Tools   : " + ", ".join(f"{t}={'yes' if p else 'no'}" for t, p in tools.items()))
     print(f"{DIM}{'─' * 78}{RESET}")
 
     events.write("lifecycle", "info",

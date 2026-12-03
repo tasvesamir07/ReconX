@@ -1,28 +1,30 @@
-from fastapi import APIRouter, Depends, Response, Request, status
-from sqlalchemy.orm import Session
 from typing import Optional
-from app.database import get_db
-from app.models.user import User
-from app.schemas.auth import (
-    RegisterRequest,
-    LoginRequest,
-    VerifyEmailRequest,
-    ResendVerificationRequest,
-    ForgotPasswordRequest,
-    ResetPasswordRequest,
-    ProfileUpdateRequest,
-    UserResponse,
-    SessionUserResponse
-)
-from app.services.auth_service import AuthService
-from app.services.otp_service import OTPService
-from app.services.audit_service import AuditService
-from app.services.captcha_service import CaptchaService
+
+from fastapi import APIRouter, Depends, Request, Response, status
+from sqlalchemy.orm import Session
+
 from app.api.deps import get_current_user, get_session_token
 from app.config import settings
 from app.core.csrf import clear_csrf_cookie, set_csrf_cookie
 from app.core.exceptions import PolicyViolationError
 from app.core.rate_limit import client_ip, limit_auth_requests, limit_login_attempts
+from app.database import get_db
+from app.models.user import User
+from app.schemas.auth import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    ProfileUpdateRequest,
+    RegisterRequest,
+    ResendVerificationRequest,
+    ResetPasswordRequest,
+    SessionUserResponse,
+    UserResponse,
+    VerifyEmailRequest,
+)
+from app.services.audit_service import AuditService
+from app.services.auth_service import AuthService
+from app.services.captcha_service import CaptchaService
+from app.services.otp_service import OTPService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 

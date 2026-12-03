@@ -1,14 +1,15 @@
 from app.database import Base
+from app.models.audit import AIProviderEvent, AuditEvent, WorkerInstance
+from app.models.authorization import ApprovedAsset, AuthorizationDocument, AuthorizationRequest
 from app.models.base import TimestampMixin, utc_now
-from app.models.user import User, OAuthAccount, Session, EmailOTP
-from app.models.organization import Organization, OrganizationMembership, OrganizationInvitation
-from app.models.authorization import AuthorizationRequest, AuthorizationDocument, ApprovedAsset
-from app.models.scan import Scan, ScanEvent, CheckRun
 from app.models.evidence import Evidence
 from app.models.finding import Finding
-from app.models.report import Report
-from app.models.audit import AuditEvent, AIProviderEvent, WorkerInstance
 from app.models.intel import IntelCache
+from app.models.job import ScanJob
+from app.models.organization import Organization, OrganizationInvitation, OrganizationMembership
+from app.models.report import Report
+from app.models.scan import CheckRun, Scan, ScanEvent
+from app.models.user import EmailOTP, OAuthAccount, Session, User
 
 __all__ = [
     "Base",
@@ -27,6 +28,7 @@ __all__ = [
     "Scan",
     "ScanEvent",
     "CheckRun",
+    "ScanJob",
     "Evidence",
     "Finding",
     "Report",

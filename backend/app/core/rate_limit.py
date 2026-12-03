@@ -8,7 +8,7 @@ shares the same budget.
 import threading
 import time
 from collections import defaultdict, deque
-from typing import Deque, Dict, Optional
+from typing import Deque, Dict
 
 from fastapi import Request
 

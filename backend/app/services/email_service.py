@@ -1,6 +1,7 @@
 import logging
 from abc import ABC, abstractmethod
 from typing import Optional
+
 from app.config import settings
 
 logger = logging.getLogger("reconx.email")

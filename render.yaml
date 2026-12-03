@@ -33,6 +33,9 @@ services:
         value: "true"
       - key: RATE_LIMIT_ENABLED
         value: "true"
+      # Set SCAN_EXECUTION_MODE=worker when deploying a separate Render background worker.
+      - key: SCAN_EXECUTION_MODE
+        value: "inline"
       - key: NVD_API_KEY
         sync: false
       - key: GROQ_API_KEYS

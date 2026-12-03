@@ -1,5 +1,5 @@
-import pytest
 from app.services.email_service import LocalMailProvider
+
 
 def test_full_auth_flow(client):
     email = "security_lead@example.com"

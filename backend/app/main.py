@@ -1,6 +1,5 @@
 import logging
 import os
-import sys
 
 # Ensure scanner tool directories are in PATH for worker execution
 _extra_bin_dirs = [
@@ -17,25 +16,26 @@ for _bd in _extra_bin_dirs:
         _path_elements.insert(0, _bd)
 os.environ["PATH"] = os.pathsep.join(_path_elements)
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from app.config import settings
-from app.core.exceptions import ReconXException
-from app.core.csrf import enforce_csrf
-from app.core.rate_limit import client_ip, limiter
-from app.api.v1.auth import router as auth_router
-from app.api.v1.organizations import router as org_router
-from app.api.v1.authorizations import router as authz_router
-from app.api.v1.moderation import router as mod_router
-from app.api.v1.scans import router as scans_router
-from app.api.v1.admin import router as admin_router
-from app.api.v1.dashboard import router as dashboard_router
-from app.api.v1.policy import router as policy_router
+from fastapi.responses import JSONResponse, RedirectResponse
 
-from contextlib import asynccontextmanager
+from app.api.v1.admin import router as admin_router
+from app.api.v1.auth import router as auth_router
+from app.api.v1.authorizations import router as authz_router
+from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.moderation import router as mod_router
+from app.api.v1.organizations import router as org_router
+from app.api.v1.policy import router as policy_router
+from app.api.v1.scans import router as scans_router
+from app.config import settings
+from app.core.csrf import enforce_csrf
+from app.core.exceptions import ReconXException
+from app.core.rate_limit import client_ip, limiter
 from app.seed import seed_demo_data
 
 logging.basicConfig(
@@ -46,6 +46,9 @@ logger = logging.getLogger("reconx")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    for warning in settings.validate_production_config():
+        logger.warning("Production config warning: %s", warning)
+
     # Automatically synchronize schema and seed demo accounts on startup
     try:
         from app.database import engine
@@ -122,6 +125,17 @@ def _error_response(exc: ReconXException) -> JSONResponse:
             "Cache-Control": "no-store",
         },
     )
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    import uuid as _uuid
+
+    request_id = request.headers.get("X-Request-ID") or _uuid.uuid4().hex
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers.setdefault("X-Request-ID", request_id)
+    return response
 
 
 @app.middleware("http")
@@ -270,4 +284,31 @@ def root():
 @app.get("/api/v1/health")
 @app.head("/api/v1/health")
 def health():
-    return {"status": "ok", "service": "ReconX"}
+    import time
+
+    from sqlalchemy import text
+
+    from app.database import SessionLocal
+    from app.services import job_queue
+
+    db_ok = False
+    db_latency_ms = None
+    queue_info = None
+    start = time.perf_counter()
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        db_ok = True
+        db_latency_ms = round((time.perf_counter() - start) * 1000, 2)
+        queue_info = job_queue.queue_depth(db)
+    except Exception:
+        db_ok = False
+    finally:
+        db.close()
+
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "service": "ReconX",
+        "database": {"ok": db_ok, "latency_ms": db_latency_ms},
+        "queue": queue_info,
+    }

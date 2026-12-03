@@ -1,13 +1,16 @@
-import uuid
 from datetime import timedelta
 from typing import Optional, Tuple
+
 from sqlalchemy.orm import Session
-from app.models.user import User, Session as UserSession
-from app.models.base import utc_now
-from app.core.security import hash_password, verify_password, generate_secure_token, hash_token
-from app.core.exceptions import ReconXException, AuthenticationError, ConflictError
+
 from app.config import settings
+from app.core.exceptions import AuthenticationError, ConflictError, ReconXException
+from app.core.security import generate_secure_token, hash_password, hash_token, verify_password
+from app.models.base import utc_now
+from app.models.user import Session as UserSession
+from app.models.user import User
 from app.services.otp_service import OTPService
+
 
 class AuthService:
     @staticmethod

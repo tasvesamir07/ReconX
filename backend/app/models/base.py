@@ -1,7 +1,7 @@
-import uuid
 from datetime import datetime, timezone
+
 from sqlalchemy import Column, DateTime
-from sqlalchemy.dialects.postgresql import UUID
+
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)

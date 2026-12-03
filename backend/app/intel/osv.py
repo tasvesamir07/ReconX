@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 from app.intel.cvss import base_score, severity_from_score
-from app.intel.nvd import IntelUnavailable, USER_AGENT
+from app.intel.nvd import USER_AGENT, IntelUnavailable
 
 logger = logging.getLogger("reconx.intel.osv")
 

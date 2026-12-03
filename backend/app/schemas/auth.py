@@ -1,7 +1,9 @@
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Optional
 from datetime import datetime
+from typing import Optional
 from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class RegisterRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=255)

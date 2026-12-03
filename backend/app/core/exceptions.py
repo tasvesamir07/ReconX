@@ -1,5 +1,7 @@
+from typing import Any, Dict, Optional
+
 from fastapi import HTTPException, status
-from typing import Optional, Any, Dict
+
 
 class ReconXException(HTTPException):
     def __init__(

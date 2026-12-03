@@ -3,9 +3,8 @@ import pytest
 
 from app.workers.engine import fingerprint as fp
 from app.workers.engine import plan as engine_plan
-from app.workers.engine.checks import Context, check_sensitive_files, similarity, redact, org_domain
+from app.workers.engine.checks import Context, check_sensitive_files, org_domain, redact, similarity
 from app.workers.engine.http import HttpClient, Response, ScopeError
-
 
 # ── presets ──
 

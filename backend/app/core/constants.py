@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class PlatformRole(str, Enum):
     USER = "USER"
     MODERATOR = "MODERATOR"

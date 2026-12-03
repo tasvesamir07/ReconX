@@ -171,6 +171,7 @@ def test_stale_cache_is_used_when_nvd_is_down():
     # make the entry stale
     payload, _ = cache._data["nvd:cpe:apache:http_server"]
     from datetime import timedelta
+
     from app.models.base import utc_now
     cache._data["nvd:cpe:apache:http_server"] = (payload, utc_now() - timedelta(days=3))
     down = httpx.MockTransport(lambda r: httpx.Response(503))

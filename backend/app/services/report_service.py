@@ -1,20 +1,30 @@
-import os
-import io
-import uuid
 import hashlib
 import html
+import io
+import os
+import uuid
 from typing import Any, List, Optional
-from sqlalchemy.orm import Session
-from reportlab.lib.pagesizes import letter
+
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, KeepTogether
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from app.models.scan import Scan
-from app.models.finding import Finding
-from app.models.evidence import Evidence
-from app.models.report import Report
-from app.models.base import utc_now
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import (
+    HRFlowable,
+    KeepTogether,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+from sqlalchemy.orm import Session
+
 from app.config import settings
+from app.models.base import utc_now
+from app.models.evidence import Evidence
+from app.models.finding import Finding
+from app.models.report import Report
+from app.models.scan import Scan
 
 SEV_COLORS = {"critical": "#dc2626", "high": "#ea580c", "medium": "#d97706", "low": "#0284c7", "informational": "#64748b"}
 CLASS_TITLES = [

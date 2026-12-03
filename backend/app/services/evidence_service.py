@@ -6,7 +6,7 @@ Findings pipeline: evidence -> deterministic findings -> database correlation
 import asyncio
 import logging
 import uuid
-from typing import Callable, List, Optional
+from typing import Callable, List
 
 from sqlalchemy.orm import Session
 

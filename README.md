@@ -1,43 +1,106 @@
-# ReconX
+# ReconX — Authorized Autonomous Web Security Assessment Platform
 
-Authorization-first web vulnerability assessment platform. Findings are backed by evidence and matched against public vulnerability databases.
+ReconX is an enterprise-grade, policy-enforced web security assessment platform. Every scan is gated by signed domain authorization records, moderator approval, deterministic SSRF blocklists, and non-destructive check plans backed by cryptographic SHA-256 evidence digests.
+
+---
 
 ## Architecture
-- **Frontend**: Next.js 16 (App Router, React 19, Tailwind CSS)
-- **Backend**: FastAPI (Python 3.11+, SQLAlchemy, Uvicorn)
-- **Database**: PostgreSQL 16
-- **Scan engine**: deterministic, standard-library Python engine (`backend/app/workers/engine`), run inside Kali Linux (WSL2), the Docker image, or natively
 
-## How findings are produced
-1. **Fixed check plan per preset**: Normal (8 checks) ⊂ Moderate (17) ⊂ Ultimate (22). The same target and preset always run the same checks in the same order. No AI decides what is tested.
-2. **Evidence**: every check stores normalized, SHA-256-hashed evidence. Path probes are compared against a "not found" baseline, so catch-all sites and single-page apps don't produce false exposures. Secrets found in exposed files are redacted before storage.
-3. **Vulnerability databases**: detected versions (server banners, `nmap -sV`, HTML generators, JavaScript libraries) are matched against **NVD** (CPE version ranges) and **OSV.dev** (npm). A CVE is reported only when the database lists the exact detected version as affected. CVEs are enriched with **CISA KEV** (known exploited) and **FIRST EPSS** (exploit likelihood). Responses are cached in the `intel_cache` table.
-4. **Active verification**: Moderate and Ultimate run **Nuclei** with destructive, fuzzing, brute-force and default-login templates excluded and out-of-band callbacks disabled. A Nuclei hit on a matched CVE upgrades it from *likely* to *confirmed*.
-5. **Classification**: each finding is a *vulnerability*, a *hardening* gap, or *inventory*, with confidence *confirmed* (observed or verified) or *likely* (version match).
-6. **AI** writes only the executive summary. Every sentence must cite existing findings; unsupported claims are rejected and a deterministic summary is used instead.
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js 16<br/>proxy /api/v1]
+  N --> A[FastAPI API]
+  A --> P[(PostgreSQL 16)]
+  A -- enqueue --> J[(scan_jobs)]
+  W[Worker process] -- claim SKIP LOCKED --> J
+  W --> E[Scan engine subprocess]
+  E --> P
+  W --> P
+  E --> X[NVD / OSV / KEV / EPSS]
+  A --> G[Groq / Gemini<br/>summary only]
+```
 
-Checks that cannot run (missing tool, CDN-fronted target, time budget) are recorded as skipped with the reason, and shown in the UI and PDF report.
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS (dark-only Northline palette `#0B0B0C` + `#C6F432`).
+- **Backend API:** FastAPI + SQLAlchemy 2 + PostgreSQL 16 + Alembic.
+- **Worker:** Standalone `python -m app.worker` claiming jobs via `FOR UPDATE SKIP LOCKED` with heartbeats and stale-lease reclamation (or `SCAN_EXECUTION_MODE=inline` for single-process local dev).
+- **Deterministic Scan Engine:** Stdlib-only engine under `backend/app/workers/engine/` enriched with NVD, OSV, CISA KEV, FIRST EPSS, and optional Nuclei verification.
 
-## Quick Start (Docker)
+---
+
+## Quickstart (Docker Compose)
+
 ```bash
-cp .env.production.example .env   # optionally set NVD_API_KEY (free) for faster first scans
 docker compose up -d --build
 ```
 
-Access the dashboard at `http://localhost:3000`.
-API documentation is available at `http://localhost:8000/docs`.
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:8000`
+- Health & Queue Depth: `http://localhost:8000/api/v1/health`
 
-## Local development with Kali (WSL2)
-The backend runs scans inside a `kali-linux` WSL distribution when one is present. Install the optional tools there:
+## Quickstart (Local Development)
+
+### 1. Backend
+
 ```bash
-sudo apt install -y nmap dnsutils whois openssl
-bash backend/scripts/install_scanner_tools.sh   # Nuclei + templates into ~/.local/bin (no sudo)
+cd backend
+python -m venv venv
+# Windows: venv\Scripts\activate
+# Linux/macOS: source venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
 ```
 
-## Tests
+Optional standalone worker (when `SCAN_EXECUTION_MODE=worker`):
+
 ```bash
-cd backend && python -m pytest -q
+python -m app.worker
 ```
 
-## License
-MIT
+### 2. Frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+---
+
+## Seeded Demo Accounts (Development Only)
+
+When `SEED_DEMO_DATA=true` (blocked in production):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Security Analyst | `analyst@reconx.local` | `DemoPassword2026!` |
+| Compliance Moderator | `moderator@reconx.local` | `DemoPassword2026!` |
+| Platform Super Admin | `admin@reconx.local` | `DemoPassword2026!` |
+
+---
+
+## Testing & Verification
+
+```bash
+# Backend lint + tests + coverage
+cd backend
+ruff check .
+pytest tests --cov=app --cov-report=term-missing
+
+# Frontend typecheck + unit/component tests + build
+cd frontend
+npx tsc --noEmit
+npm run test
+npm run build
+```
+
+---
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Security Model](docs/security-model.md)
+- [Deployment Guide](docs/deployment.md)
+- [Operations Runbook](docs/operations.md)
+- [Testing Guide](docs/testing.md)
+- [Platform Status & Scorecard](docs/status.md)
+- [ADR-0001: PostgreSQL SKIP LOCKED Job Queue](docs/adr/0001-postgres-queue.md)

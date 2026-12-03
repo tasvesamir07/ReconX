@@ -1,38 +1,39 @@
 import os
 import shutil
-import uuid
 from datetime import timedelta
-from fastapi import APIRouter, Depends, status, BackgroundTasks
+from typing import List, Optional
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from typing import List, Optional
-from uuid import UUID
-from app.database import get_db
-from app.models.user import User
-from app.models.scan import Scan, ScanEvent, CheckRun
-from app.models.authorization import ApprovedAsset
-from app.models.finding import Finding
-from app.models.report import Report
-from app.models.evidence import Evidence
-from app.models.organization import OrganizationMembership
-from app.schemas.scan import (
-    ScanCreateRequest,
-    ScanResponse,
-    ScanEventResponse,
-    CheckRunResponse,
-    FindingResponse,
-    EvidenceResponse,
-    ReportResponse
-)
-from app.services.policy_engine import PolicyEngine
-from app.services.audit_service import AuditService
-from app.services.org_service import OrganizationService
-from app.services.scan_executor import execute_scan_job
+
 from app.api.deps import get_current_user
 from app.core.constants import PRESET_BUDGETS, ScanPreset
-from app.core.exceptions import NotFoundError, PolicyViolationError, PermissionDeniedError
+from app.core.exceptions import NotFoundError, PermissionDeniedError, PolicyViolationError
+from app.database import get_db
+from app.models.authorization import ApprovedAsset
 from app.models.base import utc_now
+from app.models.evidence import Evidence
+from app.models.finding import Finding
+from app.models.organization import OrganizationMembership
+from app.models.report import Report
+from app.models.scan import CheckRun, Scan, ScanEvent
+from app.models.user import User
+from app.schemas.scan import (
+    CheckRunResponse,
+    EvidenceResponse,
+    FindingResponse,
+    ReportResponse,
+    ScanCreateRequest,
+    ScanEventResponse,
+    ScanResponse,
+)
+from app.services.audit_service import AuditService
+from app.services.org_service import OrganizationService
+from app.services.policy_engine import PolicyEngine
+from app.services.scan_executor import execute_scan_job
 
 router = APIRouter(prefix="/scans", tags=["Assessments & Scans"])
 
@@ -140,17 +141,26 @@ def create_scan(
         }
     )
     db.add(init_event)
+
+    from app.config import settings
+    from app.services import job_queue
+
+    execution_mode = (settings.SCAN_EXECUTION_MODE or "inline").strip().lower()
+    if execution_mode == "worker":
+        job_queue.enqueue(db, scan.id, commit=False)
+
     db.commit()
     db.refresh(scan)
 
     AuditService.log(
         db, "scan.created", "scan", str(scan.id),
         actor_id=user.id, organization_id=scan.organization_id,
-        metadata_json={"target": scan.target_url, "preset": scan.preset}
+        metadata_json={"target": scan.target_url, "preset": scan.preset, "mode": execution_mode}
     )
 
-    # Trigger background execution
-    background_tasks.add_task(execute_scan_job, scan.id)
+    # Trigger background execution only in inline mode; worker mode uses scan_jobs
+    if execution_mode != "worker":
+        background_tasks.add_task(execute_scan_job, scan.id)
 
     return scan
 
@@ -158,6 +168,8 @@ def create_scan(
 @router.get("", response_model=List[ScanResponse])
 def list_scans(
     organization_id: Optional[UUID] = None,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -186,7 +198,7 @@ def list_scans(
                 Scan.requested_by == user.id,
             )
         )
-    return query.order_by(Scan.created_at.desc()).all()
+    return query.order_by(Scan.created_at.desc()).offset(offset).limit(limit).all()
 
 
 @router.get("/metrics/summary")
@@ -194,6 +206,8 @@ def get_dashboard_metrics(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    from sqlalchemy import func
+
     findings_query = db.query(Finding)
     member_org_ids = []
     if user.platform_role not in PLATFORM_OVERSIGHT:
@@ -207,17 +221,25 @@ def get_dashboard_metrics(
         findings_query = findings_query.join(Scan, Finding.scan_id == Scan.id).filter(
             or_(Scan.organization_id.in_(member_org_ids), Scan.requested_by == user.id)
         )
-    all_findings = findings_query.all()
 
+    severity_rows = (
+        findings_query.with_entities(Finding.severity, func.count(Finding.id))
+        .group_by(Finding.severity)
+        .all()
+    )
     counts = {
-        "critical": sum(1 for f in all_findings if f.severity == "critical"),
-        "high": sum(1 for f in all_findings if f.severity == "high"),
-        "medium": sum(1 for f in all_findings if f.severity == "medium"),
-        "low": sum(1 for f in all_findings if f.severity == "low"),
-        "informational": sum(1 for f in all_findings if f.severity == "informational"),
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "informational": 0,
     }
+    for sev, cnt in severity_rows:
+        if sev in counts:
+            counts[sev] = int(cnt)
 
-    if not all_findings:
+    total_findings = sum(counts.values())
+    if total_findings == 0:
         posture_score = 100
     else:
         penalty = counts["critical"] * 25 + counts["high"] * 15 + counts["medium"] * 5 + counts["low"] * 1
@@ -225,7 +247,7 @@ def get_dashboard_metrics(
 
     now = utc_now()
     fourteen_days_ago = now - timedelta(days=14)
-    scans_query = db.query(Scan).filter(Scan.created_at >= fourteen_days_ago)
+    scans_query = db.query(Scan.created_at, Scan.status).filter(Scan.created_at >= fourteen_days_ago)
     if user.platform_role not in PLATFORM_OVERSIGHT:
         scans_query = scans_query.filter(
             or_(Scan.organization_id.in_(member_org_ids), Scan.requested_by == user.id)
@@ -237,15 +259,21 @@ def get_dashboard_metrics(
         d = (now - timedelta(days=13 - i)).strftime("%b %d")
         trend_map[d] = {"date": d, "total": 0, "completed": 0, "failed": 0}
 
-    for s in scans_14d:
-        d = s.created_at.strftime("%b %d")
+    for created_at, scan_status in scans_14d:
+        d = created_at.strftime("%b %d")
         if d in trend_map:
             trend_map[d]["total"] += 1
-            if s.status == "completed":
+            if scan_status == "completed":
                 trend_map[d]["completed"] += 1
-            elif s.status in ("failed", "cancelled"):
+            elif scan_status in ("failed", "cancelled"):
                 trend_map[d]["failed"] += 1
 
+    attention_rows = (
+        findings_query.filter(Finding.severity.in_(("critical", "high")))
+        .order_by(Finding.created_at.desc())
+        .limit(5)
+        .all()
+    )
     needs_attention = [
         {
             "id": str(f.id),
@@ -254,8 +282,8 @@ def get_dashboard_metrics(
             "scan_id": str(f.scan_id),
             "created_at": f.created_at
         }
-        for f in all_findings if f.severity in ("critical", "high")
-    ][:5]
+        for f in attention_rows
+    ]
 
     return {
         "severity_counts": counts,
@@ -303,17 +331,11 @@ def cancel_scan(scan_id: UUID, user: User = Depends(get_current_user), db: Sessi
     except Exception:
         pass
 
-    event_count = db.query(ScanEvent).filter(ScanEvent.scan_id == scan.id).count()
-    cancel_event = ScanEvent(
-        scan_id=scan.id,
-        sequence_number=event_count + 1,
-        event_type="lifecycle",
-        severity="warning",
-        message="Assessment cancelled by user request.",
-        metadata_json={"cancelled_by": str(user.id)}
-    )
-    db.add(cancel_event)
-    db.commit()
+    from app.services import job_queue
+    from app.services.scan_executor import append_scan_event
+
+    job_queue.request_cancel(db, scan.id)
+    append_scan_event(db, scan.id, "lifecycle", "warning", "Assessment cancelled by user request.")
     db.refresh(scan)
 
     AuditService.log(db, "scan.cancelled", "scan", str(scan.id), actor_id=user.id)
@@ -373,14 +395,14 @@ def get_scan_report(scan_id: UUID, user: User = Depends(get_current_user), db: S
 
 @router.get("/{scan_id}/report/download")
 def download_scan_report(scan_id: UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    scan = _get_scan_or_404(db, scan_id, user)
+    _get_scan_or_404(db, scan_id, user)
     report = db.query(Report).filter(Report.scan_id == scan_id).first()
     if not report or not report.storage_path or not os.path.exists(report.storage_path):
         from app.services.report_service import ReportGeneratorService
         try:
             report = ReportGeneratorService.generate_report(db, scan_id)
         except Exception as e:
-            raise NotFoundError(f"PDF report not found and could not be generated: {str(e)}")
+            raise NotFoundError(f"PDF report not found and could not be generated: {str(e)}") from e
 
     return FileResponse(
         path=report.storage_path,

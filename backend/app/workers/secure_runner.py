@@ -12,15 +12,20 @@ Provides hardened execution environment for scan engines using:
 This module can be used as a wrapper around the existing kali_worker_runner.py
 to provide defense-in-depth for worker processes.
 """
-import os
-import sys
-import json
+import asyncio
 import logging
-import subprocess
-import resource
+import os
 import signal
+import subprocess
+import sys
+import time
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Any, Dict, List, Optional
+
+try:
+    import resource  # POSIX only
+except ImportError:  # pragma: no cover - Windows development
+    resource = None  # type: ignore[assignment]
 
 logger = logging.getLogger("reconx.worker.secure_runner")
 
@@ -294,10 +299,10 @@ def drop_capabilities(keep: Optional[List[str]] = None) -> bool:
         import ctypes
         import ctypes.util
 
-        libc = ctypes.CDLL(ctypes.util.find_library("cap"), use_errno=True)
+        ctypes.CDLL(ctypes.util.find_library("cap"), use_errno=True)
         # Use libcap if available
         try:
-            libcap = ctypes.CDLL(ctypes.util.find_library("cap"), use_errno=True)
+            ctypes.CDLL(ctypes.util.find_library("cap"), use_errno=True)
         except OSError:
             logger.warning("libcap not available, cannot drop capabilities")
             return False
@@ -342,6 +347,9 @@ def setup_resource_limits(
     max_processes: int = 64,
 ) -> bool:
     """Sets resource limits for the current process."""
+    if resource is None:
+        logger.warning("resource module unavailable on this platform; resource limits not applied")
+        return False
     try:
         # CPU time limit (soft, hard)
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 10))
@@ -379,7 +387,6 @@ def setup_network_namespace(isolate: bool = True) -> bool:
         return True
 
     try:
-        import subprocess
         # This would typically be done via unshare(CLONE_NEWNET) before exec
         # or by the container runtime. Here we document the approach.
         logger.info("Network namespace isolation requested (requires container runtime or root)")
@@ -398,7 +405,6 @@ def setup_filesystem_isolation(job_dir: str, storage_dir: str, read_only_paths: 
     Requires root/CAP_SYS_ADMIN.
     """
     try:
-        import subprocess
         # This would typically be done by container runtime or via mount() syscalls
         # before exec. Here we document the approach.
         logger.info(f"Filesystem isolation: job_dir={job_dir} (rw), storage_dir={storage_dir} (ro)")

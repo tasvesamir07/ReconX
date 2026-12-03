@@ -1,13 +1,12 @@
-import pytest
 from datetime import timedelta
+
 from app.models.base import utc_now
 from app.models.user import User
-from app.models.authorization import ApprovedAsset
 from app.services.email_service import LocalMailProvider
-import uuid
+
 
 def create_verified_user(client, email, password, name, role="USER"):
-    reg = client.post("/api/v1/auth/register", json={
+    client.post("/api/v1/auth/register", json={
         "email": email,
         "password": password,
         "display_name": name

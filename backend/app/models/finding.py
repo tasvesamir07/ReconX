@@ -1,7 +1,9 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, ForeignKey, Text, JSON, Float, Boolean
+
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 from app.models.base import utc_now
 
@@ -48,3 +50,7 @@ class Finding(Base):
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     scan = relationship("Scan", back_populates="findings")
+
+    __table_args__ = (
+        Index("ix_findings_scan_severity", "scan_id", "severity"),
+    )

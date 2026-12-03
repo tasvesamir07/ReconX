@@ -53,8 +53,42 @@ services:
       NUCLEI_PATH: ${NUCLEI_PATH:-}
       NUCLEI_RATE_LIMIT: ${NUCLEI_RATE_LIMIT:-50}
       WORKER_MAX_CONCURRENCY: 3
+      SCAN_EXECUTION_MODE: worker
     ports:
       - "8000:8000"
+    volumes:
+      - backend_storage:/app/storage
+    networks:
+      - reconx_net
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: reconx_worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "app.worker"]
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    environment:
+      APP_ENV: production
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-reconx-production-secret-encryption-key-change-me-2026!}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-reconx_secure_pass_2026!}@db:5432/${POSTGRES_DB:-reconx}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_API_KEYS: ${GROQ_API_KEYS:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      INTEL_CACHE_TTL_HOURS: ${INTEL_CACHE_TTL_HOURS:-24}
+      NUCLEI_PATH: ${NUCLEI_PATH:-}
+      NUCLEI_RATE_LIMIT: ${NUCLEI_RATE_LIMIT:-50}
+      WORKER_MAX_CONCURRENCY: 3
     volumes:
       - backend_storage:/app/storage
     networks:

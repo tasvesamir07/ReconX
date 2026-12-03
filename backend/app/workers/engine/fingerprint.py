@@ -179,7 +179,7 @@ def parse_generator(html: str, location: str = "") -> List[Dict[str, object]]:
                 version, packaged = clean_version(m.group(2))
                 name = m.group(1).strip()
             else:
-                name, version, packaged = value.split(" - ")[0].strip(), None, False
+                name, version, _packaged = value.split(" - ")[0].strip(), None, False
             out.append(_component(name=name, version=version, source="html.meta.generator",
                                   evidence=f'<meta name="generator" content="{value}">', location=location))
         if out:

@@ -1,13 +1,16 @@
-from fastapi import Depends, Request, Response, Cookie
-from sqlalchemy.orm import Session
 from typing import Optional
 from uuid import UUID
+
+from fastapi import Cookie, Depends, Request
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.core.exceptions import AuthenticationError, PermissionDeniedError
 from app.database import get_db
 from app.models.user import User
 from app.services.auth_service import AuthService
 from app.services.org_service import OrganizationService
-from app.core.exceptions import AuthenticationError, PermissionDeniedError
-from app.config import settings
+
 
 def get_session_token(
     request: Request,

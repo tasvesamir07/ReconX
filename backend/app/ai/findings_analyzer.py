@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import secrets
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -208,7 +207,7 @@ class AIFindingsAnalyzer:
 
         try:
             # Clean markdown code fences if present
-            clean_raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+            clean_raw = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             parsed = json.loads(clean_raw)
             if not isinstance(parsed, dict):
                 telemetry["error"] = "AI response is not a JSON object"

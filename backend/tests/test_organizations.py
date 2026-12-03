@@ -1,6 +1,7 @@
-import pytest
 import re
+
 from app.services.email_service import LocalMailProvider
+
 
 def register_and_login(client, email, password, name):
     client.post("/api/v1/auth/register", json={

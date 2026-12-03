@@ -1,7 +1,10 @@
 import uuid
+
 from sqlalchemy.orm import Session
+
 from app.models.audit import AuditEvent
 from app.models.base import utc_now
+
 
 class AuditService:
     @staticmethod

@@ -31,8 +31,8 @@ from __future__ import annotations
 import json
 import logging
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("reconx.ai_planner")
@@ -190,7 +190,7 @@ def _call_gemini(prompt: str, gemini_keys: list, gemini_model: str, timeout: int
                 data = json.loads(resp.read())
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
                 # Strip markdown code fences if present
-                text = text.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+                text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                 return text
         except Exception as exc:
             logger.debug(f"Gemini attempt failed: {exc}")
@@ -199,7 +199,7 @@ def _call_gemini(prompt: str, gemini_keys: list, gemini_model: str, timeout: int
 
 def _parse_decision(raw: str, available_check_ids: set) -> Optional[Dict]:
     try:
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        raw = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         data = json.loads(raw)
         if not isinstance(data, dict):
             return None

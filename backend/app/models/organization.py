@@ -1,9 +1,12 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, ForeignKey, UniqueConstraint, Text
+
+from sqlalchemy import Column, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 from app.models.base import TimestampMixin, utc_now
+
 
 class Organization(Base, TimestampMixin):
     __tablename__ = "organizations"

@@ -6,6 +6,7 @@ ones. This adds new nullable/defaulted columns in place so existing data is
 kept. Each statement is idempotent (ADD COLUMN IF NOT EXISTS).
 """
 import logging
+
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 

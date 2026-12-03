@@ -1,6 +1,7 @@
 import pytest
-from app.models.authorization import AuthorizationRequest, ApprovedAsset
-from app.models.user import User
+
+from app.models.authorization import ApprovedAsset, AuthorizationRequest
+
 
 @pytest.mark.asyncio
 async def test_authorization_governance_rbac_and_password_reauth(client, db):

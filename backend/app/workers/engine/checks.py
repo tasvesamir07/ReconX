@@ -433,7 +433,7 @@ def _sig_env(body: bytes, ctx) -> Optional[str]:
     text = body[:8192].decode("utf-8", "replace")
     if "<html" in text.lower():
         return None
-    lines = [l for l in text.splitlines() if re.match(r"^\s*[A-Z][A-Z0-9_]{1,}\s*=", l)]
+    lines = [line for line in text.splitlines() if re.match(r"^\s*[A-Z][A-Z0-9_]{1,}\s*=", line)]
     return redact("\n".join(lines)) if len(lines) >= 2 else None
 
 
@@ -932,7 +932,7 @@ def check_security_policy(ctx: Context, opts: dict) -> Tuple[dict, str]:
     robots = _get(ctx, "/robots.txt", max_body=65536)
     disallow = []
     if robots.status == 200 and "user-agent" in robots.text.lower():
-        disallow = [l.split(":", 1)[1].strip() for l in robots.text.splitlines() if l.lower().startswith("disallow:") and l.split(":", 1)[1].strip()]
+        disallow = [line.split(":", 1)[1].strip() for line in robots.text.splitlines() if line.lower().startswith("disallow:") and line.split(":", 1)[1].strip()]
     return {"security_txt": has_sec, "robots_disallow": disallow[:30]}, f"security.txt: {has_sec}; robots disallow entries: {len(disallow)}"
 
 
@@ -944,11 +944,11 @@ def check_whois(ctx: Context, opts: dict) -> Tuple[dict, str]:
     code, out, err, e = run_tool([whois, domain], timeout=15)
     data = {"domain": domain, "registrar": None, "expiry": None, "dnssec": None}
     for line in out.splitlines():
-        l = line.lower().strip()
-        if l.startswith("registrar:") and not data["registrar"]:
+        lower_line = line.lower().strip()
+        if lower_line.startswith("registrar:") and not data["registrar"]:
             data["registrar"] = line.split(":", 1)[1].strip()
-        elif ("registry expiry date:" in l or "expiration date:" in l) and not data["expiry"]:
+        elif ("registry expiry date:" in lower_line or "expiration date:" in lower_line) and not data["expiry"]:
             data["expiry"] = line.split(":", 1)[1].strip()
-        elif l.startswith("dnssec:"):
+        elif lower_line.startswith("dnssec:"):
             data["dnssec"] = line.split(":", 1)[1].strip().lower()
     return data, f"Registrar: {data['registrar'] or 'unknown'}; DNSSEC: {data['dnssec'] or 'unknown'}"

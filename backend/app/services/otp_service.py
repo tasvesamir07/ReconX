@@ -1,11 +1,14 @@
 from datetime import timedelta
+
 from sqlalchemy.orm import Session
-from app.models.user import EmailOTP, User
-from app.models.base import utc_now
-from app.core.security import generate_otp_code, hash_token, constant_time_compare
-from app.core.exceptions import ReconXException
+
 from app.config import settings
+from app.core.exceptions import ReconXException
+from app.core.security import constant_time_compare, generate_otp_code, hash_token
+from app.models.base import utc_now
+from app.models.user import EmailOTP
 from app.services.email_service import mail_provider
+
 
 class OTPService:
     @staticmethod

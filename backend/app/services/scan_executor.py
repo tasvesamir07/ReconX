@@ -2,19 +2,23 @@ import asyncio
 import json
 import logging
 import uuid
+
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
 from app.database import SessionLocal
-from app.models.scan import Scan, ScanEvent
+from app.models.audit import AIProviderEvent
+from app.models.authorization import ApprovedAsset
+from app.models.base import utc_now
 from app.models.evidence import Evidence
 from app.models.finding import Finding
-from app.models.authorization import ApprovedAsset
-from app.models.audit import AIProviderEvent
-from app.models.base import utc_now
-from app.workers.kali_orchestrator import KaliWorkerOrchestrator
-from app.services.policy_engine import PolicyEngine
-from app.services.evidence_service import EvidenceAnalysisService
-from app.services.report_service import ReportGeneratorService
+from app.models.scan import Scan, ScanEvent
 from app.services.audit_service import AuditService
+from app.services.evidence_service import EvidenceAnalysisService
+from app.services.policy_engine import PolicyEngine
+from app.services.report_service import ReportGeneratorService
+from app.workers.kali_orchestrator import KaliWorkerOrchestrator
 
 logger = logging.getLogger("reconx.scan.executor")
 
@@ -130,10 +134,38 @@ async def execute_scan_job(scan_id: uuid.UUID, db_session: Session = None):
             db.close()
 
 
+def append_scan_event(
+    db: Session,
+    scan_id: uuid.UUID,
+    event_type: str,
+    severity: str,
+    message: str,
+    max_retries: int = 5,
+) -> None:
+    """Append a ScanEvent using MAX(sequence_number)+1 with conflict retry."""
+    for _ in range(max_retries):
+        max_seq = (
+            db.query(func.coalesce(func.max(ScanEvent.sequence_number), 0))
+            .filter(ScanEvent.scan_id == scan_id)
+            .scalar()
+        )
+        db.add(
+            ScanEvent(
+                scan_id=scan_id,
+                sequence_number=int(max_seq or 0) + 1,
+                event_type=event_type,
+                severity=severity,
+                message=message,
+                created_at=utc_now(),
+            )
+        )
+        try:
+            db.commit()
+            return
+        except IntegrityError:
+            db.rollback()
+    raise RuntimeError(f"Failed to append scan event after {max_retries} sequence retries")
+
+
 def _log_event(db: Session, scan_id: uuid.UUID, event_type: str, severity: str, message: str):
-    count = db.query(ScanEvent).filter(ScanEvent.scan_id == scan_id).count()
-    db.add(ScanEvent(
-        scan_id=scan_id, sequence_number=count + 1, event_type=event_type,
-        severity=severity, message=message, created_at=utc_now()
-    ))
-    db.commit()
+    append_scan_event(db, scan_id, event_type, severity, message)

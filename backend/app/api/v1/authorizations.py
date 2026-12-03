@@ -1,32 +1,30 @@
-import uuid
-from fastapi import APIRouter, Depends, status, UploadFile, File, Form
-from sqlalchemy import or_
-from sqlalchemy.orm import Session
 from typing import List, Optional
 from uuid import UUID
-from app.database import get_db
+
+from fastapi import APIRouter, Depends, File, UploadFile, status
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_user
+from app.core.exceptions import NotFoundError, PermissionDeniedError, PolicyViolationError
 from app.core.security import verify_password
-from app.models.user import User
+from app.database import get_db
+from app.models.authorization import ApprovedAsset, AuthorizationDocument, AuthorizationRequest
+from app.models.base import utc_now
 from app.models.organization import OrganizationMembership
-from app.models.authorization import AuthorizationRequest, ApprovedAsset, AuthorizationDocument
-from app.models.scan import Scan, ScanEvent
+from app.models.scan import Scan
+from app.models.user import User
 from app.schemas.authorization import (
-    AuthRequestCreate, 
-    AuthRequestResponse, 
-    ApprovedAssetResponse, 
-    ScopeActionRequest,
+    ApprovedAssetResponse,
     AuthorizationDocumentResponse,
-    ALLOWED_MIME_TYPES,
-    MAX_FILE_SIZE,
+    AuthRequestCreate,
+    AuthRequestResponse,
+    ScopeActionRequest,
 )
 from app.services.audit_service import AuditService
+from app.services.document_service import DocumentService
 from app.services.org_service import OrganizationService
 from app.services.scan_executor import _log_event
-from app.services.document_service import DocumentService
-from app.api.deps import get_current_user, require_platform_role
-from app.core.exceptions import NotFoundError, PermissionDeniedError, PolicyViolationError
-from app.models.base import utc_now
-from app.config import settings
 
 router = APIRouter(tags=["Authorizations & Assets"])
 

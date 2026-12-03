@@ -1,22 +1,21 @@
-import os
-import sys
-import json
-import time
-import shutil
-import hashlib
 import asyncio
+import hashlib
+import json
 import logging
+import os
 import subprocess
-from typing import Dict, Any, Optional
+import time
+from typing import Any, Dict
+
 from sqlalchemy.orm import Session
 
-from app.models.scan import Scan, ScanEvent, CheckRun
-from app.models.evidence import Evidence
-from app.models.authorization import ApprovedAsset
-from app.models.base import utc_now
 from app.config import settings
 from app.core.constants import PRESET_BUDGETS, ScanPreset
-from app.workers.secure_runner import execute_secure_scan, SecureWorkerRunner
+from app.models.authorization import ApprovedAsset
+from app.models.base import utc_now
+from app.models.evidence import Evidence
+from app.models.scan import CheckRun, Scan
+from app.workers.secure_runner import execute_secure_scan
 
 logger = logging.getLogger("reconx.worker.orchestrator")
 
@@ -123,7 +122,8 @@ class KaliWorkerOrchestrator:
         with open(config_path, "w", encoding="utf-8") as f:
             json.dump(job_config, f, indent=2)
 
-        use_wsl = cls.is_wsl_kali_available()
+        backend = (settings.SCAN_EXECUTION_BACKEND or "auto").strip().lower()
+        use_wsl = backend != "native" and cls.is_wsl_kali_available()
         if use_wsl:
             # WSL path - runs in Kali Linux terminal window (less isolated)
             cmd = [
@@ -303,7 +303,6 @@ class KaliWorkerOrchestrator:
 
     @staticmethod
     def _log_event(db: Session, scan_id, event_type: str, severity: str, message: str):
-        count = db.query(ScanEvent).filter(ScanEvent.scan_id == scan_id).count()
-        db.add(ScanEvent(scan_id=scan_id, sequence_number=count + 1, event_type=event_type,
-                         severity=severity, message=message, created_at=utc_now()))
-        db.commit()
+        from app.services.scan_executor import append_scan_event
+
+        append_scan_event(db, scan_id, event_type, severity, message)

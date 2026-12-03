@@ -142,6 +142,7 @@ def test_deterministic_summary_mentions_kev():
 
 def test_ai_findings_analyzer_calibration(monkeypatch):
     import json
+
     from app.ai.findings_analyzer import AIFindingsAnalyzer
     from app.services.findings_engine import Draft
 

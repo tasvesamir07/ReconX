@@ -1,12 +1,14 @@
-import socket
 import ipaddress
-import urllib.parse
 import re
-from typing import Tuple, List, Optional
+import socket
+import urllib.parse
+from typing import Tuple
+
 from app.core.constants import PROHIBITED_IPV4_NETWORKS, PROHIBITED_IPV6_NETWORKS
 from app.core.exceptions import PolicyViolationError
 from app.models.authorization import ApprovedAsset
 from app.models.base import utc_now
+
 
 def is_ip_prohibited(ip_str: str) -> bool:
     """Checks whether an IPv4 or IPv6 address falls inside prohibited / SSRF ranges."""
@@ -78,7 +80,7 @@ def resolve_and_verify_dns(hostname: str) -> str:
             if ip not in addresses:
                 addresses.append(ip)
     except socket.gaierror as e:
-        raise PolicyViolationError("DNS_RESOLUTION_FAILED", f"DNS lookup failed for {hostname}: {str(e)}")
+        raise PolicyViolationError("DNS_RESOLUTION_FAILED", f"DNS lookup failed for {hostname}: {str(e)}") from e
 
     for ip in addresses:
         if is_ip_prohibited(ip):

@@ -1,13 +1,14 @@
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from typing import List, Dict, Any
-from app.database import get_db, engine
-from app.models.user import User
-from app.models.audit import AuditEvent, WorkerInstance
+
 from app.api.deps import require_platform_role
-from app.core.constants import PRESET_BUDGETS, PRESET_MAX_CONCURRENCY
 from app.config import settings
+from app.core.constants import PRESET_BUDGETS, PRESET_MAX_CONCURRENCY
+from app.database import engine, get_db
+from app.models.audit import AuditEvent, WorkerInstance
+from app.models.user import User
 from app.services.audit_service import AuditService
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
@@ -97,8 +98,9 @@ def emergency_kill_all_scans(
     Drops cancel.flag into all worker job directories.
     """
     import os
-    from app.models.scan import Scan, ScanEvent
+
     from app.models.base import utc_now
+    from app.models.scan import Scan, ScanEvent
 
     active_scans = db.query(Scan).filter(Scan.status.in_(["running", "pending", "queued"])).all()
     count = 0
@@ -145,7 +147,9 @@ def purge_test_scans(
     Purges completed, failed, and cancelled test scans and cleans up temporary job directories.
     Active running scans are NOT purged (they must be cancelled first).
     """
-    import os, shutil
+    import os
+    import shutil
+
     from app.models.scan import Scan
 
     inactive_scans = db.query(Scan).filter(Scan.status.in_(["cancelled", "failed", "completed"])).all()
@@ -214,13 +218,14 @@ def list_organization_members_admin(
     Super Admin view of members in a specific organization.
     """
     import uuid
-    from app.models.organization import OrganizationMembership
+
     from app.core.exceptions import NotFoundError
+    from app.models.organization import OrganizationMembership
 
     try:
         org_uuid = uuid.UUID(org_id)
-    except ValueError:
-        raise NotFoundError("Invalid organization ID.")
+    except ValueError as exc:
+        raise NotFoundError("Invalid organization ID.") from exc
 
     memberships = db.query(OrganizationMembership).filter(
         OrganizationMembership.organization_id == org_uuid
@@ -247,9 +252,9 @@ def list_all_users(
     """
     Super Admin platform user directory: inspect all users, their security roles, status, and activity footprint.
     """
-    from app.models.user import User
     from app.models.organization import OrganizationMembership
     from app.models.scan import Scan
+    from app.models.user import User
 
     users = db.query(User).order_by(User.created_at.desc()).all()
     results = []
@@ -289,10 +294,10 @@ def list_execution_logs(
     Complete multi-month operational records of all assessments run across the platform.
     Includes operator identity, organization, target, preset, duration, status, and raw event telemetry.
     """
-    from app.models.scan import Scan, ScanEvent
     from app.models.finding import Finding
-    from app.models.user import User
     from app.models.organization import Organization
+    from app.models.scan import Scan, ScanEvent
+    from app.models.user import User
 
     scans = db.query(Scan).order_by(Scan.created_at.desc()).limit(limit).all()
     results = []
@@ -358,14 +363,15 @@ def toggle_user_status(
     Super Admin control: Suspend or re-activate a user account immediately blocking login and active sessions.
     """
     import uuid
+
+    from app.core.exceptions import NotFoundError, PolicyViolationError
     from app.models.user import User
     from app.services.audit_service import AuditService
-    from app.core.exceptions import NotFoundError, PolicyViolationError
 
     try:
         user_uuid = uuid.UUID(user_id)
-    except ValueError:
-        raise NotFoundError("Invalid user ID.")
+    except ValueError as exc:
+        raise NotFoundError("Invalid user ID.") from exc
 
     target = db.query(User).filter(User.id == user_uuid).first()
     if not target:
