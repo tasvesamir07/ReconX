@@ -11,7 +11,8 @@
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "gen:api": "openapi-typescript ../../packages/contracts/openapi.json -o src/api/generated.ts"
+    "gen:api": "openapi-typescript ../../packages/contracts/openapi.json -o src/api/generated.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -20,6 +21,8 @@
     "react-router-dom": "^7.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.51.1",
     "@storybook/react-vite": "^8.5.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
