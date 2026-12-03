@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://reconx.dev"),
   title: {
-    default: "ReconX — Evidence-backed security assessments",
+    default: "ReconX: Evidence-backed security assessments",
     template: "%s · ReconX",
   },
   description:
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://reconx.dev",
     siteName: "ReconX",
-    title: "ReconX — Evidence-backed security assessments",
+    title: "ReconX: Evidence-backed security assessments",
     description:
       "ReconX is an authorization-first security assessment platform. Human-approved scope, deterministic policy enforcement, and every finding traceable to cryptographic evidence.",
     images: [
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "ReconX — Evidence-backed security assessments",
+    title: "ReconX: Evidence-backed security assessments",
     description:
       "Authorization-first security assessment platform with cryptographic evidence.",
     images: ["/icon.svg"],

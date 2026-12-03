@@ -57,7 +57,7 @@ export function PostureGauge({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-3xl font-bold tabular-nums tracking-tight text-ink font-mono">
-            {score === null ? "—" : score}
+            {score === null ? "--" : score}
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-subtle font-mono mt-0.5">
             / 100

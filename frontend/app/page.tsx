@@ -519,25 +519,25 @@ export default function LandingPage() {
                       ? [
                           {
                             avatar: "AC",
-                            title: "acme.com — external perimeter",
+                            title: "acme.com · external perimeter",
                             badge: "Sealed",
                             badgeStyle: "bg-[#C6F432] text-[#0B0B0C] font-bold shadow-[0_0_8px_rgba(198,244,50,0.4)]",
                           },
                           {
                             avatar: "AP",
-                            title: "api.acme.com — auth surface",
+                            title: "api.acme.com · auth surface",
                             badge: "Running",
                             badgeStyle: "border border-[#C6F432]/60 text-[#C6F432] bg-[#C6F432]/10 font-semibold",
                           },
                           {
                             avatar: "SH",
-                            title: "shop.acme.com — checkout scope",
+                            title: "shop.acme.com · checkout scope",
                             badge: "Queued",
                             badgeStyle: "border border-white/10 text-zinc-400 bg-white/5",
                           },
                           {
                             avatar: "ST",
-                            title: "staging.acme.com — draft",
+                            title: "staging.acme.com · draft",
                             badge: "Draft",
                             badgeStyle: "border border-white/10 text-zinc-500",
                           },

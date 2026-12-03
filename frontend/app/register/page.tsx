@@ -79,7 +79,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
+    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
       {/* Background Fluted Lines & Ambient Lime Beam */}
       <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
       <div
@@ -310,6 +310,6 @@ export default function RegisterPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

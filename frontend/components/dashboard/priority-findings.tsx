@@ -27,7 +27,7 @@ export function PriorityFindings({ findings, items }: PriorityFindingsProps) {
     <div className="dark-card p-6 rounded-2xl border border-red-500/30 bg-red-950/20 space-y-4 shadow-xl">
       <div className="flex items-center space-x-2.5 text-red-400 text-sm font-bold">
         <ShieldAlert className="w-5 h-5 shrink-0" />
-        <span>Needs Attention — Priority Security Findings</span>
+        <span>Needs Attention: Priority Security Findings</span>
       </div>
       <div className="divide-y divide-white/5">
         {list.map((item) => (

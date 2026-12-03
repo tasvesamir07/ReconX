@@ -66,4 +66,43 @@ test.describe("Examiner audit: Dark & Light mode, responsive layout, and WCAG AA
       });
     }
   }
+
+  test("Interactive controls work end-to-end (R-26 / R-35)", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    // Landing page: Docs tabs, FAQ accordion, Mobile drawer
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme-ready", "true");
+
+    const menuToggle = page.getByRole("button", { name: /toggle navigation menu/i });
+    await menuToggle.click();
+    await expect(page.getByRole("link", { name: "Features" })).toBeVisible();
+    await menuToggle.click();
+
+    await page.getByRole("button", { name: "Python", exact: true }).click();
+    await expect(page.getByText("import httpx")).toBeVisible();
+    await page.getByRole("button", { name: "TypeScript", exact: true }).click();
+    await expect(page.getByText("apiRequest<TelemetryReport>")).toBeVisible();
+
+    const faq1 = page.getByRole("button", {
+      name: /How does ReconX prevent testing out-of-scope targets/i,
+    });
+    const faq2 = page.getByRole("button", {
+      name: /Does the AI scanner execute destructive exploits/i,
+    });
+    await expect(faq1).toHaveAttribute("aria-expanded", "true");
+    await faq2.click();
+    await expect(faq2).toHaveAttribute("aria-expanded", "true");
+    await expect(faq1).toHaveAttribute("aria-expanded", "false");
+
+    // Login page: preset fill & navigation
+    await page.goto("/login", { waitUntil: "networkidle" });
+    await expect(page.locator("main#main-content")).toBeVisible();
+    const emailInput = page.getByLabel(/Email/i);
+    await expect(emailInput).toHaveValue("");
+
+    expect(pageErrors).toEqual([]);
+  });
 });

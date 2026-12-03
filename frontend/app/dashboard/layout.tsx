@@ -693,7 +693,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             aria-modal="true"
             aria-label="Navigation menu"
             tabIndex={-1}
-            className="drawer-enter relative w-80 max-w-full h-full flex flex-col z-10 bg-[#121214] border-r border-white/10 shadow-2xl focus:outline-none"
+            className="drawer-enter overscroll-contain relative w-80 max-w-full h-full flex flex-col z-10 bg-[#121214] border-r border-white/10 shadow-2xl focus:outline-none"
           >
             <SidebarContent />
           </div>

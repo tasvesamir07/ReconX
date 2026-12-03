@@ -97,10 +97,42 @@
     }
   }
 
-  /* Touch targets */
+  /* Touch targets & base cursor affordance (R-39) */
   button, a, [role="button"], input, select, textarea {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Native select option legibility on Windows dark/light themes */
+  select option {
+    background-color: #121214;
+    color: #f8fafc;
+  }
+
+  html.light select option {
+    background-color: #ffffff;
+    color: #0f172a;
   }
 
   /* Safe area insets for notched devices */
