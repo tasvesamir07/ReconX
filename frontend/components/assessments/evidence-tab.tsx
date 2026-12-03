@@ -26,7 +26,7 @@ export function EvidenceTab({ evidenceList }: EvidenceTabProps) {
         <Card key={ev.id} className="p-5 border border-line bg-surface space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
             <div className="flex items-center space-x-3">
-              <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
                 {ev.evidence_type}
               </span>
               <span className="text-xs font-medium text-ink">Source: {ev.source}</span>

@@ -78,53 +78,54 @@ module.exports = {
   				glow: 'rgba(198, 244, 50, 0.35)'
   			},
   			accentWarm: {
-  				DEFAULT: '#D97706',
-  				soft: '#FFFBEB'
+  				DEFAULT: '#FBBF24',
+  				soft: 'rgba(251, 191, 36, 0.12)'
   			},
   			accentCool: {
-  				DEFAULT: '#0284C7',
-  				soft: '#F0F9FF'
+  				DEFAULT: '#38BDF8',
+  				soft: 'rgba(56, 189, 248, 0.12)'
   			},
   			destructive: {
-  				DEFAULT: '#DC2626',
-  				hover: '#B91C1C',
-  				soft: '#FEF2F2'
+  				DEFAULT: '#F87171',
+  				hover: '#FCA5A5',
+  				pressed: '#EF4444',
+  				soft: 'rgba(248, 113, 113, 0.12)'
   			},
   			success: {
-  				DEFAULT: '#059669',
-  				soft: '#ECFDF5'
+  				DEFAULT: '#34D399',
+  				soft: 'rgba(52, 211, 153, 0.12)'
   			},
   			warning: {
-  				DEFAULT: '#D97706',
-  				soft: '#FFFBEB'
+  				DEFAULT: '#FBBF24',
+  				soft: 'rgba(251, 191, 36, 0.12)'
   			},
   			danger: {
-  				DEFAULT: '#DC2626',
-  				soft: '#FEF2F2'
+  				DEFAULT: '#F87171',
+  				soft: 'rgba(248, 113, 113, 0.12)'
   			},
   			info: {
-  				DEFAULT: '#0284C7',
-  				soft: '#F0F9FF'
+  				DEFAULT: '#38BDF8',
+  				soft: 'rgba(56, 189, 248, 0.12)'
   			},
   			severity: {
-  				critical: '#DC2626',
-  				criticalSoft: '#FEF2F2',
-  				high: '#EA580C',
-  				highSoft: '#FFF7ED',
-  				medium: '#D97706',
-  				mediumSoft: '#FFFBEB',
-  				low: '#0284C7',
-  				lowSoft: '#F0F9FF',
-  				info: '#64748B',
-  				infoSoft: '#F8FAFC'
+  				critical: '#F87171',
+  				criticalSoft: 'rgba(248, 113, 113, 0.12)',
+  				high: '#FB923C',
+  				highSoft: 'rgba(251, 146, 60, 0.12)',
+  				medium: '#FBBF24',
+  				mediumSoft: 'rgba(251, 191, 36, 0.12)',
+  				low: '#38BDF8',
+  				lowSoft: 'rgba(56, 189, 248, 0.12)',
+  				info: '#A1A1AA',
+  				infoSoft: 'rgba(161, 161, 170, 0.12)'
   			},
   			status: {
-  				running: '#059669',
-  				queued: '#D97706',
-  				completed: '#059669',
-  				failed: '#DC2626',
-  				cancelled: '#64748B',
-  				partial: '#D97706'
+  				running: '#34D399',
+  				queued: '#FBBF24',
+  				completed: '#34D399',
+  				failed: '#F87171',
+  				cancelled: '#A1A1AA',
+  				partial: '#FBBF24'
   			},
   			sidebar: {
   				DEFAULT: 'hsl(var(--sidebar-background))',
@@ -334,10 +335,10 @@ module.exports = {
   			xl: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4)',
   			'2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.55)',
   			inner: 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.4)',
-  			focus: '0 0 0 2px #080C14, 0 0 0 4px #00D4AA',
-  			'focus-inset': 'inset 0 0 0 2px #00D4AA',
-  			glow: '0 0 24px -4px rgba(0, 212, 170, 0.35)',
-  			'glow-subtle': '0 0 16px -4px rgba(0, 212, 170, 0.2)',
+  			focus: '0 0 0 2px #080C14, 0 0 0 4px #C6F432',
+  			'focus-inset': 'inset 0 0 0 2px #C6F432',
+  			glow: '0 0 24px -4px rgba(198, 244, 50, 0.35)',
+  			'glow-subtle': '0 0 16px -4px rgba(198, 244, 50, 0.2)',
   			'elevation-1': '0 1px 2px 0 rgba(0, 0, 0, 0.3)',
   			'elevation-2': '0 4px 8px -2px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.25)',
   			'elevation-3': '0 12px 24px -4px rgba(0, 0, 0, 0.45), 0 4px 8px -4px rgba(0, 0, 0, 0.3)',
@@ -525,7 +526,7 @@ module.exports = {
   		},
   		backgroundImage: {
   			'grid-subtle': 'linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px)',
-  			'radial-glow': 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0, 212, 170, 0.08), transparent 70%)',
+  			'radial-glow': 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(198, 244, 50, 0.08), transparent 70%)',
   			'lime-beam': 'radial-gradient(ellipse 75% 50% at 50% 55%, rgba(198, 244, 50, 0.14) 0%, rgba(198, 244, 50, 0.04) 45%, rgba(11, 11, 12, 0) 100%)',
   			'fluted-grid': 'repeating-linear-gradient(90deg, transparent, transparent 36px, rgba(255, 255, 255, 0.035) 36px, rgba(255, 255, 255, 0.035) 37px)'
   		}

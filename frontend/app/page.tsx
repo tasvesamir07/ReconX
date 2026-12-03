@@ -17,7 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { Skiper103, ThemeToggleButton3 } from "@/components/ui/skiper-ui";
+import { Skiper103 } from "@/components/ui/skiper-ui";
 
 // Mandatory B11: Tagline Word-by-Word Scroll Reveal Component
 function TaglineReveal() {
@@ -141,11 +141,11 @@ export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   // Card 1: Interactive Tabs
-  const [activeTab, setActiveTab] = useState<"prs" | "probes">("prs");
+  const [activeTab, setActiveTab] = useState<"scans" | "probes">("scans");
   const [isTabHovered, setIsTabHovered] = useState<boolean>(false);
 
-  // Card 2: Interactive Auto-Fix Switch & Chart Scrubber
-  const [autoFixOn, setAutoFixOn] = useState<boolean>(true);
+  // Card 2: Interactive Auto-Seal Switch & Chart Scrubber
+  const [autoSealOn, setAutoSealOn] = useState<boolean>(true);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [displayScore, setDisplayScore] = useState<number>(0);
 
@@ -154,9 +154,9 @@ export default function LandingPage() {
   const [isTimelinePlaying, setIsTimelinePlaying] = useState<boolean>(true);
   const [playheadTime, setPlayheadTime] = useState<string>("11:00");
 
-  // Animated count-up for Review score
+  // Animated count-up for Evidence confidence
   useEffect(() => {
-    const target = autoFixOn ? 94 : 88;
+    const target = autoSealOn ? 94 : 88;
     const duration = 1200;
     const startTime = performance.now();
 
@@ -170,13 +170,13 @@ export default function LandingPage() {
       }
     };
     requestAnimationFrame(animate);
-  }, [autoFixOn]);
+  }, [autoSealOn]);
 
   // Card 1: Periodic automatic tab cycle
   useEffect(() => {
     if (isTabHovered) return;
     const interval = setInterval(() => {
-      setActiveTab((prev) => (prev === "prs" ? "probes" : "prs"));
+      setActiveTab((prev) => (prev === "scans" ? "probes" : "scans"));
     }, 5500);
     return () => clearInterval(interval);
   }, [isTabHovered]);
@@ -207,7 +207,7 @@ export default function LandingPage() {
     { x: 50, y: 52, time: "10:00", score: 84, label: "Fingerprint & TLS evaluated" },
     { x: 100, y: 46, time: "11:00", score: 89, label: "CORS & Secret checks passed" },
     { x: 150, y: 28, time: "12:00", score: 92, label: "Active CVE verification confirmed" },
-    { x: 200, y: 12, time: "13:00", score: autoFixOn ? 94 : 88, label: "Evidence sealed in ledger" },
+    { x: 200, y: 12, time: "13:00", score: autoSealOn ? 94 : 88, label: "Evidence sealed in ledger" },
   ];
 
   // Full-width Magnetic Chart Scrubber (eliminates pixel hunting and hover jitter)
@@ -285,7 +285,6 @@ export default function LandingPage() {
 
           {/* Right Action Buttons */}
           <div className="hidden sm:flex items-center space-x-3">
-            <ThemeToggleButton3 className="size-8 p-1.5 text-zinc-300 hover:text-[#C6F432] transition-colors" />
             <Link
               href="/login"
               className="text-xs font-medium text-zinc-300 hover:text-white transition-colors px-2 py-1"
@@ -306,6 +305,8 @@ export default function LandingPage() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="landing-mobile-nav"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -313,7 +314,10 @@ export default function LandingPage() {
 
         {/* Mobile Dropdown Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-2 max-w-6xl mx-auto glass-pill rounded-2xl p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div
+            id="landing-mobile-nav"
+            className="md:hidden mt-2 max-w-6xl mx-auto glass-pill rounded-2xl p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200"
+          >
             <nav className="flex flex-col space-y-2 text-xs font-mono text-zinc-300">
               <a
                 href="#features"
@@ -373,25 +377,25 @@ export default function LandingPage() {
       </header>
 
       {/* 2. Hero Section */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <section className="pt-20 pb-16 sm:pt-24 sm:pb-20 px-4 sm:px-6 lg:px-8 relative">
           <div className="max-w-6xl mx-auto relative">
             {/* Left Flanking Metric Callouts with Gentle Float Animation */}
             <div className="hidden xl:flex absolute left-0 top-10 flex-col text-left space-y-8 select-none animate-float-slow">
               <div className="group cursor-default">
                 <div className="text-4xl font-serif text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
-                  3x
+                  100%
                 </div>
                 <div className="text-[10px] font-mono tracking-widest text-zinc-400 font-semibold uppercase mt-0.5">
-                  FASTER AUDITING
+                  EVIDENCE SEALED
                 </div>
               </div>
               <div className="group cursor-default">
                 <div className="text-4xl font-serif text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
-                  87%
+                  0
                 </div>
                 <div className="text-[10px] font-mono tracking-widest text-zinc-400 font-semibold uppercase mt-0.5">
-                  BUGS CAUGHT PRE-MERGE
+                  OUT-OF-SCOPE PROBES
                 </div>
               </div>
             </div>
@@ -400,18 +404,18 @@ export default function LandingPage() {
             <div className="hidden xl:flex absolute right-0 top-10 flex-col text-right space-y-8 select-none animate-float-slow">
               <div className="group cursor-default">
                 <div className="text-4xl font-serif text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
-                  120K+
+                  256-bit
                 </div>
                 <div className="text-[10px] font-mono tracking-widest text-zinc-400 font-semibold uppercase mt-0.5">
-                  TARGETS CONNECTED
+                  TAMPER-EVIDENT HASHES
                 </div>
               </div>
               <div className="group cursor-default">
                 <div className="text-4xl font-serif text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
-                  2.4M
+                  LOA
                 </div>
                 <div className="text-[10px] font-mono tracking-widest text-zinc-400 font-semibold uppercase mt-0.5">
-                  PROBES SEALED
+                  HUMAN SCOPE SIGN-OFF
                 </div>
               </div>
             </div>
@@ -427,7 +431,7 @@ export default function LandingPage() {
 
               {/* Subheadline: Outcome & clarity without hyphens */}
               <p className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto font-sans leading-relaxed text-pretty">
-                Review every pull request and web target against live exploit intel before your team even opens Slack.
+                Run authorized web assessments with human-approved scope, deterministic policy enforcement, and every finding sealed in a tamper-evident audit ledger.
               </p>
 
               {/* CTAs */}
@@ -442,14 +446,14 @@ export default function LandingPage() {
                   href="#pipeline"
                   className="px-6 py-2.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-white font-medium text-xs sm:text-sm transition-all hover:border-white/30"
                 >
-                  Book a demo
+                  See how it works
                 </a>
               </div>
             </div>
 
             {/* 3. The 3 Signature Northline Dark Cards Trio */}
             <div className="pt-16 sm:pt-20 grid grid-cols-1 lg:grid-cols-3 gap-5 text-left max-w-5xl mx-auto">
-              {/* Card 1: Pull requests / Active Target Probes */}
+              {/* Card 1: Assessment queue / Active Target Probes */}
               <div
                 className="dark-card rounded-2xl p-5 space-y-3.5 flex flex-col justify-between min-h-[320px] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C6F432]/40 hover:shadow-[0_20px_45px_-12px_rgba(0,0,0,0.95),0_0_24px_rgba(198,244,50,0.18)]"
                 onMouseEnter={() => setIsTabHovered(true)}
@@ -463,24 +467,26 @@ export default function LandingPage() {
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C6F432]" />
                       </span>
                       <span className="font-semibold text-zinc-300">
-                        {activeTab === "prs" ? "Pull requests" : "Active probes"}
+                        {activeTab === "scans" ? "Assessment queue" : "Active probes"}
                       </span>
                     </div>
 
                     {/* Interactive Tab Switcher */}
                     <div className="flex items-center space-x-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
                       <button
-                        onClick={() => setActiveTab("prs")}
+                        onClick={() => setActiveTab("scans")}
+                        aria-pressed={activeTab === "scans"}
                         className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
-                          activeTab === "prs"
+                          activeTab === "scans"
                             ? "bg-[#18181B] text-[#C6F432] font-bold shadow-[0_0_8px_rgba(198,244,50,0.25)]"
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        PRs
+                        Scans
                       </button>
                       <button
                         onClick={() => setActiveTab("probes")}
+                        aria-pressed={activeTab === "probes"}
                         className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
                           activeTab === "probes"
                             ? "bg-[#18181B] text-[#C6F432] font-bold shadow-[0_0_8px_rgba(198,244,50,0.25)]"
@@ -493,29 +499,29 @@ export default function LandingPage() {
                   </div>
 
                   <div className="space-y-2.5 pt-3">
-                    {(activeTab === "prs"
+                    {(activeTab === "scans"
                       ? [
                           {
-                            avatar: "AK",
-                            title: "auth: rotate session tokens",
-                            badge: "Merged",
+                            avatar: "AC",
+                            title: "acme.com — external perimeter",
+                            badge: "Sealed",
                             badgeStyle: "bg-[#C6F432] text-[#0B0B0C] font-bold shadow-[0_0_8px_rgba(198,244,50,0.4)]",
                           },
                           {
-                            avatar: "MS",
-                            title: "billing: retry webhooks",
-                            badge: "Ready",
+                            avatar: "AP",
+                            title: "api.acme.com — auth surface",
+                            badge: "Running",
                             badgeStyle: "border border-[#C6F432]/60 text-[#C6F432] bg-[#C6F432]/10 font-semibold",
                           },
                           {
-                            avatar: "JA",
-                            title: "ui: mobile nav overflow",
-                            badge: "In review",
+                            avatar: "SH",
+                            title: "shop.acme.com — checkout scope",
+                            badge: "Queued",
                             badgeStyle: "border border-white/10 text-zinc-400 bg-white/5",
                           },
                           {
-                            avatar: "RP",
-                            title: "api: rate limit by team",
+                            avatar: "ST",
+                            title: "staging.acme.com — draft",
                             badge: "Draft",
                             badgeStyle: "border border-white/10 text-zinc-500",
                           },
@@ -577,7 +583,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Card 2: Review Score with Interactive SVG Graph & Interactive Toggle */}
+              {/* Card 2: Evidence Confidence with Interactive SVG Graph & Auto-Seal Toggle */}
               <div
                 className="dark-card rounded-2xl p-6 space-y-4 flex flex-col justify-between min-h-[320px] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C6F432]/40 hover:shadow-[0_20px_45px_-12px_rgba(0,0,0,0.95),0_0_24px_rgba(198,244,50,0.18)]"
                 onMouseLeave={handleChartMouseLeave}
@@ -589,34 +595,34 @@ export default function LandingPage() {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C6F432] opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C6F432]" />
                       </span>
-                      <span className="font-semibold text-zinc-300">Review score</span>
+                      <span className="font-semibold text-zinc-300">Evidence confidence</span>
                     </div>
 
-                    {/* Interactive Auto-Fix Toggle */}
+                    {/* Interactive Auto-Seal Toggle */}
                     <button
                       type="button"
-                      onClick={() => setAutoFixOn(!autoFixOn)}
+                      onClick={() => setAutoSealOn(!autoSealOn)}
                       className={`flex items-center space-x-1.5 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full border transition-all ${
-                        autoFixOn
+                        autoSealOn
                           ? "border-[#C6F432]/60 bg-[#C6F432]/10 text-[#C6F432] shadow-[0_0_12px_rgba(198,244,50,0.2)]"
                           : "border-zinc-700 bg-zinc-800/60 text-zinc-400"
                       }`}
-                      title="Click to toggle autonomous auto-fix"
+                      title="Click to toggle automatic evidence sealing"
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                          autoFixOn ? "bg-[#C6F432] animate-pulse" : "bg-zinc-500"
+                          autoSealOn ? "bg-[#C6F432] animate-pulse" : "bg-zinc-500"
                         }`}
                       />
-                      <span>{autoFixOn ? "Auto-fix on" : "Manual gate"}</span>
+                      <span>{autoSealOn ? "Auto-seal on" : "Manual review"}</span>
                     </button>
                   </div>
 
                   <div className="pt-3 flex items-baseline space-x-2">
                     <span className="text-5xl font-serif font-bold text-white tracking-tight leading-none transition-all">
-                      {hoverIndex !== null ? graphPoints[hoverIndex].score : displayScore || (autoFixOn ? 94 : 88)}
+                      {hoverIndex !== null ? graphPoints[hoverIndex].score : displayScore || (autoSealOn ? 94 : 88)}
                     </span>
-                    <span className="text-xs font-mono text-zinc-400">/ 100 repo health</span>
+                    <span className="text-xs font-mono text-zinc-400">/ 100 evidence integrity</span>
                   </div>
 
                   {/* Real-time Telemetry Status Line (Fixed height container prevents layout shift glitch) */}
@@ -721,7 +727,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Card 3: Merge Timeline with Animated Gantt Playhead Needle */}
+              {/* Card 3: Assessment Timeline with Animated Gantt Playhead Needle */}
               <div className="dark-card rounded-2xl p-5 space-y-4 flex flex-col justify-between min-h-[320px] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C6F432]/40 hover:shadow-[0_20px_45px_-12px_rgba(0,0,0,0.95),0_0_24px_rgba(198,244,50,0.18)]">
                 <div>
                   <div className="flex items-center justify-between pb-1 border-b border-white/5">
@@ -730,7 +736,7 @@ export default function LandingPage() {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C6F432] opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C6F432]" />
                       </span>
-                      <span className="font-semibold text-zinc-300">Merge timeline</span>
+                      <span className="font-semibold text-zinc-300">Assessment timeline</span>
                     </div>
 
                     <button
@@ -998,7 +1004,9 @@ export default function LandingPage() {
                 </div>
                 <div className="flex items-center space-x-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
                   <button
+                    type="button"
                     onClick={() => setActiveDocsTab("cli")}
+                    aria-pressed={activeDocsTab === "cli"}
                     className={`text-[11px] font-mono px-2.5 py-1 rounded transition-colors ${
                       activeDocsTab === "cli" ? "bg-[#18181B] text-[#C6F432] font-bold" : "text-zinc-400 hover:text-white"
                     }`}
@@ -1006,7 +1014,9 @@ export default function LandingPage() {
                     cURL
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveDocsTab("python")}
+                    aria-pressed={activeDocsTab === "python"}
                     className={`text-[11px] font-mono px-2.5 py-1 rounded transition-colors ${
                       activeDocsTab === "python" ? "bg-[#18181B] text-[#C6F432] font-bold" : "text-zinc-400 hover:text-white"
                     }`}
@@ -1014,7 +1024,9 @@ export default function LandingPage() {
                     Python
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveDocsTab("typescript")}
+                    aria-pressed={activeDocsTab === "typescript"}
                     className={`text-[11px] font-mono px-2.5 py-1 rounded transition-colors ${
                       activeDocsTab === "typescript" ? "bg-[#18181B] text-[#C6F432] font-bold" : "text-zinc-400 hover:text-white"
                     }`}

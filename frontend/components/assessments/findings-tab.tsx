@@ -29,11 +29,11 @@ type Filter = "all" | "confirmed" | "kev";
 const SEVERITY_ORDER = ["critical", "high", "medium", "low", "informational"] as const;
 
 const SEVERITY_STYLE: Record<string, string> = {
-  critical: "bg-red-50 text-red-700 border-red-200",
-  high: "bg-orange-50 text-orange-700 border-orange-200",
-  medium: "bg-amber-50 text-amber-700 border-amber-200",
-  low: "bg-sky-50 text-sky-700 border-sky-200",
-  informational: "bg-slate-50 text-slate-600 border-slate-200",
+  critical: "bg-red-500/10 text-red-300 border-red-500/30",
+  high: "bg-orange-500/10 text-orange-300 border-orange-500/30",
+  medium: "bg-amber-500/10 text-amber-300 border-amber-500/30",
+  low: "bg-sky-500/10 text-sky-300 border-sky-500/30",
+  informational: "bg-white/5 text-zinc-400 border-white/10",
 };
 
 const SECTIONS: { cls: FindingClass; title: string; hint: string; icon: typeof ShieldAlert }[] = [
@@ -86,10 +86,10 @@ function SeverityPill({ severity }: { severity: string }) {
 
 function Chip({ children, tone = "neutral", title }: { children: React.ReactNode; tone?: string; title?: string }) {
   const tones: Record<string, string> = {
-    neutral: "bg-slate-50 text-slate-600 border-slate-200",
-    confirmed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    likely: "bg-amber-50 text-amber-800 border-amber-200",
-    kev: "bg-rose-50 text-rose-700 border-rose-300",
+    neutral: "bg-white/5 text-zinc-400 border-white/10",
+    confirmed: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+    likely: "bg-amber-500/10 text-amber-300 border-amber-500/30",
+    kev: "bg-rose-500/10 text-rose-300 border-rose-500/30",
   };
   return (
     <span
@@ -179,10 +179,10 @@ function FindingCard({
           </div>
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="font-semibold text-emerald-700">Remediation</span>
+              <span className="font-semibold text-emerald-400">Remediation</span>
               <CopyButton value={f.remediation} label="Copy remediation" />
             </div>
-            <p className="rounded-lg border border-line bg-white p-3 leading-relaxed text-slate-800">{f.remediation}</p>
+            <p className="rounded-lg border border-line bg-white/[0.03] p-3 leading-relaxed text-zinc-300">{f.remediation}</p>
           </div>
           {((f.cve_ids && f.cve_ids.length > 0) || (f.cwe_ids && f.cwe_ids.length > 0)) && (
             <div className="flex flex-wrap gap-1.5">
@@ -192,14 +192,14 @@ function FindingCard({
                   href={`https://nvd.nist.gov/vuln/detail/${c}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-emerald-300"
+                  className="inline-flex items-center gap-1 rounded-md border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-emerald-500/50"
                 >
                   {c}
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               ))}
               {(f.cwe_ids ?? []).map((c) => (
-                <span key={c} className="rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                <span key={c} className="rounded-md border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-muted">
                   {c}
                 </span>
               ))}
@@ -211,7 +211,7 @@ function FindingCard({
               <ul className="space-y-0.5">
                 {f.references.slice(0, 6).map((r) => (
                   <li key={r} className="truncate">
-                    <a href={r} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline">
+                    <a href={r} target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">
                       {r}
                     </a>
                   </li>
@@ -285,7 +285,7 @@ function ComponentGroup({
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="w-full rounded-lg border border-dashed border-line py-2 text-xs font-semibold text-muted transition hover:border-emerald-300 hover:text-emerald-700"
+              className="w-full rounded-lg border border-dashed border-line py-2 text-xs font-semibold text-muted transition hover:border-emerald-500/50 hover:text-emerald-400"
             >
               Show all {items.length}
             </button>
@@ -305,7 +305,7 @@ function SummaryCard({ summary, onRef }: { summary: ExecutiveSummary; onRef: (re
           key={i}
           type="button"
           onClick={() => onRef(part)}
-          className="mx-0.5 rounded bg-emerald-50 px-1 font-mono text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+          className="mx-0.5 rounded bg-emerald-500/15 px-1 font-mono text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
         >
           {part}
         </button>
@@ -361,7 +361,7 @@ function CoveragePanel({ evidence }: { evidence: Evidence[] }) {
             Coverage: {done} of {outcomes.length} checks completed
           </p>
           {notDone.length > 0 && (
-            <p className="truncate text-xs text-amber-700">
+            <p className="truncate text-xs text-amber-400">
               Not run: {notDone.map((o) => o.title).join(", ")}
             </p>
           )}
@@ -373,7 +373,7 @@ function CoveragePanel({ evidence }: { evidence: Evidence[] }) {
           {outcomes.map((o) => (
             <li key={o.title} className="flex items-start justify-between gap-4 px-4 py-2">
               <span className="text-ink">{o.title}</span>
-              <span className={`text-right ${o.status === "ok" ? "text-emerald-700" : "text-amber-700"}`}>
+              <span className={`text-right ${o.status === "ok" ? "text-emerald-400" : "text-amber-400"}`}>
                 {o.status === "ok" ? "Completed" : o.reason || o.status}
               </span>
             </li>
@@ -448,8 +448,8 @@ export function FindingsTab({ findings, evidence = [], summary }: FindingsTabPro
                 disabled={key === "kev" && kevCount === 0}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition disabled:opacity-40 ${
                   filter === key
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-line bg-surface text-muted hover:border-slate-300 hover:text-ink"
+                    ? "border-[#C6F432]/60 bg-[#C6F432]/15 text-[#C6F432]"
+                    : "border-line bg-surface text-muted hover:border-white/25 hover:text-ink"
                 }`}
               >
                 {label}

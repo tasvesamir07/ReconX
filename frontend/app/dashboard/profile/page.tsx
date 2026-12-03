@@ -141,10 +141,10 @@ export default function UserProfilePage() {
     <div className="space-y-6 max-w-4xl mx-auto animate-fade-in pb-12">
       {/* Title */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
           Operator Profile & Security Identity
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1">
+        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
           Complete identity credentials, emergency phone contact, platform governance roles, and cryptographic activity footprint.
         </p>
       </div>

@@ -19,6 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://reconx.dev"),
   title: {
     default: "ReconX — Evidence-backed security assessments",
     template: "%s · ReconX",
@@ -77,8 +78,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
-  colorScheme: "light",
+  themeColor: "#0B0B0C",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -99,15 +100,13 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Instant backend pre-warm trigger on first byte of frontend page load.
-            The same-origin /api/v1 path is proxied to the API by next.config.js. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var u="/api/v1/health";if(navigator.sendBeacon){navigator.sendBeacon(u)}else{fetch(u,{cache:"no-store"}).catch(function(){})}}catch(e){}})();`,
           }}
         />
       </head>
-      <body className="min-h-screen bg-background font-sans text-text antialiased relative">
+      <body className="min-h-screen bg-[#0B0B0C] text-white font-sans text-text antialiased relative">
         <MouseSpotlight />
         <a href="#main-content" className="skip-link">
           Skip to main content

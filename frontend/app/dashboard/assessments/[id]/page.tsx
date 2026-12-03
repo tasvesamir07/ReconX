@@ -157,7 +157,7 @@ export default function AssessmentDetailPage({ params }: { params: Promise<{ id:
               setUserSelectedTab(true);
             }}
             className={`pb-3 font-semibold transition inline-flex items-center space-x-2 ${
-              activeTab === id ? "text-emerald-700 border-b-2 border-emerald-600" : "text-muted hover:text-ink"
+              activeTab === id ? "text-emerald-400 border-b-2 border-emerald-500" : "text-muted hover:text-ink"
             }`}
           >
             <Icon className="w-4 h-4" />

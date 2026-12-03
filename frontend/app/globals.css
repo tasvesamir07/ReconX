@@ -203,7 +203,7 @@
   }
 
   .btn-danger {
-    @apply btn bg-destructive text-white hover:bg-destructive-hover active:bg-destructive-pressed shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)];
+    @apply btn bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)];
   }
 
   .btn-outline {
@@ -622,6 +622,32 @@
     animation: playheadScan 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   }
 
+  @keyframes progress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .animate-progress {
+    animation: progress 2s ease-in-out infinite;
+  }
+
+  /* Button ripple animation */
+  @keyframes ripple {
+    0% {
+      transform: scale(0.8);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  .animate-ripple {
+    animation: ripple 600ms ease-out forwards;
+  }
+
+  /* Progress animation for scanning state */
   /* Text gradient */
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-accentCool;

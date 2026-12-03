@@ -131,7 +131,7 @@ export function DemoAccountCards({
                 type="button"
                 disabled={loading}
                 onClick={() => doQuickLogin(demo)}
-                className="inline-flex items-center space-x-1 text-label-xs font-semibold text-accent hover:text-white hover:bg-accent bg-accent-soft border border-accent/25 px-2.5 py-1 rounded-md transition-colors flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="inline-flex items-center space-x-1 text-label-xs font-semibold text-accent hover:text-[#0B0B0C] hover:bg-accent bg-accent-soft border border-accent/25 px-2.5 py-1 rounded-md transition-colors flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 aria-label={isThisLoggingIn ? `Signing in as ${demo.role}...` : `Sign in as ${demo.role}`}
               >
                 {isThisLoggingIn ? (

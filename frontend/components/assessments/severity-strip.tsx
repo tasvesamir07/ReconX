@@ -55,7 +55,7 @@ export function SeverityStrip({
         <span className="font-semibold text-ink">
           Security findings: <strong className="font-mono text-ink">{total}</strong>
           {kevCount > 0 && (
-            <span className="ml-2 rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700">
+            <span className="ml-2 rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-rose-300">
               {kevCount} known exploited
             </span>
           )}
@@ -88,9 +88,9 @@ export function SeverityStrip({
       </div>
 
       {/* Horizontal Stacked Bar */}
-      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex border border-line">
+      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden flex border border-line">
         {total === 0 ? (
-          <div className="h-full w-full bg-emerald-100" title="Zero findings reported" />
+          <div className="h-full w-full bg-emerald-500/40" title="Zero findings reported" />
         ) : (
           <>
             {counts.critical > 0 && (

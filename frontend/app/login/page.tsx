@@ -71,7 +71,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C]">
+    <div id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
       {/* Background Fluted Lines & Ambient Lime Beam */}
       <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
       <div
@@ -96,9 +96,9 @@ export default function LoginPage() {
           <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center mx-auto shadow-md group-hover:border-[#C6F432]/50 transition-colors">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl font-serif font-bold text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
+          <h1 className="text-2xl font-serif font-bold text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
             Sign in to ReconX
-          </h2>
+          </h1>
           <p className="text-xs text-zinc-400 font-sans">
             Evidence-backed security assessment platform
           </p>
@@ -128,7 +128,7 @@ export default function LoginPage() {
           password={password}
           setPassword={setPassword}
           error={error}
-          loading={loading && !loggingInRole}
+          loading={loading}
           onSubmit={handleSubmit}
           onClearAutofill={() => setAutoFilledRole(null)}
         />
@@ -139,11 +139,6 @@ export default function LoginPage() {
             Need a fresh account?{" "}
             <Link href="/register" className="text-[#C6F432] hover:underline font-semibold ml-1">
               Register new organization
-            </Link>
-          </div>
-          <div>
-            <Link href="/" className="text-zinc-500 hover:text-zinc-300 transition-colors text-xs">
-              ← Return to Product Overview & Features
             </Link>
           </div>
         </div>

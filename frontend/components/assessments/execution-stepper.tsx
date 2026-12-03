@@ -88,19 +88,19 @@ export function ExecutionStepper({
             key={stage.id}
             className={`p-2.5 rounded-lg border text-center transition ${
               stage.completed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                 : stage.active
-                ? "border-emerald-300 bg-emerald-100/70 text-emerald-900 ring-1 ring-emerald-400"
-                : "border-line bg-slate-50 text-subtle"
+                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/40"
+                : "border-line bg-white/5 text-subtle"
             }`}
           >
             <div className="flex items-center justify-center space-x-1.5 mb-1">
               {stage.completed ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               ) : stage.active ? (
-                <Activity className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
+                <Activity className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
               ) : (
-                <span className="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-[9px] font-mono text-slate-500">
+                <span className="w-3.5 h-3.5 rounded-full border border-white/20 flex items-center justify-center text-[9px] font-mono text-zinc-500">
                   {stage.id}
                 </span>
               )}

@@ -103,15 +103,15 @@ export default function AdminOrganizationsDirectoryPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             Organizations Directory & Tenant Oversight
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
             Global directory of all organizations registered on ReconX. Inspect multi-tenant governance, member headcounts, and assessment dispatch activity.
           </p>
         </div>
         <div className="flex items-center space-x-2 shrink-0">
-          <span className="text-xs font-mono font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg">
+          <span className="text-xs font-mono font-semibold text-zinc-300 bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg">
             {orgs.length} Total Organizations
           </span>
         </div>

@@ -21,7 +21,7 @@ interface ModeratorDashboardProps {
 const STORAGE_KEY = "reconx_moderated_scopes_v2";
 
 function getStoredDecisions(): Record<string, "approved" | "rejected"> {
-  if (typeof window !== "undefined") return {};
+  if (typeof window === "undefined") return {};
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : {};
@@ -52,6 +52,9 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
       }));
   });
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, "approved" | "rejected">>(() =>
+    getStoredDecisions()
+  );
 
   const handleDecision = (id: string, domain: string, decision: "approved" | "rejected") => {
     // 1. Permanently record decision in localStorage so it NEVER reappears
@@ -65,6 +68,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
 
     // 2. Remove from active queue immediately
     setScopes((prev) => prev.filter((s) => s.id !== id));
+    setDecisions((prev) => ({ ...prev, [id]: decision }));
 
     // 3. Notify other components (layout navbar & badges)
     if (typeof window !== "undefined") {
@@ -92,6 +96,9 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
     );
     setTimeout(() => setActionNotice(null), 4000);
   };
+
+  const rejectedCount = Object.values(decisions).filter((decision) => decision === "rejected").length;
+  const totalRequests = (initialRequests || []).length;
 
   return (
     <div className="space-y-8 animate-in">
@@ -162,7 +169,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
           </div>
           <div className="flex items-baseline justify-between mt-5">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
-              18
+              {(assets || []).length}
             </span>
             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 font-mono">
               Cryptographically Bound
@@ -172,34 +179,34 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
 
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Egress Policy Intercepts</span>
+            <span className="text-sm font-semibold">Rejected Scopes</span>
             <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
               <ShieldAlert className="w-5 h-5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mt-5">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
-              12
+              {rejectedCount}
             </span>
             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30 font-mono">
-              SSRF Probes Blocked
+              Policy Enforced
             </span>
           </div>
         </div>
 
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">LOA Compliance Rate</span>
+            <span className="text-sm font-semibold">Scope Requests Logged</span>
             <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mt-5">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
-              98.4%
+              {totalRequests}
             </span>
             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono">
-              Auditor Certified
+              Audit Trail
             </span>
           </div>
         </div>

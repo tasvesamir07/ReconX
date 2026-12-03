@@ -329,7 +329,7 @@ export default function AdminLogsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="px-3 py-2 text-xs rounded-xl border border-white/10 bg-white/5 font-semibold text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40"
             >
               <option value="ALL">All Statuses</option>
               <option value="RUNNING">Running</option>
@@ -343,7 +343,7 @@ export default function AdminLogsPage() {
 
       {/* 5. Main Content Tables */}
       {loading ? (
-        <div className="p-8 bg-white rounded-2xl border border-slate-200">
+        <div className="p-8 bg-surface rounded-2xl border border-white/10">
           <SkeletonTable rows={5} />
         </div>
       ) : activeTab === "executions" ? (

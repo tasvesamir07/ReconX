@@ -214,11 +214,11 @@ export default function TeamManagementPage() {
         </div>
         {orgs.length > 1 && (
           <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-xs font-semibold text-slate-500">Workspace:</span>
+            <span className="text-xs font-semibold text-zinc-400">Workspace:</span>
             <select
               value={currentOrgId}
               onChange={(e) => setCurrentOrgId(e.target.value)}
-              className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-800 focus:outline-none"
+              className="px-3 py-1.5 text-xs rounded-xl border border-white/10 bg-white/5 font-semibold text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40"
             >
               {orgs.map((org) => (
                 <option key={org.id} value={org.id}>

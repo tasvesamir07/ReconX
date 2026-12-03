@@ -18,9 +18,9 @@ const variants: Record<ButtonVariant, string> = {
   "ghost-glass":
     "btn glass-pill text-text-muted hover:text-text hover:bg-surface/70",
   danger:
-    "bg-destructive text-white hover:bg-destructive-hover active:bg-destructive-pressed shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
+    "bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
   destructive:
-    "bg-destructive text-white hover:bg-destructive-hover active:bg-destructive-pressed shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
+    "bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
   outline: "border-2 border-border text-text hover:bg-surface hover:border-border-strong",
   subtle: "bg-surface-elevated text-text-muted hover:text-text hover:bg-surface-pressed",
 };

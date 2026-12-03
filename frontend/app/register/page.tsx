@@ -78,7 +78,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C]">
+    <div id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
       {/* Background Fluted Lines & Ambient Lime Beam */}
       <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
       <div
@@ -103,7 +103,7 @@ export default function RegisterPage() {
           <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center mx-auto shadow-md">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl font-serif font-bold text-white tracking-tight">Create ReconX Account</h2>
+          <h1 className="text-2xl font-serif font-bold text-white tracking-tight">Create ReconX Account</h1>
           <p className="text-xs sm:text-sm text-zinc-400 font-sans">
             Select your account tier to begin authorized web security auditing
           </p>
@@ -114,6 +114,7 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setAccountType("analyst")}
+            aria-pressed={accountType === "analyst"}
             className={`p-4 rounded-xl border text-left transition relative flex flex-col justify-between ${
               accountType === "analyst"
                 ? "border-[#C6F432] bg-[#18181B] ring-1 ring-[#C6F432]/60 shadow-sm"
@@ -139,6 +140,7 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setAccountType("moderator")}
+            aria-pressed={accountType === "moderator"}
             className={`p-4 rounded-xl border text-left transition relative flex flex-col justify-between ${
               accountType === "moderator"
                 ? "border-[#C6F432] bg-[#18181B] ring-1 ring-[#C6F432]/60 shadow-sm"
@@ -164,10 +166,10 @@ export default function RegisterPage() {
 
         {error && (
           <div
-            className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start space-x-2.5 text-red-700 text-xs animate-in"
+            className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start space-x-2.5 text-red-300 text-xs animate-in"
             role="alert"
           >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
             <span>{error}</span>
           </div>
         )}
@@ -175,12 +177,12 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Organization Name (If Moderator) */}
           {accountType === "moderator" && (
-            <div className="p-3.5 rounded-xl bg-purple-50/60 border border-purple-200/80 space-y-2 animate-in">
-              <label htmlFor="orgName" className="block text-xs font-bold text-purple-900">
+            <div className="p-3.5 rounded-xl bg-[#C6F432]/5 border border-[#C6F432]/20 space-y-2 animate-in">
+              <label htmlFor="orgName" className="block text-xs font-bold text-[#C6F432]">
                 Organization / Company Name *
               </label>
               <div className="relative">
-                <Building className="w-4 h-4 text-purple-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Building className="w-4 h-4 text-[#C6F432]/70 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="orgName"
                   type="text"
@@ -188,10 +190,10 @@ export default function RegisterPage() {
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
                   placeholder="e.g. Meridian Security Corp"
-                  className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-purple-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-700 transition"
+                  className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#0B0B0C]/60 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
                 />
               </div>
-              <p className="text-[10px] text-purple-700 leading-snug">
+              <p className="text-[10px] text-zinc-400 leading-snug">
                 Your organization workspace will be created with you as the Lead Moderator / Owner. You can invite your security analysts afterwards.
               </p>
             </div>
@@ -199,11 +201,11 @@ export default function RegisterPage() {
 
           {/* Full Name */}
           <div>
-            <label htmlFor="displayName" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="displayName" className="block text-xs font-semibold text-zinc-300 mb-1">
               Full Name / Operator Identity *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="displayName"
                 type="text"
@@ -211,18 +213,18 @@ export default function RegisterPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Alex Morgan"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
+                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
           </div>
 
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="email" className="block text-xs font-semibold text-zinc-300 mb-1">
               Email Address *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="email"
                 type="email"
@@ -230,36 +232,36 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="analyst@domain.com"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
+                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
           </div>
 
           {/* Phone Number */}
           <div>
-            <label htmlFor="phone" className="block text-xs font-semibold text-slate-700 mb-1">
-              Phone Number <span className="text-slate-400 font-normal">(Optional)</span>
+            <label htmlFor="phone" className="block text-xs font-semibold text-zinc-300 mb-1">
+              Phone Number <span className="text-zinc-500 font-normal">(Optional)</span>
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="phone"
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+1 (555) 019-2834"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
+                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
           </div>
 
           {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="password" className="block text-xs font-semibold text-zinc-300 mb-1">
               Password (Min 8 characters) *
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -268,15 +270,16 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-10 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition"
+                className="w-full pl-9 pr-10 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                tabIndex={-1}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/60 rounded-md p-0.5"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -286,7 +289,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition shadow-sm disabled:opacity-50 mt-2"
+            className="w-full py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-xs sm:text-sm transition shadow-[0_0_20px_rgba(198,244,50,0.2)] disabled:opacity-50 mt-2"
           >
             {loading
               ? "Creating Account..."
@@ -296,9 +299,9 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <div className="text-center text-xs text-slate-500 pt-1">
+        <div className="text-center text-xs text-zinc-500 pt-1">
           Already registered?{" "}
-          <Link href="/login" className="font-semibold text-slate-900 hover:underline">
+          <Link href="/login" className="font-semibold text-[#C6F432] hover:underline">
             Sign In here
           </Link>
         </div>

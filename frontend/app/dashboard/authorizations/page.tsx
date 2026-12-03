@@ -524,7 +524,7 @@ export default function AuthorizationsPage() {
               </p>
             </div>
             {!isGovernanceAdmin && (
-              <span className="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded border border-slate-200">
+              <span className="text-xs text-zinc-400 bg-white/5 px-2.5 py-1 rounded border border-white/10">
                 🔒 Read-Only
               </span>
             )}
@@ -791,7 +791,7 @@ export default function AuthorizationsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <div className="flex items-center justify-between text-xs bg-white/5 p-2.5 rounded-lg border border-white/10">
             <span className="text-muted text-xs">
               Signed in as: <strong className="text-ink">{user?.email || "Operator"}</strong>
             </span>

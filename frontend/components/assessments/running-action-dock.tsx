@@ -34,7 +34,7 @@ export function RunningActionDock({
   const remaining = Math.max(0, budgetSeconds - elapsed);
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-xl w-[calc(100%-2rem)] rounded-full bg-slate-900/95 backdrop-blur-md border border-slate-700 px-5 py-2.5 shadow-2xl flex items-center justify-between ring-1 ring-emerald-500/30 animate-slide-up text-white">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-xl w-[calc(100%-2rem)] rounded-full bg-[#0B0B0C]/95 backdrop-blur-md border border-white/10 px-5 py-2.5 shadow-2xl flex items-center justify-between ring-1 ring-emerald-500/30 animate-slide-up text-white">
       <div className="flex items-center space-x-2.5 text-xs min-w-0 pr-3">
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping flex-shrink-0 shadow-[0_0_10px_rgba(16,185,129,0.9)]" />
         <span className="text-emerald-400 text-[11px] uppercase font-bold tracking-wider flex-shrink-0">

@@ -26,7 +26,7 @@ export default function DashboardOverviewPage() {
   const [authorizations, setAuthorizations] = useState<AuthorizationRequest[]>([]);
   const [metrics, setMetrics] = useState<any>(null);
   const [adminAuditEvents, setAdminAuditEvents] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = useCallback(async (isInitial = false) => {
     try {
@@ -34,7 +34,11 @@ export default function DashboardOverviewPage() {
       if (!currentUser || isInitial) {
         const userData = await apiRequest<{ user: User }>("/auth/me");
         currentUser = userData.user;
-        setUser(userData.user);
+        setUser((prev) =>
+          prev?.id === userData.user.id && prev?.platform_role === userData.user.platform_role
+            ? prev
+            : userData.user
+        );
       }
 
       const isModeratorOrAdmin =

@@ -31,8 +31,6 @@ import {
 import { apiRequest } from "@/lib/api-client";
 import { User, Organization } from "@/types";
 import { CommandPalette } from "@/components/command-palette";
-import { MouseSpotlight } from "@/components/ui/mouse-spotlight";
-import { ThemeToggleButton3 } from "@/components/ui/skiper-ui";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -77,6 +75,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return true;
   });
   const [pendingCount, setPendingCount] = useState<number>(0);
+  const [apiHealth, setApiHealth] = useState<{
+    state: "checking" | "online" | "offline";
+    latency: number | null;
+  }>({ state: "checking", latency: null });
 
   // Shell UI states
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
@@ -147,6 +149,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileMenuOpen]);
+
+  // Real backend health probe — replaces the former hard-coded telemetry pill.
+  useEffect(() => {
+    let cancelled = false;
+    const probe = async () => {
+      const started = performance.now();
+      try {
+        await apiRequest("/health", { cache: "no-store" });
+        if (!cancelled) {
+          setApiHealth({
+            state: "online",
+            latency: Math.max(1, Math.round(performance.now() - started)),
+          });
+        }
+      } catch {
+        if (!cancelled) setApiHealth({ state: "offline", latency: null });
+      }
+    };
+    probe();
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        probe();
+      }
+    }, 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     const handleQueueSync = () => {
@@ -278,8 +309,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* 2. Tenant Context or Super Admin Banner */}
       {isSuperAdmin ? (
-        <div className="p-4 border-b border-slate-200/80 shrink-0">
-          <div className="p-3 rounded-xl border border-slate-800 bg-slate-900 text-white flex items-center justify-between shadow-sm">
+        <div className="p-4 border-b border-white/10 shrink-0">
+          <div className="p-3 rounded-xl border border-white/10 bg-white/5 text-white flex items-center justify-between shadow-sm">
             <div className="flex items-center space-x-3 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
                 <Shield className="w-4 h-4" />
@@ -378,7 +409,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {!isModerator && !isSuperAdmin && (
           <>
             <div className="space-y-1">
-              <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
                 Operations
               </div>
               <Link
@@ -406,7 +437,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
 
             <div className="space-y-1">
-              <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
                 Governance & Reports
               </div>
               <Link
@@ -438,7 +469,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Compliance Moderator View */}
         {isModerator && (
           <div className="space-y-1">
-            <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Compliance & Scope
             </div>
             <Link
@@ -457,7 +488,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${
                   pathname === "/dashboard" || pathname === "/dashboard/moderator"
                     ? "bg-white/20 text-white"
-                    : "bg-amber-100 text-amber-800 border border-amber-200"
+                    : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
                 }`}>
                   {pendingCount} Pending
                 </span>
@@ -465,7 +496,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                   pathname === "/dashboard" || pathname === "/dashboard/moderator"
                     ? "bg-white/10 text-white/80"
-                    : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                 }`}>
                   Clear
                 </span>
@@ -499,7 +530,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Super Admin View */}
         {isSuperAdmin && (
           <div className="space-y-1">
-            <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Platform Oversight
             </div>
             <Link
@@ -552,7 +583,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Team & Members Group (Only for users belonging to an organization) */}
         {!isSuperAdmin && (
           <div className="space-y-1">
-            <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Workspace
             </div>
             <Link
@@ -571,7 +602,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Dedicated My Profile Menu Item for All Users */}
         <div className="space-y-1">
-          <div className="px-3.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+          <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
             Account & Identity
           </div>
           <Link
@@ -672,18 +703,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            {/* Live Kali Telemetry Pod Pill */}
-            <div className="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-zinc-300">
-              <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-pulse" />
-              <span className="font-semibold text-white">4 Kali Nodes Active</span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-[#C6F432]">TLS 1.3</span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-zinc-400">18ms</span>
+            {/* Live backend health probe */}
+            <div
+              className="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-zinc-300"
+              title="Live probe of the ReconX API health endpoint"
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  apiHealth.state === "online"
+                    ? "bg-[#C6F432]"
+                    : apiHealth.state === "offline"
+                    ? "bg-red-400"
+                    : "bg-zinc-500 animate-pulse"
+                }`}
+              />
+              <span className="font-semibold text-white">
+                {apiHealth.state === "online"
+                  ? "System Operational"
+                  : apiHealth.state === "offline"
+                  ? "Backend Unreachable"
+                  : "Checking Status"}
+              </span>
+              {apiHealth.latency != null && (
+                <>
+                  <span className="text-zinc-600">·</span>
+                  <span className="text-[#C6F432]">{apiHealth.latency}ms</span>
+                </>
+              )}
             </div>
-
-            {/* Theme Toggle Button (Skiper UI) */}
-            <ThemeToggleButton3 className="size-8 p-1.5 text-zinc-400 hover:text-[#C6F432] transition-colors" />
 
             {/* Search Input Bar with ⌘K badge */}
             <button
@@ -732,7 +779,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Page Content Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden focus:outline-none">
           {/* Keyed by route so every page transition plays the same enter animation */}
           <div key={pathname} className="route-enter">
             {children}

@@ -81,7 +81,7 @@ function VerifyEmailContent() {
         <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center text-accent mx-auto mb-4">
           <Mail className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h2 className="text-display-sm font-bold text-text tracking-tight">Verify Your Email</h2>
+        <h1 className="text-display-sm font-bold text-text tracking-tight">Verify Your Email</h1>
         <p className="text-body-xs text-text-muted mt-1">Enter the 6-digit verification code sent to your email</p>
       </div>
 
@@ -172,7 +172,7 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0B0B0C] p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C]">
+    <div id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-[#0B0B0C] p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
       <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-lime-beam pointer-events-none blur-3xl opacity-60 -z-10"
