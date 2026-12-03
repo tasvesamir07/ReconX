@@ -39,6 +39,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       applyThemeToDocument("dark");
     }
+    document.documentElement.dataset.themeReady = "true";
   }, []);
 
   const setTheme = (next: ThemeMode) => {

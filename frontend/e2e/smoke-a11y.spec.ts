@@ -2,21 +2,68 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const PUBLIC_ROUTES = ["/", "/login", "/register"];
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 360, height: 800 },
+];
 
-test.describe("Public routes smoke and accessibility", () => {
-  for (const route of PUBLIC_ROUTES) {
-    test(`renders ${route} with zero serious/critical axe violations`, async ({ page }) => {
-      await page.goto(route, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("body")).toBeVisible();
+test.describe("Examiner audit: Dark & Light mode, responsive layout, and WCAG AA accessibility", () => {
+  for (const vp of VIEWPORTS) {
+    for (const route of PUBLIC_ROUTES) {
+      test(`${route} (${vp.name} ${vp.width}px) passes layout, image, and axe checks in Dark & Light modes`, async ({
+        page,
+      }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (err) => pageErrors.push(err.message));
 
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto(route, { waitUntil: "networkidle" });
+        await expect(page.locator("body")).toBeVisible();
 
-      const seriousOrCritical = results.violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical"
-      );
-      expect(seriousOrCritical).toEqual([]);
-    });
+        // 1. Check horizontal overflow & broken images in Dark Mode
+        const darkAudit = await page.evaluate(() => {
+          const overflow =
+            document.documentElement.scrollWidth > document.documentElement.clientWidth;
+          const brokenImages = Array.from(document.querySelectorAll("img"))
+            .filter((img) => !img.complete || img.naturalWidth === 0)
+            .map((img) => img.src);
+          return { overflow, brokenImages };
+        });
+        expect(darkAudit.overflow, "Horizontal overflow in Dark Mode").toBe(false);
+        expect(darkAudit.brokenImages, "Broken images in Dark Mode").toEqual([]);
+
+        const darkAxe = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        const darkCritical = darkAxe.violations.filter(
+          (v) => v.impact === "serious" || v.impact === "critical"
+        );
+        expect(darkCritical, `Dark mode axe violations on ${route}`).toEqual([]);
+
+        // 2. Toggle to Light Mode via visible theme toggle button (wait for React hydration)
+        await expect(page.locator("html")).toHaveAttribute("data-theme-ready", "true");
+        await expect(page.locator("html")).toHaveClass(/dark/);
+        const toggleBtn = page.getByRole("button", { name: /switch to light mode/i }).first();
+        await expect(toggleBtn).toBeVisible();
+        await toggleBtn.click();
+        await expect(page.locator("html")).toHaveClass(/light/);
+        // Allow CSS transition-colors (150-300ms) to settle before computing contrast
+        await page.waitForTimeout(350);
+
+        const lightOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+        );
+        expect(lightOverflow, "Horizontal overflow in Light Mode").toBe(false);
+
+        const lightAxe = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        const lightCritical = lightAxe.violations.filter(
+          (v) => v.impact === "serious" || v.impact === "critical"
+        );
+        expect(lightCritical, `Light mode axe violations on ${route}`).toEqual([]);
+        expect(pageErrors, `Uncaught page errors on ${route}`).toEqual([]);
+      });
+    }
   }
 });

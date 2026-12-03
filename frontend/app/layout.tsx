@@ -55,19 +55,19 @@ export const metadata: Metadata = {
       "ReconX is an authorization-first security assessment platform. Human-approved scope, deterministic policy enforcement, and every finding traceable to cryptographic evidence.",
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
+        url: "/icon.svg",
+        width: 512,
+        height: 512,
         alt: "ReconX Security Assessment Platform",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "ReconX — Evidence-backed security assessments",
     description:
       "Authorization-first security assessment platform with cryptographic evidence.",
-    images: ["/og-image.png"],
+    images: ["/icon.svg"],
     creator: "@reconx",
   },
   verification: {
@@ -78,8 +78,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B0C",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B0C" },
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -102,7 +105,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var u="/api/v1/health";if(navigator.sendBeacon){navigator.sendBeacon(u)}else{fetch(u,{cache:"no-store"}).catch(function(){})}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("reconx_theme");var m=t==="light"?"light":"dark";document.documentElement.classList.remove("light","dark");document.documentElement.classList.add(m);document.documentElement.style.colorScheme=m;var u="/api/v1/health";if(navigator.sendBeacon){navigator.sendBeacon(u)}else{fetch(u,{cache:"no-store"}).catch(function(){})}}catch(e){}})();`,
           }}
         />
       </head>

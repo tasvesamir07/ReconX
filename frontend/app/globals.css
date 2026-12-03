@@ -824,6 +824,12 @@
       radial-gradient(44% 44% at 50% 92%, rgb(16 185 129 / 0.08), transparent 70%);
   }
 
+  /* WCAG AA contrast uplift for zinc-500/zinc-600 on dark surfaces */
+  html:not(.light) .text-zinc-500,
+  html:not(.light) .text-zinc-600 {
+    color: #a1a1aa;
+  }
+
   /* Mobile navigation drawer */
   .drawer-enter {
     animation: drawer-in 180ms ease-out both;
@@ -881,16 +887,30 @@ html.light .glass-pill {
   box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1);
 }
 
+html.light .bg-\[\#070708\],
+html.light .bg-\[\#070708\]\/50,
+html.light .bg-\[\#070708\]\/60 {
+  background-color: #f1f5f9 !important;
+}
+
 html.light .bg-\[\#0B0B0C\],
 html.light .bg-\[\#0B0B0C\]\/95,
 html.light .bg-\[\#0B0B0C\]\/80 {
   background-color: rgba(248, 250, 252, 0.94) !important;
 }
 
+html.light .bg-\[\#101012\],
+html.light .bg-\[\#101012\]\/80,
 html.light .bg-\[\#121214\],
 html.light .bg-\[\#121214\]\/90,
+html.light .bg-\[\#141416\],
+html.light .bg-\[\#141416\]\/90,
 html.light .bg-surface {
   background-color: #ffffff !important;
+}
+
+html.light .hover\:bg-\[\#141416\]\/90:hover {
+  background-color: #f8fafc !important;
 }
 
 html.light .bg-\[\#18181B\],
@@ -900,8 +920,19 @@ html.light .bg-surface-elevated {
 
 html.light .bg-white\/5,
 html.light .bg-white\/\[0\.02\],
-html.light .bg-white\/\[0\.03\] {
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\] {
   background-color: #f1f5f9 !important;
+}
+
+html.light .bg-white\/10,
+html.light .bg-\[\#27272A\] {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .hover\:bg-white\/5:hover,
+html.light .hover\:bg-white\/10:hover {
+  background-color: #e2e8f0 !important;
 }
 
 html.light .border-white\/5,
@@ -924,6 +955,7 @@ html.light .bg-\[\#C6F432\].text-\[\#0B0B0C\] {
   color: #0b0b0c !important;
 }
 
+html.light .text-zinc-100,
 html.light .text-zinc-200,
 html.light .text-zinc-300 {
   color: #334155 !important;
@@ -937,12 +969,45 @@ html.light .text-text-muted {
 
 html.light .text-zinc-500,
 html.light .text-zinc-600,
-html.light .text-subtle {
-  color: #64748b !important;
+html.light .text-subtle,
+html.light .text-text-subtle {
+  color: #475569 !important;
 }
 
-html.light .text-\[\#C6F432\] {
-  color: #4d7c0f !important;
+html.light .text-\[\#C6F432\],
+html.light .text-accent {
+  color: #3f6212 !important;
+}
+
+html.light .hover\:text-\[\#0B0B0C\]:hover {
+  color: #0b0b0c !important;
+}
+
+/* Accessible badge text contrast on light surfaces */
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #92400e !important;
+}
+
+html.light .text-cyan-300,
+html.light .text-cyan-400 {
+  color: #0e7490 !important;
+}
+
+html.light .text-purple-300,
+html.light .text-purple-400 {
+  color: #7e22ce !important;
+}
+
+html.light .text-red-300,
+html.light .text-red-400,
+html.light .text-rose-300 {
+  color: #b91c1c !important;
 }
 
 html.light .nav-item-active {

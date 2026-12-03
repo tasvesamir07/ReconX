@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { apiRequest, ReconXApiError } from "@/lib/api-client";
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 const CAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -95,7 +96,10 @@ export default function RegisterPage() {
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
-          <span className="text-xs font-mono font-medium text-zinc-500">ReconX Identity</span>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-mono font-medium text-zinc-400">ReconX Identity</span>
+            <ThemeToggleButton className="w-8 h-8 rounded-lg" />
+          </div>
         </div>
 
         {/* Brand Header */}
@@ -156,9 +160,9 @@ export default function RegisterPage() {
               )}
             </div>
             <div className="mt-3">
-              <div className="font-bold text-xs sm:text-sm text-white">Organization Moderator (Team Lead)</div>
+              <div className="font-bold text-xs sm:text-sm text-white">Organization Owner (Team Lead)</div>
               <div className="text-[11px] text-zinc-400 mt-1 leading-snug">
-                Establish corporate tenant, invite & govern multiple analysts, and review & approve domain testing scopes.
+                Establish your corporate workspace, invite and manage team analysts, and submit domain scopes for compliance review.
               </div>
             </div>
           </button>
@@ -240,7 +244,7 @@ export default function RegisterPage() {
           {/* Phone Number */}
           <div>
             <label htmlFor="phone" className="block text-xs font-semibold text-zinc-300 mb-1">
-              Phone Number <span className="text-zinc-500 font-normal">(Optional)</span>
+              Phone Number <span className="text-zinc-400 font-normal">(Optional)</span>
             </label>
             <div className="relative">
               <Phone className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -294,12 +298,12 @@ export default function RegisterPage() {
             {loading
               ? "Creating Account..."
               : accountType === "moderator"
-              ? "Create Organization & Moderator Account"
+              ? "Create Organization & Owner Account"
               : "Create Security Analyst Account"}
           </button>
         </form>
 
-        <div className="text-center text-xs text-zinc-500 pt-1">
+        <div className="text-center text-xs text-zinc-400 pt-1">
           Already registered?{" "}
           <Link href="/login" className="font-semibold text-[#C6F432] hover:underline">
             Sign In here

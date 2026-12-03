@@ -40,19 +40,19 @@ module.exports = {
   			text: {
   				DEFAULT: '#FFFFFF',
   				muted: '#A1A1AA',
-  				subtle: '#71717A',
+  				subtle: '#A1A1AA',
   				inverse: '#0B0B0C'
   			},
   			ink: {
   				DEFAULT: '#FFFFFF',
   				muted: '#A1A1AA',
-  				subtle: '#71717A'
+  				subtle: '#A1A1AA'
   			},
   			muted: {
   				'30': 'rgba(161, 161, 170, 0.3)',
   				DEFAULT: '#A1A1AA'
   			},
-  			subtle: '#71717A',
+  			subtle: '#A1A1AA',
   			elevated: '#18181B',
   			midnight: {
   				DEFAULT: '#0B0B0C',

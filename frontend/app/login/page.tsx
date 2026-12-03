@@ -7,6 +7,7 @@ import { ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
 import { apiRequest, ReconXApiError } from "@/lib/api-client";
 import { DemoAccountCards, DemoPreset } from "@/components/auth/demo-account-cards";
 import { LoginForm } from "@/components/auth/login-form";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -88,7 +89,10 @@ export default function LoginPage() {
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
-          <span className="text-xs font-mono text-zinc-500">ReconX Identity</span>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-mono text-zinc-400">ReconX Identity</span>
+            <ThemeToggleButton className="w-8 h-8 rounded-lg" />
+          </div>
         </div>
 
         {/* Brand Header */}

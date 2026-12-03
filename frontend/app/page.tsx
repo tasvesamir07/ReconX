@@ -90,7 +90,7 @@ function TaglineReveal() {
                     ? isKey
                       ? "text-[#C6F432] font-normal"
                       : "text-white font-medium"
-                    : "text-zinc-600/40"
+                    : "text-zinc-400"
                 }`}
               >
                 {word}
@@ -301,11 +301,25 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle Button */}
+          {/* Mobile Actions: Theme Toggle + Menu Toggle */}
+          <div className="flex sm:hidden items-center space-x-2">
+            <ThemeToggleButton className="rounded-full w-8 h-8" />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobile-nav"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+          {/* Tablet Menu Toggle (640px-767px) */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors"
+            className="hidden sm:inline-flex md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             aria-controls="landing-mobile-nav"
@@ -1039,7 +1053,11 @@ export default function LandingPage() {
               </div>
 
               {/* Code Viewer */}
-              <div className="p-5 font-mono text-xs overflow-x-auto text-zinc-300 leading-relaxed bg-[#0B0B0C]/80">
+              <div
+                tabIndex={0}
+                aria-label="API code example"
+                className="p-5 font-mono text-xs overflow-x-auto text-zinc-300 leading-relaxed bg-[#0B0B0C]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+              >
                 {activeDocsTab === "cli" && (
                   <pre className="text-zinc-300">
                     <span className="text-zinc-500"># Trigger autonomous assessment probe on authorized target</span>
