@@ -5,6 +5,7 @@ import { ApiError, apiRequest, LoginResponse } from "@/api/client";
 import { useAuth } from "@/auth/AuthContext";
 import { Button } from "@/components/primitives/Button";
 import { CopyButton } from "@/components/primitives/CopyButton";
+import { Input } from "@/components/primitives/Input";
 import { SignalLineCard } from "@/components/primitives/SignalLineCard";
 import { ThemeSwitcher } from "@/components/primitives/ThemeSwitcher";
 
@@ -96,8 +97,8 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text grid grid-cols-1 lg:grid-cols-12">
-      <div className="hidden lg:flex lg:col-span-5 bg-surface border-r border-border p-10 flex-col justify-between">
+    <div className="min-h-screen bg-bg text-text grid grid-cols-1 lg:grid-cols-12 rx-instrument-bg">
+      <div className="hidden lg:flex lg:col-span-5 bg-surface/90 border-r border-border p-10 flex-col justify-between">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="w-8 h-8 rounded-md bg-accent/15 border border-accent/40 flex items-center justify-center text-accent">
             <Activity className="w-4 h-4" aria-hidden="true" />
@@ -173,7 +174,7 @@ export function LoginPage() {
                     <label htmlFor="login-email" className="block text-13 font-medium text-text">
                       Work Email
                     </label>
-                    <input
+                    <Input
                       id="login-email"
                       name="email"
                       type="email"
@@ -183,7 +184,6 @@ export function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="analyst@company.com…"
-                      className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14 text-text placeholder:text-muted"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -195,7 +195,7 @@ export function LoginPage() {
                         Forgot password?
                       </Link>
                     </div>
-                    <input
+                    <Input
                       id="login-password"
                       name="password"
                       type="password"
@@ -204,7 +204,6 @@ export function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password…"
-                      className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14 text-text placeholder:text-muted"
                     />
                   </div>
                 </>
@@ -229,7 +228,7 @@ export function LoginPage() {
                     <label htmlFor="login-totp" className="block text-13 font-medium text-text">
                       6-Digit Authenticator Code
                     </label>
-                    <input
+                    <Input
                       id="login-totp"
                       name="totp_code"
                       type="text"
@@ -240,7 +239,7 @@ export function LoginPage() {
                       value={totpCode}
                       onChange={(e) => setTotpCode(e.target.value)}
                       placeholder="123456…"
-                      className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-16 tracking-widest text-text"
+                      className="font-mono text-16 tracking-widest"
                     />
                   </div>
                 </div>

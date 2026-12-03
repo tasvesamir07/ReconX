@@ -9,6 +9,7 @@ import {
 } from "@/api/client";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button, HoldButton } from "@/components/primitives/Button";
+import { Input, Textarea } from "@/components/primitives/Input";
 import { SeverityBadge } from "@/components/primitives/SeverityBadge";
 import { SignalLineCard, Skeleton } from "@/components/primitives/SignalLineCard";
 
@@ -233,25 +234,25 @@ export function ModeratorPage() {
                       <label htmlFor="mod-domains" className="block text-13 font-medium">
                         Approved Domains
                       </label>
-                      <input
+                      <Input
                         id="mod-domains"
                         value={scopeDomains}
                         onChange={(e) => setScopeDomains(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                        className="font-mono text-13"
                       />
                     </div>
                     <div className="space-y-1.5">
                       <label htmlFor="mod-expiry" className="block text-13 font-medium">
                         Expiry (Days)
                       </label>
-                      <input
+                      <Input
                         id="mod-expiry"
                         type="number"
                         min={1}
                         max={365}
                         value={expiresDays}
                         onChange={(e) => setExpiresDays(Number(e.target.value))}
-                        className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                        className="font-mono text-13"
                       />
                     </div>
                   </div>
@@ -292,13 +293,12 @@ export function ModeratorPage() {
                     <label htmlFor="mod-note" className="block text-13 font-medium">
                       Reviewer Note (Required)
                     </label>
-                    <textarea
+                    <Textarea
                       id="mod-note"
                       rows={2}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Record verification rationale…"
-                      className="w-full p-3 rounded-md bg-surface-2 border border-border text-14"
                     />
                     <div className="flex flex-wrap items-center gap-3">
                       <Button

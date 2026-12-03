@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, FileUp, ShieldAlert, Upload } from "lucide-r
 import { ApiError, apiRequest, ApprovedDomainPublic, AuthorizationPublic } from "@/api/client";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/primitives/Button";
+import { Input } from "@/components/primitives/Input";
 import { SeverityBadge } from "@/components/primitives/SeverityBadge";
 import { SignalLineCard, Skeleton } from "@/components/primitives/SignalLineCard";
 
@@ -110,26 +111,24 @@ export function AuthorizationsPage() {
                   <label htmlFor="auth-company" className="block text-13 font-medium">
                     Company Name
                   </label>
-                  <input
+                  <Input
                     id="auth-company"
                     required
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                     placeholder="Acme Corp…"
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="auth-signer" className="block text-13 font-medium">
                     Authorized Signer
                   </label>
-                  <input
+                  <Input
                     id="auth-signer"
                     required
                     value={signer}
                     onChange={(e) => setSigner(e.target.value)}
                     placeholder="CISO / VP Engineering…"
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14"
                   />
                 </div>
               </div>
@@ -139,25 +138,25 @@ export function AuthorizationsPage() {
                   <label htmlFor="auth-domains" className="block text-13 font-medium">
                     Target Domains (comma-separated)
                   </label>
-                  <input
+                  <Input
                     id="auth-domains"
                     required
                     value={domainsInput}
                     onChange={(e) => setDomainsInput(e.target.value)}
                     placeholder="app.company.com, api.company.com…"
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                    className="font-mono text-13"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="auth-paths" className="block text-13 font-medium">
                     Allowed Paths
                   </label>
-                  <input
+                  <Input
                     id="auth-paths"
                     value={pathsInput}
                     onChange={(e) => setPathsInput(e.target.value)}
                     placeholder="/, /api…"
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                    className="font-mono text-13"
                   />
                 </div>
               </div>

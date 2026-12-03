@@ -14,7 +14,7 @@ export function SignalLineCard({
 }: SignalLineCardProps) {
   return (
     <div
-      className={`rounded-lg border border-border bg-surface overflow-hidden transition-[border-color,transform] duration-240 ease-rx-out ${className}`}
+      className={`rounded-lg border border-border bg-surface rx-card-elevated overflow-hidden transition-[border-color,transform,box-shadow] duration-240 ease-rx-out ${className}`}
       {...rest}
     >
       <div className="rx-signal-line" data-active={active ? "true" : "false"} aria-hidden="true" />

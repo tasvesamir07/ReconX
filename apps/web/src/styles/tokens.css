@@ -97,6 +97,52 @@ html.light {
     background-color: var(--rx-surface);
     color: var(--rx-text);
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Subtle instrument backdrop texture & depth */
+.rx-instrument-bg {
+  background-image:
+    radial-gradient(60% 45% at 50% 0%, rgba(34, 211, 166, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+html.light .rx-instrument-bg {
+  background-image:
+    radial-gradient(60% 45% at 50% 0%, rgba(10, 123, 97, 0.07), transparent 70%),
+    linear-gradient(to right, rgba(15, 23, 32, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 32, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+}
+
+.rx-card-elevated {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+html.light .rx-card-elevated {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 32, 0.04),
+    0 12px 28px -14px rgba(15, 23, 32, 0.12);
+}
+
+.rx-card-interactive {
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+    border-color 180ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 180ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.rx-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--rx-accent) 45%, var(--rx-border));
 }
 
 /* Signature element: 2px animated accent signal line */

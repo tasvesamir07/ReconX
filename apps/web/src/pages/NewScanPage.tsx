@@ -10,6 +10,7 @@ import {
 } from "@/api/client";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/primitives/Button";
+import { Input, Select } from "@/components/primitives/Input";
 import { SignalLineCard, Skeleton } from "@/components/primitives/SignalLineCard";
 
 const LEVEL_CARDS: Array<{
@@ -154,7 +155,7 @@ export function NewScanPage() {
                   <label htmlFor="scan-domain" className="block text-13 font-medium">
                     Approved Domain Scope
                   </label>
-                  <select
+                  <Select
                     id="scan-domain"
                     value={selectedDomainId}
                     onChange={(e) => {
@@ -163,28 +164,28 @@ export function NewScanPage() {
                       const found = domains.find((d) => d.id === nextId);
                       if (found) setTargetUrl(`https://${found.domain}/`);
                     }}
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                    className="font-mono text-13"
                   >
                     {domains.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.domain}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label htmlFor="scan-url" className="block text-13 font-medium">
                     Target URL
                   </label>
-                  <input
+                  <Input
                     id="scan-url"
                     type="url"
                     required
                     value={targetUrl}
                     onChange={(e) => setTargetUrl(e.target.value)}
                     placeholder="https://app.company.com/…"
-                    className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                    className="font-mono text-13"
                   />
                   {scopeValidation.message && (
                     <div

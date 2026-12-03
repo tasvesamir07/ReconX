@@ -8,7 +8,7 @@ export function ForgotPasswordPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-bg text-text flex items-center justify-center p-6 focus:outline-none"
+      className="min-h-screen bg-bg text-text flex items-center justify-center p-6 rx-instrument-bg focus:outline-none"
     >
       <div className="w-full max-w-md space-y-6">
         <div className="flex justify-end">

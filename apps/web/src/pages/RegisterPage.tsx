@@ -8,6 +8,7 @@ import {
   UserPublic,
 } from "@/api/client";
 import { Button } from "@/components/primitives/Button";
+import { Input } from "@/components/primitives/Input";
 import { SignalLineCard } from "@/components/primitives/SignalLineCard";
 import { ThemeSwitcher } from "@/components/primitives/ThemeSwitcher";
 
@@ -65,7 +66,7 @@ export function RegisterPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-bg text-text flex flex-col items-center justify-center p-6 focus:outline-none"
+      className="min-h-screen bg-bg text-text flex flex-col items-center justify-center p-6 rx-instrument-bg focus:outline-none"
     >
       <div className="w-full max-w-lg space-y-6">
         <div className="flex items-center justify-between">
@@ -76,9 +77,21 @@ export function RegisterPage() {
         </div>
 
         <SignalLineCard active={step < 3} className="p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between text-12 font-mono text-muted">
-            <span>Invite-Only Registration</span>
-            <span>Step {step} / 3</span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-12 font-mono text-muted">
+              <span>Invite-Only Registration</span>
+              <span>Step {step} / 3</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5" aria-hidden="true">
+              {[1, 2, 3].map((s) => (
+                <div
+                  key={s}
+                  className={`h-1 rounded-pill transition-colors ${
+                    s <= step ? "bg-accent" : "bg-border"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           {error && (
@@ -102,14 +115,14 @@ export function RegisterPage() {
                 <label htmlFor="invite-token" className="block text-13 font-medium">
                   Invitation Token
                 </label>
-                <input
+                <Input
                   id="invite-token"
                   type="text"
                   required
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
                   placeholder="Paste token…"
-                  className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border font-mono text-13"
+                  className="font-mono text-13"
                 />
               </div>
               <Button type="submit" loading={loading} className="w-full">
@@ -139,7 +152,7 @@ export function RegisterPage() {
                 <label htmlFor="reg-name" className="block text-13 font-medium">
                   Full Name
                 </label>
-                <input
+                <Input
                   id="reg-name"
                   type="text"
                   required
@@ -147,14 +160,13 @@ export function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your Name…"
-                  className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14"
                 />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="reg-password" className="block text-13 font-medium">
                   Password (12+ characters)
                 </label>
-                <input
+                <Input
                   id="reg-password"
                   type="password"
                   required
@@ -163,7 +175,6 @@ export function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 12 characters…"
-                  className="w-full min-h-[44px] px-3 rounded-md bg-surface-2 border border-border text-14"
                 />
               </div>
               <Button type="submit" loading={loading} className="w-full">
