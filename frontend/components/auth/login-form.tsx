@@ -109,7 +109,7 @@ export function LoginForm({
           type="submit"
           variant="primary"
           size="md"
-          className="w-full justify-center mt-1"
+          className="w-full justify-center mt-1 !text-[#0B0B0C] font-bold"
           loading={loading}
         >
           Sign In to ReconX
