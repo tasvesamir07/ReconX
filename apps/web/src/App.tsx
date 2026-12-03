@@ -1,0 +1,58 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "@/auth/AuthContext";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
+import { LandingPage } from "@/pages/LandingPage";
+import { LoginPage } from "@/pages/LoginPage";
+import { RegisterPage } from "@/pages/RegisterPage";
+import { SystemErrorPage } from "@/pages/SystemErrorPage";
+import { ThemeProvider } from "@/theme/ThemeProvider";
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/dashboard/*" element={<DashboardPage />} />
+            <Route
+              path="/403"
+              element={
+                <SystemErrorPage
+                  code="403"
+                  title="Access Denied"
+                  message="Your role does not permit access to this workspace."
+                />
+              }
+            />
+            <Route
+              path="/500"
+              element={
+                <SystemErrorPage
+                  code="500"
+                  title="Unexpected Server Error"
+                  message="The Web Plane encountered an unexpected error. Please retry."
+                />
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <SystemErrorPage
+                  code="404"
+                  title="Route Not Found"
+                  message="The requested ReconX view does not exist."
+                />
+              }
+            />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
