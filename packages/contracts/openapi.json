@@ -1062,6 +1062,337 @@
         }
       }
     },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview",
+        "description": "Admin-only: system overview tiles + audit chain status.",
+        "operationId": "admin_overview_api_v1_admin_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Users",
+        "description": "Admin-only: list platform users.",
+        "operationId": "list_users_api_v1_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserPublic"
+                  },
+                  "type": "array",
+                  "title": "Response List Users Api V1 Admin Users Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update User",
+        "description": "Admin-only: update user role or active status.",
+        "operationId": "update_user_api_v1_admin_users__user_id__patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/policies": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Policies",
+        "description": "Admin-only: list versioned execution policies newest first.",
+        "operationId": "list_policies_api_v1_admin_policies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyPublic"
+                  },
+                  "type": "array",
+                  "title": "Response List Policies Api V1 Admin Policies Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Policy Version",
+        "description": "Admin-only: publish a new active execution policy version.",
+        "operationId": "create_policy_version_api_v1_admin_policies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/policies/{version}/rollback": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Rollback Policy",
+        "description": "Admin-only: rollback active execution policy to a previous version.",
+        "operationId": "rollback_policy_api_v1_admin_policies__version__rollback_post",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/operations": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Live Operations",
+        "description": "Admin-only: list queued and running scans for live oversight.",
+        "operationId": "list_live_operations_api_v1_admin_operations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LiveOperationScan"
+                  },
+                  "type": "array",
+                  "title": "Response List Live Operations Api V1 Admin Operations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/operations/scans/{scan_id}/force-stop": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Force Stop Scan",
+        "description": "Admin-only: emergency force-stop of an active or queued scan.",
+        "operationId": "force_stop_scan_api_v1_admin_operations_scans__scan_id__force_stop_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveOperationScan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/command-logs": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Command Logs",
+        "description": "Admin-only: inspect executed and blocked argv command steps.",
+        "operationId": "list_command_logs_api_v1_admin_command_logs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommandLogPublic"
+                  },
+                  "title": "Response List Command Logs Api V1 Admin Command Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit-logs": {
       "get": {
         "tags": [
@@ -1137,6 +1468,89 @@
   },
   "components": {
     "schemas": {
+      "AdminOverviewResponse": {
+        "properties": {
+          "total_users": {
+            "type": "integer",
+            "title": "Total Users"
+          },
+          "active_scans": {
+            "type": "integer",
+            "title": "Active Scans"
+          },
+          "queued_scans": {
+            "type": "integer",
+            "title": "Queued Scans"
+          },
+          "active_policy_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Policy Version"
+          },
+          "active_policy_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScanMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audit_chain_valid": {
+            "type": "boolean",
+            "title": "Audit Chain Valid"
+          },
+          "audit_rows_checked": {
+            "type": "integer",
+            "title": "Audit Rows Checked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_users",
+          "active_scans",
+          "queued_scans",
+          "active_policy_version",
+          "active_policy_mode",
+          "audit_chain_valid",
+          "audit_rows_checked"
+        ],
+        "title": "AdminOverviewResponse"
+      },
+      "AdminUserUpdateRequest": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "title": "AdminUserUpdateRequest"
+      },
       "ApprovedDomainPublic": {
         "properties": {
           "id": {
@@ -1525,6 +1939,78 @@
         ],
         "title": "Body_create_authorization_api_v1_authorizations_post"
       },
+      "CommandLogPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "step_index": {
+            "type": "integer",
+            "title": "Step Index"
+          },
+          "tool_name": {
+            "type": "string",
+            "title": "Tool Name"
+          },
+          "argv": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Argv"
+          },
+          "safety_class": {
+            "type": "string",
+            "title": "Safety Class"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "gate_denied": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Denied"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scan_id",
+          "step_index",
+          "tool_name",
+          "argv",
+          "safety_class",
+          "status",
+          "gate_denied",
+          "exit_code"
+        ],
+        "title": "CommandLogPublic"
+      },
       "DomainRevokeRequest": {
         "properties": {
           "reason": {
@@ -1885,6 +2371,49 @@
         ],
         "title": "InvitationValidateResponse"
       },
+      "LiveOperationScan": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "target_url": {
+            "type": "string",
+            "title": "Target Url"
+          },
+          "target_host": {
+            "type": "string",
+            "title": "Target Host"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ScanMode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScanStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "target_url",
+          "target_host",
+          "level",
+          "mode",
+          "status",
+          "created_at"
+        ],
+        "title": "LiveOperationScan"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -2056,6 +2585,81 @@
           "reviewer_note"
         ],
         "title": "ModeratorReviewRequest"
+      },
+      "PolicyCreateRequest": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ScanMode"
+          },
+          "tool_allowlist": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Tool Allowlist"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "tool_allowlist"
+        ],
+        "title": "PolicyCreateRequest"
+      },
+      "PolicyPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ScanMode"
+          },
+          "tool_allowlist": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Tool Allowlist"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Limits"
+          },
+          "created_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Created By"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "mode",
+          "tool_allowlist",
+          "limits",
+          "created_by",
+          "is_active",
+          "created_at"
+        ],
+        "title": "PolicyPublic"
       },
       "RegisterWithInviteRequest": {
         "properties": {

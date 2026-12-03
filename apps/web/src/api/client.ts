@@ -17,6 +17,12 @@ export type ReportBundlePublic = components["schemas"]["ReportBundlePublic"];
 export type FindingPublic = components["schemas"]["FindingPublic"];
 export type EvidencePublic = components["schemas"]["EvidencePublic"];
 export type ScanDiffResponse = components["schemas"]["ScanDiffResponse"];
+export type AdminOverviewResponse = components["schemas"]["AdminOverviewResponse"];
+export type PolicyPublic = components["schemas"]["PolicyPublic"];
+export type CommandLogPublic = components["schemas"]["CommandLogPublic"];
+export type LiveOperationScan = components["schemas"]["LiveOperationScan"];
+export type AuditLogEntry = components["schemas"]["AuditLogEntry"];
+export type AuditChainVerifyResponse = components["schemas"]["AuditChainVerifyResponse"];
 
 export class ApiError extends Error {
   status: number;

@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/auth/AuthContext";
+import { AdminPage } from "@/pages/AdminPage";
 import { AuthorizationsPage } from "@/pages/AuthorizationsPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
@@ -31,6 +32,7 @@ export function App() {
             <Route path="/dashboard/scans/:scanId" element={<LiveScanMonitorPage />} />
             <Route path="/dashboard/reports/:scanId" element={<ReportPage />} />
             <Route path="/dashboard/moderator" element={<ModeratorPage />} />
+            <Route path="/dashboard/admin" element={<AdminPage />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route
               path="/403"
