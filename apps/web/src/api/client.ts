@@ -12,6 +12,7 @@ export type ModeratorReviewRequest = components["schemas"]["ModeratorReviewReque
 export type DomainRevokeResponse = components["schemas"]["DomainRevokeResponse"];
 export type ScanCreateRequest = components["schemas"]["ScanCreateRequest"];
 export type ScanPublic = components["schemas"]["ScanPublic"];
+export type ScanEventPublic = components["schemas"]["ScanEventPublic"];
 
 export class ApiError extends Error {
   status: number;

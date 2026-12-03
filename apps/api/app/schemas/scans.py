@@ -35,3 +35,13 @@ class ScanPublic(BaseModel):
     finished_at: datetime | None
     created_at: datetime
     queue_position: int | None = None
+
+
+class ScanEventPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    scan_id: uuid.UUID
+    event_type: str
+    payload: dict
+    created_at: datetime

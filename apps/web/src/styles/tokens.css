@@ -204,8 +204,25 @@ html.light .rx-skeleton::after {
   mix-blend-mode: normal;
 }
 
+@keyframes rx-radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rx-radar-sweep {
+  transform-origin: center;
+  animation: rx-radar-sweep 8s linear infinite;
+}
+
 /* Strictly honor prefers-reduced-motion: no looping sweeps, 120ms fades */
 @media (prefers-reduced-motion: reduce) {
+  .rx-radar-sweep {
+    animation: none;
+  }
   .rx-signal-line[data-active="true"]::after {
     animation: none;
     width: 100%;

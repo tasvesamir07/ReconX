@@ -250,6 +250,9 @@ export function NewScanPage() {
                 </div>
               </div>
             </div>
+            <Link to={`/dashboard/scans/${queuedScan.id}`}>
+              <Button variant="primary">Open Live Monitor</Button>
+            </Link>
           </SignalLineCard>
         )}
       </div>

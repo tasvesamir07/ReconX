@@ -4,6 +4,7 @@ import { AuthorizationsPage } from "@/pages/AuthorizationsPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { LandingPage } from "@/pages/LandingPage";
+import { LiveScanMonitorPage } from "@/pages/LiveScanMonitorPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { ModeratorPage } from "@/pages/ModeratorPage";
 import { NewScanPage } from "@/pages/NewScanPage";
@@ -24,6 +25,7 @@ export function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/dashboard/authorizations" element={<AuthorizationsPage />} />
             <Route path="/dashboard/scans/new" element={<NewScanPage />} />
+            <Route path="/dashboard/scans/:scanId" element={<LiveScanMonitorPage />} />
             <Route path="/dashboard/moderator" element={<ModeratorPage />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route
