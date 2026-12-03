@@ -1,81 +1,57 @@
 # ==============================================================================
 # ReconX Render Blueprint (Infrastructure-as-Code)
-# Auto-syncs both Frontend and Backend from your GitHub repository on Render.com
+# Deploys Web Plane (apps/api) + Vite SPA (apps/web) + Managed PostgreSQL
 # ==============================================================================
+databases:
+  - name: reconx-db
+    plan: free
+    region: oregon
+    databaseName: reconx
+    user: reconx
+
 services:
   # ----------------------------------------------------------------------------
-  # 1. ReconX Backend API (FastAPI + Python 3.11)
+  # 1. ReconX Web Plane API (FastAPI + Alembic + PostgreSQL)
   # ----------------------------------------------------------------------------
   - type: web
     name: reconx-backend
     runtime: python
     region: oregon
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt && bash scripts/install_scanner_tools.sh || true
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    rootDir: apps/api
+    buildCommand: pip install -e .
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
     envVars:
       - key: APP_ENV
         value: production
-      - key: APP_SECRET_KEY
+      - key: SECRET_KEY
         generateValue: true
+      - key: TOTP_ENCRYPTION_KEY
+        sync: false
       - key: DATABASE_URL
-        sync: false
-      - key: SESSION_COOKIE_NAME
-        value: reconx_session
-      - key: SESSION_COOKIE_SECURE
+        fromDatabase:
+          name: reconx-db
+          property: connectionString
+      - key: COOKIE_SECURE
         value: "true"
-      - key: SEED_DEMO_DATA
-        value: "false"
-      - key: ALLOWED_HOSTS
-        value: "reconx-backend-ljsn.onrender.com,reconx-backend.onrender.com"
-      - key: TRUST_PROXY_HEADERS
-        value: "true"
-      - key: RATE_LIMIT_ENABLED
-        value: "true"
-      # Set SCAN_EXECUTION_MODE=worker when deploying a separate Render background worker.
-      - key: SCAN_EXECUTION_MODE
-        value: "inline"
-      - key: NVD_API_KEY
-        sync: false
-      - key: GROQ_API_KEYS
-        sync: false
-      - key: GROQ_MODEL
-        value: llama-3.3-70b-versatile
-      - key: GEMINI_API_KEYS
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.0-flash
-      - key: CORS_ALLOWED_ORIGINS
-        value: "https://reconx-frontend.onrender.com,https://reconx-frontend-wyrk.onrender.com"
-      # Set these only after creating a Cloudflare Turnstile site.
-      - key: CAPTCHA_ENABLED
-        value: "false"
-      - key: TURNSTILE_SECRET_KEY
-        sync: false
+      - key: CORS_ORIGINS
+        value: '["https://reconx-frontend.onrender.com","https://reconx-frontend-wyrk.onrender.com"]'
 
   # ----------------------------------------------------------------------------
-  # 2. ReconX Web Dashboard (Next.js 16 + Node 20)
+  # 2. ReconX Web SPA (React + TypeScript + Vite Static Site)
   # ----------------------------------------------------------------------------
   - type: web
     name: reconx-frontend
-    runtime: node
+    runtime: static
     region: oregon
-    plan: free
-    rootDir: frontend
+    rootDir: apps/web
     buildCommand: npm install && npm run build
-    startCommand: npm run start
-    envVars:
-      - key: NODE_VERSION
-        value: 20.18.0
-      # The browser talks to the Next.js origin (/api/v1); Next proxies /api/v1
-      # to the backend. This keeps the session cookie first-party (SameSite=Lax).
-      - key: API_PROXY_TARGET
-        value: "https://reconx-backend-ljsn.onrender.com"
-      - key: NEXT_PUBLIC_API_URL
-        value: "/api/v1"
-      # Demo shortcut buttons enabled for instant testing.
-      - key: NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS
-        value: "true"
-      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
-        sync: false
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://reconx-backend-ljsn.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
