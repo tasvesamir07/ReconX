@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import audit, auth, authorizations, health, invitations, moderator
+from app.routers import audit, auth, authorizations, health, invitations, moderator, scans
 
 
 def create_app() -> FastAPI:
@@ -42,6 +42,7 @@ def create_app() -> FastAPI:
     app.include_router(invitations.router, prefix=settings.api_v1_prefix)
     app.include_router(authorizations.router, prefix=settings.api_v1_prefix)
     app.include_router(moderator.router, prefix=settings.api_v1_prefix)
+    app.include_router(scans.router, prefix=settings.api_v1_prefix)
     app.include_router(audit.router, prefix=settings.api_v1_prefix)
 
     return app

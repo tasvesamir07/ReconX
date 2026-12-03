@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { ModeratorPage } from "@/pages/ModeratorPage";
+import { NewScanPage } from "@/pages/NewScanPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SystemErrorPage } from "@/pages/SystemErrorPage";
 import { ThemeProvider } from "@/theme/ThemeProvider";
@@ -22,6 +23,7 @@ export function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/dashboard/authorizations" element={<AuthorizationsPage />} />
+            <Route path="/dashboard/scans/new" element={<NewScanPage />} />
             <Route path="/dashboard/moderator" element={<ModeratorPage />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route

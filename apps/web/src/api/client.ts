@@ -10,6 +10,8 @@ export type AuthorizationPublic = components["schemas"]["AuthorizationPublic"];
 export type ApprovedDomainPublic = components["schemas"]["ApprovedDomainPublic"];
 export type ModeratorReviewRequest = components["schemas"]["ModeratorReviewRequest"];
 export type DomainRevokeResponse = components["schemas"]["DomainRevokeResponse"];
+export type ScanCreateRequest = components["schemas"]["ScanCreateRequest"];
+export type ScanPublic = components["schemas"]["ScanPublic"];
 
 export class ApiError extends Error {
   status: number;

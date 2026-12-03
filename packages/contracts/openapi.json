@@ -596,6 +596,116 @@
         }
       }
     },
+    "/api/v1/scans": {
+      "get": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "List Scans",
+        "description": "List scans owned by caller (or all for Admin/Moderator).",
+        "operationId": "list_scans_api_v1_scans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScanPublic"
+                  },
+                  "type": "array",
+                  "title": "Response List Scans Api V1 Scans Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Create Scan",
+        "description": "Submit an authorized target URL for assessment and enqueue for VM poller.",
+        "operationId": "create_scan_api_v1_scans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}": {
+      "get": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Get Scan",
+        "description": "Return a single scan with row-level ownership enforcement.",
+        "operationId": "get_scan_api_v1_scans__scan_id__get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit-logs": {
       "get": {
         "tags": [
@@ -1483,6 +1593,186 @@
           "password"
         ],
         "title": "RegisterWithInviteRequest"
+      },
+      "ScanCreateRequest": {
+        "properties": {
+          "approved_domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Approved Domain Id"
+          },
+          "target_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 8,
+            "title": "Target Url"
+          },
+          "level": {
+            "$ref": "#/components/schemas/ScanLevel",
+            "default": "normal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approved_domain_id",
+          "target_url"
+        ],
+        "title": "ScanCreateRequest"
+      },
+      "ScanLevel": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "moderate",
+          "ultimate"
+        ],
+        "title": "ScanLevel"
+      },
+      "ScanMode": {
+        "type": "string",
+        "enum": [
+          "controlled",
+          "unrestricted"
+        ],
+        "title": "ScanMode"
+      },
+      "ScanPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Id"
+          },
+          "approved_domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Approved Domain Id"
+          },
+          "policy_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Policy Id"
+          },
+          "target_url": {
+            "type": "string",
+            "title": "Target Url"
+          },
+          "target_host": {
+            "type": "string",
+            "title": "Target Host"
+          },
+          "pinned_ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pinned Ips"
+          },
+          "level": {
+            "$ref": "#/components/schemas/ScanLevel"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ScanMode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScanStatus"
+          },
+          "cancel_requested": {
+            "type": "boolean",
+            "title": "Cancel Requested"
+          },
+          "budget_time_sec": {
+            "type": "integer",
+            "title": "Budget Time Sec"
+          },
+          "budget_tokens": {
+            "type": "integer",
+            "title": "Budget Tokens"
+          },
+          "tokens_used": {
+            "type": "integer",
+            "title": "Tokens Used"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "client_id",
+          "approved_domain_id",
+          "policy_id",
+          "target_url",
+          "target_host",
+          "pinned_ips",
+          "level",
+          "mode",
+          "status",
+          "cancel_requested",
+          "budget_time_sec",
+          "budget_tokens",
+          "tokens_used",
+          "started_at",
+          "finished_at",
+          "created_at"
+        ],
+        "title": "ScanPublic"
+      },
+      "ScanStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "partial",
+          "failed",
+          "cancelled",
+          "aborted_target_changed"
+        ],
+        "title": "ScanStatus"
       },
       "UserPublic": {
         "properties": {

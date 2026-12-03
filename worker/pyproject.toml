@@ -1,0 +1,28 @@
+[project]
+name = "reconx-worker"
+version = "0.1.0"
+description = "ReconX Ubuntu Arm64 Execution Plane: Policy Controller, Docker runner, Tool adapters"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["worker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

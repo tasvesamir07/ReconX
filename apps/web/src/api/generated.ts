@@ -292,6 +292,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scans
+         * @description List scans owned by caller (or all for Admin/Moderator).
+         */
+        get: operations["list_scans_api_v1_scans_get"];
+        put?: never;
+        /**
+         * Create Scan
+         * @description Submit an authorized target URL for assessment and enqueue for VM poller.
+         */
+        post: operations["create_scan_api_v1_scans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scans/{scan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Scan
+         * @description Return a single scan with row-level ownership enforcement.
+         */
+        get: operations["get_scan_api_v1_scans__scan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -667,6 +711,84 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ScanCreateRequest */
+        ScanCreateRequest: {
+            /**
+             * Approved Domain Id
+             * Format: uuid
+             */
+            approved_domain_id: string;
+            /** Target Url */
+            target_url: string;
+            /** @default normal */
+            level: components["schemas"]["ScanLevel"];
+        };
+        /**
+         * ScanLevel
+         * @enum {string}
+         */
+        ScanLevel: "normal" | "moderate" | "ultimate";
+        /**
+         * ScanMode
+         * @enum {string}
+         */
+        ScanMode: "controlled" | "unrestricted";
+        /** ScanPublic */
+        ScanPublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /**
+             * Approved Domain Id
+             * Format: uuid
+             */
+            approved_domain_id: string;
+            /**
+             * Policy Id
+             * Format: uuid
+             */
+            policy_id: string;
+            /** Target Url */
+            target_url: string;
+            /** Target Host */
+            target_host: string;
+            /** Pinned Ips */
+            pinned_ips: string[];
+            level: components["schemas"]["ScanLevel"];
+            mode: components["schemas"]["ScanMode"];
+            status: components["schemas"]["ScanStatus"];
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Budget Time Sec */
+            budget_time_sec: number;
+            /** Budget Tokens */
+            budget_tokens: number;
+            /** Tokens Used */
+            tokens_used: number;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Queue Position */
+            queue_position?: number | null;
+        };
+        /**
+         * ScanStatus
+         * @enum {string}
+         */
+        ScanStatus: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled" | "aborted_target_changed";
         /** UserPublic */
         UserPublic: {
             /**
@@ -1148,6 +1270,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DomainRevokeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scans_api_v1_scans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanPublic"][];
+                };
+            };
+        };
+    };
+    create_scan_api_v1_scans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanPublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_scan_api_v1_scans__scan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanPublic"];
                 };
             };
             /** @description Validation Error */
