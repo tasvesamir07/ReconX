@@ -25,6 +25,20 @@ export function clearApiCache(endpointPrefix?: string): void {
 }
 
 function resolveApiBaseUrl(): string {
+  // In the browser, prefer the same-origin Next.js rewrite (/api/v1) on
+  // deployed hosts so HttpOnly session cookies stay first-party (SameSite=Lax)
+  // and are never dropped by browser third-party cookie blocking.
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      const raw = process.env.NEXT_PUBLIC_API_URL;
+      if (raw && typeof raw === "string" && raw.trim()) {
+        return raw.trim().replace(/\/+$/, "");
+      }
+      return "http://localhost:8000/api/v1";
+    }
+    return "/api/v1";
+  }
   const raw = process.env.NEXT_PUBLIC_API_URL;
   if (raw && typeof raw === "string" && raw.trim()) {
     return raw
@@ -34,13 +48,6 @@ function resolveApiBaseUrl(): string {
         "https://reconx-backend.onrender.com",
         "https://reconx-backend-ljsn.onrender.com"
       );
-  }
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host !== "localhost" && host !== "127.0.0.1") {
-      return "https://reconx-backend-ljsn.onrender.com/api/v1";
-    }
-    return "http://localhost:8000/api/v1";
   }
   return "https://reconx-backend-ljsn.onrender.com/api/v1";
 }

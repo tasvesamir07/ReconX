@@ -830,6 +830,136 @@
   }
 }
 
+/* ============================================================================
+   LIGHT MODE THEME (toggled via html.light)
+   Crisp slate-50 canvas, white elevated cards, slate-900 ink, accessible lime
+   ============================================================================ */
+html.light {
+  color-scheme: light;
+  background-color: #f8fafc;
+}
+
+html.light body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html.light .bg-fluted-grid {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 36px,
+    rgba(15, 23, 42, 0.045) 36px,
+    rgba(15, 23, 42, 0.045) 37px
+  );
+}
+
+html.light .bg-lime-beam {
+  background: radial-gradient(
+    ellipse 75% 50% at 50% 55%,
+    rgba(132, 204, 22, 0.16) 0%,
+    rgba(132, 204, 22, 0.05) 45%,
+    rgba(248, 250, 252, 0) 100%
+  );
+}
+
+html.light .dark-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+html.light .dark-card:hover {
+  border-color: rgba(101, 163, 13, 0.45);
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.12), 0 0 18px -6px rgba(132, 204, 22, 0.2);
+}
+
+html.light .glass-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1);
+}
+
+html.light .bg-\[\#0B0B0C\],
+html.light .bg-\[\#0B0B0C\]\/95,
+html.light .bg-\[\#0B0B0C\]\/80 {
+  background-color: rgba(248, 250, 252, 0.94) !important;
+}
+
+html.light .bg-\[\#121214\],
+html.light .bg-\[\#121214\]\/90,
+html.light .bg-surface {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#18181B\],
+html.light .bg-surface-elevated {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-white\/5,
+html.light .bg-white\/\[0\.02\],
+html.light .bg-white\/\[0\.03\] {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-border,
+html.light .border-line {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .text-white,
+html.light .text-ink,
+html.light .text-text {
+  color: #0f172a !important;
+}
+
+/* Keep explicit dark text on bright lime primary buttons */
+html.light .bg-\[\#C6F432\] .text-white,
+html.light .bg-\[\#C6F432\].text-\[\#0B0B0C\] {
+  color: #0b0b0c !important;
+}
+
+html.light .text-zinc-200,
+html.light .text-zinc-300 {
+  color: #334155 !important;
+}
+
+html.light .text-zinc-400,
+html.light .text-muted,
+html.light .text-text-muted {
+  color: #475569 !important;
+}
+
+html.light .text-zinc-500,
+html.light .text-zinc-600,
+html.light .text-subtle {
+  color: #64748b !important;
+}
+
+html.light .text-\[\#C6F432\] {
+  color: #4d7c0f !important;
+}
+
+html.light .nav-item-active {
+  background-color: rgba(132, 204, 22, 0.14);
+  color: #3f6212 !important;
+  border: 1px solid rgba(101, 163, 13, 0.35);
+}
+
+html.light .nav-item-idle {
+  color: #475569 !important;
+}
+
+html.light .nav-item-idle:hover {
+  background-color: #f1f5f9;
+  color: #0f172a !important;
+}
+
 /* Suppress Next.js dev overlay indicator button and toast badges */
 [data-nextjs-toast],
 [data-nextjs-toast-wrapper],

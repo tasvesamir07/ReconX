@@ -31,6 +31,7 @@ import {
 import { apiRequest } from "@/lib/api-client";
 import { User, Organization } from "@/types";
 import { CommandPalette } from "@/components/command-palette";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -122,8 +123,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (sessionData.user.platform_role === "MODERATOR" || sessionData.user.platform_role === "SUPER_ADMIN") {
           fetchPendingQueue();
         }
-      } catch (err) {
-        router.replace("/login");
+      } catch (err: any) {
+        const status = err?.status ?? err?.statusCode;
+        // Only force-redirect on explicit 401/403 auth failures; transient
+        // 503/504 cold-start errors should not log out an active operator.
+        if (status === 401 || status === 403 || !user) {
+          if (typeof window !== "undefined") {
+            localStorage.removeItem("reconx_cached_session_user");
+            localStorage.removeItem("reconx_cached_orgs");
+          }
+          router.replace("/login");
+        }
       } finally {
         setLoading(false);
       }
@@ -757,6 +767,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 ⌘K
               </kbd>
             </button>
+
+            <ThemeToggleButton />
 
             {/* Role-Specific Primary CTA Button */}
             {!isModerator && !isSuperAdmin && (

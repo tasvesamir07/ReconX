@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Skiper103 } from "@/components/ui/skiper-ui";
+import { ThemeToggleButton } from "@/components/theme-provider";
 
 // Mandatory B11: Tagline Word-by-Word Scroll Reveal Component
 function TaglineReveal() {
@@ -285,6 +286,7 @@ export default function LandingPage() {
 
           {/* Right Action Buttons */}
           <div className="hidden sm:flex items-center space-x-3">
+            <ThemeToggleButton className="rounded-full w-8 h-8" />
             <Link
               href="/login"
               className="text-xs font-medium text-zinc-300 hover:text-white transition-colors px-2 py-1"

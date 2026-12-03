@@ -68,12 +68,12 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20.18.0
-      # The browser talks to the Next.js origin; Next proxies /api/v1 to the
-      # backend. This keeps the session cookie first-party (SameSite=Lax).
+      # The browser talks to the Next.js origin (/api/v1); Next proxies /api/v1
+      # to the backend. This keeps the session cookie first-party (SameSite=Lax).
       - key: API_PROXY_TARGET
         value: "https://reconx-backend-ljsn.onrender.com"
       - key: NEXT_PUBLIC_API_URL
-        value: "https://reconx-backend-ljsn.onrender.com/api/v1"
+        value: "/api/v1"
       # Demo shortcut buttons enabled for instant testing.
       - key: NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS
         value: "true"
