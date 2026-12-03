@@ -218,6 +218,19 @@ html.light .rx-skeleton::after {
   animation: rx-radar-sweep 8s linear infinite;
 }
 
+/* Print stylesheet for evidence-backed reports */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f1720 !important;
+  }
+}
+
 /* Strictly honor prefers-reduced-motion: no looping sweeps, 120ms fades */
 @media (prefers-reduced-motion: reduce) {
   .rx-radar-sweep {

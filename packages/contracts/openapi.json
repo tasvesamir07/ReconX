@@ -596,6 +596,190 @@
         }
       }
     },
+    "/api/v1/scans/diff": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Diff Scans",
+        "description": "Compare findings between two authorized scans.",
+        "operationId": "diff_scans_api_v1_scans_diff_get",
+        "parameters": [
+          {
+            "name": "scan_a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan A"
+            }
+          },
+          {
+            "name": "scan_b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanDiffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Scan Report",
+        "description": "Return or generate the evidence-cited report bundle for an authorized scan.",
+        "operationId": "get_scan_report_api_v1_scans__scan_id__report_get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportBundlePublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scans/{scan_id}/report/pdf": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Export Report Pdf",
+        "description": "Export a valid downloadable PDF summary for the scan report.",
+        "operationId": "export_report_pdf_api_v1_scans__scan_id__report_pdf_get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/findings/{finding_id}/fixed": {
+      "patch": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Toggle Finding Fixed",
+        "description": "Toggle is_fixed state on a finding with row-level ownership check.",
+        "operationId": "toggle_finding_fixed_api_v1_findings__finding_id__fixed_patch",
+        "parameters": [
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scans": {
       "get": {
         "tags": [
@@ -1386,6 +1570,142 @@
         ],
         "title": "DomainRevokeResponse"
       },
+      "EvidencePublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "step_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Step Id"
+          },
+          "tool_name": {
+            "type": "string",
+            "title": "Tool Name"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "structured_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Structured Data"
+          },
+          "sha256_digest": {
+            "type": "string",
+            "title": "Sha256 Digest"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scan_id",
+          "step_id",
+          "tool_name",
+          "summary",
+          "structured_data",
+          "sha256_digest",
+          "created_at"
+        ],
+        "title": "EvidencePublic"
+      },
+      "FindingPublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SeverityLevel"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "is_uncertain": {
+            "type": "boolean",
+            "title": "Is Uncertain"
+          },
+          "what_we_saw": {
+            "type": "string",
+            "title": "What We Saw"
+          },
+          "why_it_matters": {
+            "type": "string",
+            "title": "Why It Matters"
+          },
+          "how_to_fix": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "How To Fix"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Ids"
+          },
+          "cve_matches": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cve Matches"
+          },
+          "is_fixed": {
+            "type": "boolean",
+            "title": "Is Fixed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scan_id",
+          "title",
+          "severity",
+          "confidence",
+          "is_uncertain",
+          "what_we_saw",
+          "why_it_matters",
+          "how_to_fix",
+          "evidence_ids",
+          "cve_matches",
+          "is_fixed",
+          "created_at"
+        ],
+        "title": "FindingPublic"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1766,6 +2086,96 @@
         ],
         "title": "RegisterWithInviteRequest"
       },
+      "ReportBundlePublic": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "target_url": {
+            "type": "string",
+            "title": "Target Url"
+          },
+          "completeness": {
+            "type": "string",
+            "title": "Completeness"
+          },
+          "completeness_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completeness Reason"
+          },
+          "executive_summary": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Executive Summary"
+          },
+          "detected_versions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Detected Versions"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingPublic"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "evidences": {
+            "items": {
+              "$ref": "#/components/schemas/EvidencePublic"
+            },
+            "type": "array",
+            "title": "Evidences"
+          },
+          "scan_trace": {
+            "items": {
+              "$ref": "#/components/schemas/ScanTraceStep"
+            },
+            "type": "array",
+            "title": "Scan Trace"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "scan_id",
+          "target_url",
+          "completeness",
+          "completeness_reason",
+          "executive_summary",
+          "detected_versions",
+          "findings",
+          "evidences",
+          "scan_trace",
+          "created_at"
+        ],
+        "title": "ReportBundlePublic"
+      },
       "ScanCreateRequest": {
         "properties": {
           "approved_domain_id": {
@@ -1790,6 +2200,50 @@
           "target_url"
         ],
         "title": "ScanCreateRequest"
+      },
+      "ScanDiffResponse": {
+        "properties": {
+          "scan_a_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan A Id"
+          },
+          "scan_b_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan B Id"
+          },
+          "new_findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingPublic"
+            },
+            "type": "array",
+            "title": "New Findings"
+          },
+          "resolved_findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingPublic"
+            },
+            "type": "array",
+            "title": "Resolved Findings"
+          },
+          "unchanged_findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingPublic"
+            },
+            "type": "array",
+            "title": "Unchanged Findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scan_a_id",
+          "scan_b_id",
+          "new_findings",
+          "resolved_findings",
+          "unchanged_findings"
+        ],
+        "title": "ScanDiffResponse"
       },
       "ScanEventPublic": {
         "properties": {
@@ -1981,6 +2435,58 @@
           "aborted_target_changed"
         ],
         "title": "ScanStatus"
+      },
+      "ScanTraceStep": {
+        "properties": {
+          "step_index": {
+            "type": "integer",
+            "title": "Step Index"
+          },
+          "tool_name": {
+            "type": "string",
+            "title": "Tool Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "gate_denied": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Denied"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_index",
+          "tool_name",
+          "status",
+          "gate_denied",
+          "rationale"
+        ],
+        "title": "ScanTraceStep"
+      },
+      "SeverityLevel": {
+        "type": "string",
+        "enum": [
+          "critical",
+          "high",
+          "medium",
+          "low",
+          "info",
+          "uncertain"
+        ],
+        "title": "SeverityLevel"
       },
       "UserPublic": {
         "properties": {

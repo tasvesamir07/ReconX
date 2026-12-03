@@ -13,6 +13,10 @@ export type DomainRevokeResponse = components["schemas"]["DomainRevokeResponse"]
 export type ScanCreateRequest = components["schemas"]["ScanCreateRequest"];
 export type ScanPublic = components["schemas"]["ScanPublic"];
 export type ScanEventPublic = components["schemas"]["ScanEventPublic"];
+export type ReportBundlePublic = components["schemas"]["ReportBundlePublic"];
+export type FindingPublic = components["schemas"]["FindingPublic"];
+export type EvidencePublic = components["schemas"]["EvidencePublic"];
+export type ScanDiffResponse = components["schemas"]["ScanDiffResponse"];
 
 export class ApiError extends Error {
   status: number;

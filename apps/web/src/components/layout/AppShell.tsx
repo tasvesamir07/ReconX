@@ -26,6 +26,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: "/dashboard", label: "Overview", Icon: LayoutDashboard },
   { to: "/dashboard/authorizations", label: "Authorizations", Icon: FileCheck2 },
+  { to: "/dashboard/scans", label: "Scan History", Icon: ScanSearch },
   { to: "/dashboard/scans/new", label: "New Scan", Icon: ScanSearch },
   { to: "/dashboard/moderator", label: "Review Queue", Icon: Shield, roles: ["moderator"] },
   { to: "/dashboard/admin", label: "Admin Console", Icon: Users, roles: ["admin"] },

@@ -292,6 +292,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scans/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diff Scans
+         * @description Compare findings between two authorized scans.
+         */
+        get: operations["diff_scans_api_v1_scans_diff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scans/{scan_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Scan Report
+         * @description Return or generate the evidence-cited report bundle for an authorized scan.
+         */
+        get: operations["get_scan_report_api_v1_scans__scan_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scans/{scan_id}/report/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Report Pdf
+         * @description Export a valid downloadable PDF summary for the scan report.
+         */
+        get: operations["export_report_pdf_api_v1_scans__scan_id__report_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/{finding_id}/fixed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Toggle Finding Fixed
+         * @description Toggle is_fixed state on a finding with row-level ownership check.
+         */
+        patch: operations["toggle_finding_fixed_api_v1_findings__finding_id__fixed_patch"];
+        trace?: never;
+    };
     "/api/v1/scans": {
         parameters: {
             query?: never;
@@ -606,6 +686,80 @@ export interface components {
             /** Cancelled Scans */
             cancelled_scans: number;
         };
+        /** EvidencePublic */
+        EvidencePublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Scan Id
+             * Format: uuid
+             */
+            scan_id: string;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+            /** Tool Name */
+            tool_name: string;
+            /** Summary */
+            summary: string;
+            /** Structured Data */
+            structured_data: {
+                [key: string]: unknown;
+            };
+            /** Sha256 Digest */
+            sha256_digest: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** FindingPublic */
+        FindingPublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Scan Id
+             * Format: uuid
+             */
+            scan_id: string;
+            /** Title */
+            title: string;
+            severity: components["schemas"]["SeverityLevel"];
+            /** Confidence */
+            confidence: number;
+            /** Is Uncertain */
+            is_uncertain: boolean;
+            /** What We Saw */
+            what_we_saw: string;
+            /** Why It Matters */
+            why_it_matters: string;
+            /** How To Fix */
+            how_to_fix: {
+                [key: string]: unknown;
+            };
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /** Cve Matches */
+            cve_matches: {
+                [key: string]: unknown;
+            }[];
+            /** Is Fixed */
+            is_fixed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -771,6 +925,44 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ReportBundlePublic */
+        ReportBundlePublic: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Scan Id
+             * Format: uuid
+             */
+            scan_id: string;
+            /** Target Url */
+            target_url: string;
+            /** Completeness */
+            completeness: string;
+            /** Completeness Reason */
+            completeness_reason: string | null;
+            /** Executive Summary */
+            executive_summary: {
+                [key: string]: unknown;
+            }[];
+            /** Detected Versions */
+            detected_versions: {
+                [key: string]: unknown;
+            }[];
+            /** Findings */
+            findings: components["schemas"]["FindingPublic"][];
+            /** Evidences */
+            evidences: components["schemas"]["EvidencePublic"][];
+            /** Scan Trace */
+            scan_trace: components["schemas"]["ScanTraceStep"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** ScanCreateRequest */
         ScanCreateRequest: {
             /**
@@ -782,6 +974,25 @@ export interface components {
             target_url: string;
             /** @default normal */
             level: components["schemas"]["ScanLevel"];
+        };
+        /** ScanDiffResponse */
+        ScanDiffResponse: {
+            /**
+             * Scan A Id
+             * Format: uuid
+             */
+            scan_a_id: string;
+            /**
+             * Scan B Id
+             * Format: uuid
+             */
+            scan_b_id: string;
+            /** New Findings */
+            new_findings: components["schemas"]["FindingPublic"][];
+            /** Resolved Findings */
+            resolved_findings: components["schemas"]["FindingPublic"][];
+            /** Unchanged Findings */
+            unchanged_findings: components["schemas"]["FindingPublic"][];
         };
         /** ScanEventPublic */
         ScanEventPublic: {
@@ -870,6 +1081,24 @@ export interface components {
          * @enum {string}
          */
         ScanStatus: "queued" | "running" | "completed" | "partial" | "failed" | "cancelled" | "aborted_target_changed";
+        /** ScanTraceStep */
+        ScanTraceStep: {
+            /** Step Index */
+            step_index: number;
+            /** Tool Name */
+            tool_name: string;
+            /** Status */
+            status: string;
+            /** Gate Denied */
+            gate_denied: string | null;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * SeverityLevel
+         * @enum {string}
+         */
+        SeverityLevel: "critical" | "high" | "medium" | "low" | "info" | "uncertain";
         /** UserPublic */
         UserPublic: {
             /**
@@ -1351,6 +1580,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DomainRevokeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diff_scans_api_v1_scans_diff_get: {
+        parameters: {
+            query: {
+                scan_a: string;
+                scan_b: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanDiffResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_scan_report_api_v1_scans__scan_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportBundlePublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_report_pdf_api_v1_scans__scan_id__report_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    toggle_finding_fixed_api_v1_findings__finding_id__fixed_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingPublic"];
                 };
             };
             /** @description Validation Error */
