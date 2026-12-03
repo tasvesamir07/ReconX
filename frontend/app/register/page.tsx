@@ -221,21 +221,6 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
-            {/* Live Password Strength Checklist */}
-            <ul className="mt-2 space-y-1 text-[11px] font-mono">
-              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least 8 characters</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least one number (0-9) or symbol</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Lowercase (a-z) and uppercase (A-Z)</span>
-              </li>
-            </ul>
           </div>
 
           {/* Email */}
@@ -255,21 +240,6 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
-            {/* Live Password Strength Checklist */}
-            <ul className="mt-2 space-y-1 text-[11px] font-mono">
-              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least 8 characters</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least one number (0-9) or symbol</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Lowercase (a-z) and uppercase (A-Z)</span>
-              </li>
-            </ul>
           </div>
 
           {/* Phone Number */}
@@ -288,21 +258,6 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
-            {/* Live Password Strength Checklist */}
-            <ul className="mt-2 space-y-1 text-[11px] font-mono">
-              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least 8 characters</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>At least one number (0-9) or symbol</span>
-              </li>
-              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Lowercase (a-z) and uppercase (A-Z)</span>
-              </li>
-            </ul>
           </div>
 
           {/* Password */}
