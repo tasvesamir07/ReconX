@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { apiRequest, ReconXApiError } from "@/lib/api-client";
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
+import { AuthSplitShowcase } from "@/components/auth/auth-split-showcase";
 import { ThemeToggleButton } from "@/components/theme-provider";
 
 const CAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -78,17 +79,15 @@ export default function RegisterPage() {
     }
   };
 
+  const hasMinLen = password.length >= 8;
+  const hasNumOrSymbol = /[0-9!@#$%^&*(),.?":{}|<>_\-+=]/.test(password);
+  const hasMixedCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
+
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
-      {/* Background Fluted Lines & Ambient Lime Beam */}
-      <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[500px] bg-lime-beam pointer-events-none blur-3xl opacity-60 -z-10"
-        aria-hidden="true"
-      />
-      <div className="w-full max-w-xl dark-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-white/10 text-white">
-        {/* Navigation to Landing Page */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+    <main id="main-content" tabIndex={-1} className="min-h-screen flex bg-[#0B0B0C] font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
+      {/* Left 50% Form Column */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-y-auto">
+        <div className="w-full max-w-xl mx-auto flex items-center justify-between pb-4 border-b border-white/10">
           <Link
             href="/"
             className="inline-flex items-center space-x-1.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
@@ -96,22 +95,24 @@ export default function RegisterPage() {
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs font-mono font-medium text-zinc-400">ReconX Identity</span>
+          <div className="flex items-center space-x-3">
+            <span className="text-xs text-zinc-400 hidden sm:inline">
+              Already registered?{" "}
+              <Link href="/login" className="font-semibold text-[#C6F432] hover:underline">
+                Sign In
+              </Link>
+            </span>
             <ThemeToggleButton className="w-8 h-8 rounded-lg" />
           </div>
         </div>
 
-        {/* Brand Header */}
-        <div className="text-center space-y-1.5">
-          <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center mx-auto shadow-md">
-            <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+        <div className="w-full max-w-xl mx-auto my-auto py-8 space-y-6 text-white">
+          <div className="space-y-1.5">
+            <h1 className="text-3xl font-serif font-bold text-white tracking-tight">Sign Up</h1>
+            <p className="text-xs sm:text-sm text-zinc-400 font-sans">
+              Select your account tier to begin authorized web security auditing.
+            </p>
           </div>
-          <h1 className="text-2xl font-serif font-bold text-white tracking-tight">Create ReconX Account</h1>
-          <p className="text-xs sm:text-sm text-zinc-400 font-sans">
-            Select your account tier to begin authorized web security auditing
-          </p>
-        </div>
 
         {/* 1. Account Tier Selector Tabs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -220,6 +221,21 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
+            {/* Live Password Strength Checklist */}
+            <ul className="mt-2 space-y-1 text-[11px] font-mono">
+              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least 8 characters</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least one number (0-9) or symbol</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Lowercase (a-z) and uppercase (A-Z)</span>
+              </li>
+            </ul>
           </div>
 
           {/* Email */}
@@ -239,6 +255,21 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
+            {/* Live Password Strength Checklist */}
+            <ul className="mt-2 space-y-1 text-[11px] font-mono">
+              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least 8 characters</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least one number (0-9) or symbol</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Lowercase (a-z) and uppercase (A-Z)</span>
+              </li>
+            </ul>
           </div>
 
           {/* Phone Number */}
@@ -257,6 +288,21 @@ export default function RegisterPage() {
                 className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
               />
             </div>
+            {/* Live Password Strength Checklist */}
+            <ul className="mt-2 space-y-1 text-[11px] font-mono">
+              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least 8 characters</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least one number (0-9) or symbol</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Lowercase (a-z) and uppercase (A-Z)</span>
+              </li>
+            </ul>
           </div>
 
           {/* Password */}
@@ -286,6 +332,21 @@ export default function RegisterPage() {
                 {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
+            {/* Live Password Strength Checklist */}
+            <ul className="mt-2 space-y-1 text-[11px] font-mono">
+              <li className={`flex items-center gap-1.5 ${hasMinLen ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least 8 characters</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasNumOrSymbol ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>At least one number (0-9) or symbol</span>
+              </li>
+              <li className={`flex items-center gap-1.5 ${hasMixedCase ? "text-emerald-400" : "text-zinc-400"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Lowercase (a-z) and uppercase (A-Z)</span>
+              </li>
+            </ul>
           </div>
 
           <TurnstileWidget onToken={setCaptchaToken} />
@@ -309,7 +370,14 @@ export default function RegisterPage() {
             Sign In here
           </Link>
         </div>
+        </div>
+        <div className="w-full max-w-xl mx-auto text-[11px] font-mono text-zinc-500">
+          Authorized Web Security Platform
+        </div>
       </div>
+
+      {/* Right 50% Visual Showcase */}
+      <AuthSplitShowcase mode="register" />
     </main>
   );
 }

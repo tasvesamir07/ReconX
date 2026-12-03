@@ -7,6 +7,7 @@ import { ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
 import { apiRequest, ReconXApiError } from "@/lib/api-client";
 import { DemoAccountCards, DemoPreset } from "@/components/auth/demo-account-cards";
 import { LoginForm } from "@/components/auth/login-form";
+import { AuthSplitShowcase } from "@/components/auth/auth-split-showcase";
 import { ThemeToggleButton } from "@/components/theme-provider";
 
 export default function LoginPage() {
@@ -72,81 +73,96 @@ export default function LoginPage() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-transparent p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none">
-      {/* Background Fluted Lines & Ambient Lime Beam */}
-      <div className="absolute inset-0 bg-fluted-grid pointer-events-none opacity-40 -z-10" aria-hidden="true" />
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[450px] bg-lime-beam pointer-events-none blur-3xl opacity-60 -z-10"
-        aria-hidden="true"
-      />
-      <div className="w-full max-w-md dark-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-white/10 text-white">
-        {/* Navigation to Landing Page */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen flex bg-[#0B0B0C] text-white font-sans selection:bg-[#C6F432] selection:text-[#0B0B0C] focus:outline-none"
+    >
+      {/* Left Column: Clean Authentication Form */}
+      <section className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14 relative z-10">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between w-full max-w-md mx-auto">
           <Link
             href="/"
-            className="inline-flex items-center space-x-1.5 text-xs text-zinc-400 hover:text-white transition-colors font-medium"
+            className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition-colors font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs font-mono text-zinc-400">ReconX Identity</span>
+
+          <div className="flex items-center gap-3 text-xs text-zinc-400">
+            <span>
+              New here?{" "}
+              <Link href="/register" className="text-[#C6F432] hover:underline font-semibold">
+                Sign up
+              </Link>
+            </span>
             <ThemeToggleButton className="w-8 h-8 rounded-lg" />
           </div>
         </div>
 
-        {/* Brand Header */}
-        <Link href="/" className="block text-center space-y-2 group">
-          <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center mx-auto shadow-md group-hover:border-[#C6F432]/50 transition-colors">
-            <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+        {/* Center Form Container */}
+        <div className="w-full max-w-md mx-auto my-auto py-8 space-y-6">
+          <div className="space-y-2">
+            <Link href="/" className="inline-flex items-center gap-2.5 group">
+              <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center shadow-sm group-hover:border-[#C6F432]/50 transition-colors">
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <span className="text-sm font-mono font-semibold text-white tracking-tight">
+                ReconX
+              </span>
+            </Link>
+            <h1 className="text-3xl font-serif font-bold text-white tracking-tight pt-2">
+              Welcome back
+            </h1>
+            <p className="text-sm text-zinc-400">
+              Sign in to manage authorized scopes, scans, and sealed audit evidence.
+            </p>
           </div>
-          <h1 className="text-2xl font-serif font-bold text-white tracking-tight group-hover:text-[#C6F432] transition-colors">
-            Sign in to ReconX
-          </h1>
-          <p className="text-xs text-zinc-400 font-sans">
-            Evidence-backed security assessment platform
-          </p>
-        </Link>
 
-        {/* 1. 1-Click Demo Accounts */}
-        <DemoAccountCards
-          autoFilledRole={autoFilledRole}
-          loggingInRole={loggingInRole}
-          loading={loading}
-          onAutofillOnly={handleAutofillOnly}
-          onOneClickLogin={handleOneClickLogin}
-        />
+          {/* 1-Click Demo Accounts */}
+          <DemoAccountCards
+            autoFilledRole={autoFilledRole}
+            loggingInRole={loggingInRole}
+            loading={loading}
+            onAutofillOnly={handleAutofillOnly}
+            onOneClickLogin={handleOneClickLogin}
+          />
 
-        {/* Cold Start Indicator */}
-        {isWarmingUp && (
-          <div className="flex items-center justify-center gap-2 text-xs text-[#C6F432] bg-[#C6F432]/10 border border-[#C6F432]/30 rounded-xl p-3 animate-pulse shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-ping" />
-            <span>Connecting to backend instance (Render free tier spin-up can take ~20s)...</span>
-          </div>
-        )}
+          {/* Cold Start Indicator */}
+          {isWarmingUp && (
+            <div className="flex items-center justify-center gap-2 text-xs text-[#C6F432] bg-[#C6F432]/10 border border-[#C6F432]/30 rounded-xl p-3 animate-pulse shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-ping" />
+              <span>Connecting to backend instance (Render free tier spin-up can take ~20s)...</span>
+            </div>
+          )}
 
-        {/* 2. Manual Form */}
-        <LoginForm
-          email={email}
-          setEmail={setEmail}
-          password={password}
-          setPassword={setPassword}
-          error={error}
-          loading={loading}
-          onSubmit={handleSubmit}
-          onClearAutofill={() => setAutoFilledRole(null)}
-        />
+          {/* Manual Form */}
+          <LoginForm
+            email={email}
+            setEmail={setEmail}
+            password={password}
+            setPassword={setPassword}
+            error={error}
+            loading={loading}
+            onSubmit={handleSubmit}
+            onClearAutofill={() => setAutoFilledRole(null)}
+          />
+        </div>
 
-        {/* Links */}
-        <div className="pt-3 border-t border-white/10 text-center text-xs text-zinc-400 space-y-2">
-          <div>
-            Need a fresh account?{" "}
-            <Link href="/register" className="text-[#C6F432] hover:underline font-semibold ml-1">
+        {/* Bottom Footer */}
+        <div className="w-full max-w-md mx-auto flex items-center justify-between text-[11px] text-zinc-500 pt-2">
+          <span>ReconX Identity</span>
+          <span>Need an organization?{" "}
+            <Link href="/register" className="text-[#C6F432] hover:underline font-semibold">
               Register new organization
             </Link>
-          </div>
+          </span>
         </div>
-      </div>
+      </section>
+
+      {/* Right Column: Visual Product Showcase */}
+      <AuthSplitShowcase mode="login" />
     </main>
   );
 }
