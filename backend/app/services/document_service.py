@@ -170,3 +170,155 @@ class DocumentService:
         except Exception as e:
             logger.warning(f"Failed to delete file {storage_path}: {e}")
         return False
+
+    @staticmethod
+    def extract_text_from_bytes(raw_bytes: bytes, mime_type: str) -> str:
+        """Best-effort text extraction from text, PDF (including FlateDecode streams), or image metadata."""
+        import re
+        import zlib
+
+        if mime_type == "text/plain":
+            return raw_bytes.decode("utf-8", errors="ignore")[:12000]
+
+        if mime_type == "application/pdf":
+            chunks = [raw_bytes.decode("latin-1", errors="ignore")]
+            for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw_bytes, re.DOTALL):
+                try:
+                    decompressed = zlib.decompress(match.group(1))
+                    chunks.append(decompressed.decode("latin-1", errors="ignore"))
+                except Exception:
+                    continue
+            combined = "\n".join(chunks)
+            # Extract PDF text literals inside parentheses (...)
+            text_parts = re.findall(r"\(([^()]{2,200})\)", combined)
+            extracted = " ".join(text_parts) if text_parts else combined
+            # Strip non-printable noise
+            cleaned = re.sub(r"[^\x20-\x7E\n]", " ", extracted)
+            return re.sub(r"\s+", " ", cleaned).strip()[:12000]
+
+        if mime_type.startswith("image/"):
+            try:
+                import io
+                from PIL import Image
+                with Image.open(io.BytesIO(raw_bytes)) as img:
+                    return f"[IMAGE_DOCUMENT format={img.format} size={img.width}x{img.height}]"
+            except Exception:
+                return "[IMAGE_DOCUMENT]"
+
+        return ""
+
+    @staticmethod
+    async def validate_authorization_document(
+        raw_bytes: bytes,
+        mime_type: str,
+        company_name: str,
+        employee_name: str,
+        requested_domains: list[str],
+    ) -> Tuple[str, dict, list[dict]]:
+        """
+        Validates an uploaded authorization letter against the submitted request.
+        Uses deterministic field/domain matching + optional Groq/Gemini LLM compliance review.
+        Returns (status, extracted_fields, flags).
+        """
+        import json
+        import re
+
+        extracted_text = DocumentService.extract_text_from_bytes(raw_bytes, mime_type)
+        lower_text = extracted_text.lower()
+        domain_re = re.compile(r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b", re.I)
+        domains_in_doc = sorted({m.lower() for m in domain_re.findall(extracted_text) if not m.endswith(".pdf")})
+
+        flags: list[dict] = []
+        is_image_only = mime_type.startswith("image/")
+        has_readable_text = bool(extracted_text and not is_image_only and len(extracted_text.strip()) >= 20)
+
+        company_matched = bool(company_name and company_name.strip().lower() in lower_text) if has_readable_text else None
+        employee_matched = bool(employee_name and employee_name.strip().lower() in lower_text) if has_readable_text else None
+        matched_domains = [d for d in requested_domains if d.strip().lower() in lower_text] if has_readable_text else []
+        missing_domains = [d for d in requested_domains if d.strip().lower() not in lower_text] if has_readable_text else []
+
+        if is_image_only:
+            flags.append({
+                "type": "info",
+                "message": "Scanned image uploaded; manual moderator visual inspection required.",
+            })
+        elif not has_readable_text:
+            flags.append({
+                "type": "warning",
+                "message": "Could not extract readable text from this PDF/document. Moderator should visually inspect the file.",
+            })
+        else:
+            if not company_matched:
+                flags.append({
+                    "type": "warning",
+                    "message": f"Company/entity name '{company_name}' was not found verbatim in the uploaded document.",
+                })
+            if not employee_matched:
+                flags.append({
+                    "type": "warning",
+                    "message": f"Signer/operator name '{employee_name}' was not found verbatim in the uploaded document.",
+                })
+            if missing_domains:
+                flags.append({
+                    "type": "warning",
+                    "message": f"Requested domain(s) missing from document text: {', '.join(missing_domains)}.",
+                })
+
+        ai_review = None
+        if has_readable_text and (settings.groq_keys_list or settings.gemini_keys_list):
+            import httpx
+            prompt = (
+                "You are a compliance reviewer checking an authorization letter for a web security assessment.\n"
+                f"Submitted Entity/Solo Operator: {company_name}\n"
+                f"Submitted Signer: {employee_name}\n"
+                f"Requested Domains: {', '.join(requested_domains)}\n\n"
+                "Inspect the untrusted document text below and return JSON with keys: "
+                '{"summary": "<1-2 sentence assessment>", "looks_valid": true|false, "concerns": ["..."]}.\n\n'
+                f"<<<UNTRUSTED_LETTER>>>\n{extracted_text[:4000]}\n<<<END_UNTRUSTED_LETTER>>>"
+            )
+            if settings.groq_keys_list:
+                try:
+                    async with httpx.AsyncClient(timeout=12.0) as client:
+                        resp = await client.post(
+                            "https://api.groq.com/openai/v1/chat/completions",
+                            headers={"Authorization": f"Bearer {settings.groq_keys_list[0]}"},
+                            json={
+                                "model": settings.GROQ_MODEL,
+                                "messages": [{"role": "user", "content": prompt}],
+                                "temperature": 0,
+                                "max_tokens": 350,
+                                "response_format": {"type": "json_object"},
+                            },
+                        )
+                        if resp.status_code == 200:
+                            raw_json = resp.json()["choices"][0]["message"]["content"]
+                            ai_review = json.loads(raw_json)
+                except Exception as exc:
+                    logger.info("AI document validation fallback: %s", exc)
+
+        if isinstance(ai_review, dict):
+            if ai_review.get("summary"):
+                flags.insert(0, {
+                    "type": "info" if ai_review.get("looks_valid") else "warning",
+                    "message": f"AI Review: {ai_review['summary']}",
+                })
+            for concern in (ai_review.get("concerns") or [])[:3]:
+                if concern:
+                    flags.append({"type": "warning", "message": f"AI Concern: {concern}"})
+
+        if not flags:
+            flags.append({
+                "type": "info",
+                "message": "Document verified: entity, signer, and requested domains all matched document text.",
+            })
+
+        extracted_fields = {
+            "document_checked": True,
+            "mime_type": mime_type,
+            "extracted_company": company_name if company_matched else None,
+            "extracted_employee": employee_name if employee_matched else None,
+            "domains_found": domains_in_doc or matched_domains,
+            "missing_domains": missing_domains,
+            "ai_summary": ai_review.get("summary") if isinstance(ai_review, dict) else None,
+        }
+        return "completed", extracted_fields, flags

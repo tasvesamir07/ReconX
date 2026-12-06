@@ -514,6 +514,8 @@ def merge_verifications(drafts: List[Draft]) -> List[Draft]:
 
 
 def apply_exploitation(drafts: List[Draft], context: Dict[str, Dict]) -> None:
+    from app.intel.exploit import extract_public_exploit_refs
+
     for d in drafts:
         best_epss: Optional[Tuple[float, float]] = None
         for cve in d.cve_ids:
@@ -528,6 +530,20 @@ def apply_exploitation(drafts: List[Draft], context: Dict[str, Dict]) -> None:
                 best_epss = info["epss"]
         if best_epss:
             d.epss_score, d.epss_percentile = best_epss
+
+        pub_refs = extract_public_exploit_refs(d.references)
+        if pub_refs["rapid7_metasploit"] or pub_refs["exploit_db"]:
+            sources = []
+            if pub_refs["rapid7_metasploit"]:
+                sources.append("Rapid7 / Metasploit DB")
+            if pub_refs["exploit_db"]:
+                sources.append("Exploit-DB")
+            tag = ", ".join(sources)
+            if tag not in d.impact:
+                d.impact = f"Public exploit intelligence referenced ({tag}). " + d.impact
+            mitigation_note = " To block known exploit paths, patch to a fixed release immediately, apply WAF virtual patching if patching is delayed, and restrict network exposure."
+            if "To block known exploit paths" not in d.remediation:
+                d.remediation = d.remediation.rstrip() + mitigation_note
 
 
 def dedupe(drafts: List[Draft]) -> List[Draft]:

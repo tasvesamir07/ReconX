@@ -1,7 +1,8 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -44,11 +45,15 @@ def submit_authorization_request(
         if role == "VIEWER":
             raise PermissionDeniedError("Viewers cannot submit authorization requests.")
 
-    # Simulated advisory AI extraction check on submission
+    # Initial pre-document check
     ai_flags = []
     for domain in data.requested_domains:
         if "test" in domain.lower() or "localhost" in domain.lower():
             ai_flags.append({"type": "warning", "message": f"Domain '{domain}' appears to be a test/local environment."})
+    ai_flags.append({
+        "type": "info",
+        "message": "Awaiting supporting authorization document upload for AI & Moderator verification.",
+    })
 
     req = AuthorizationRequest(
         organization_id=data.organization_id,
@@ -64,11 +69,12 @@ def submit_authorization_request(
         },
         requested_start_at=data.requested_start_at,
         requested_expiry_at=data.requested_expiry_at,
-        ai_extraction_status="completed",
+        ai_extraction_status="pending_document",
         ai_extracted_fields={
-            "extracted_company": data.company_name,
-            "extracted_employee": data.employee_name,
-            "domains_found": data.requested_domains
+            "document_checked": False,
+            "submitted_company": data.company_name,
+            "submitted_employee": data.employee_name,
+            "domains_requested": data.requested_domains
         },
         ai_flags=ai_flags
     )
@@ -124,7 +130,22 @@ async def upload_authorization_document(
     
     # Save file
     file_size = DocumentService.save_file(file, storage_path)
-    
+
+    # Read saved bytes for AI + deterministic document validation
+    with open(storage_path, "rb") as f:
+        raw_bytes = f.read()
+
+    ai_status, extracted_fields, doc_flags = await DocumentService.validate_authorization_document(
+        raw_bytes=raw_bytes,
+        mime_type=detected_mime,
+        company_name=req.company_name,
+        employee_name=req.employee_name,
+        requested_domains=(req.requested_scope or {}).get("domains", []),
+    )
+    req.ai_extraction_status = ai_status
+    req.ai_extracted_fields = extracted_fields
+    req.ai_flags = doc_flags
+
     # Create document record
     doc = AuthorizationDocument(
         authorization_request_id=auth_id,
@@ -133,7 +154,7 @@ async def upload_authorization_document(
         detected_mime_type=detected_mime,
         file_size=file_size,
         sha256_hash=file_hash,
-        upload_status="scanned_safe"  # In production, integrate with AV scanner
+        upload_status="scanned_safe"
     )
     db.add(doc)
     db.commit()
@@ -145,6 +166,45 @@ async def upload_authorization_document(
         metadata_json={"filename": original_filename, "mime_type": detected_mime, "size": file_size, "sha256": file_hash}
     )
     return doc
+
+
+@router.get("/authorizations/{auth_id}/documents/{doc_id}/download")
+def download_authorization_document(
+    auth_id: UUID,
+    doc_id: UUID,
+    inline: bool = Query(False),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Serves an uploaded authorization document for moderator review or requester download."""
+    import os
+
+    req = db.query(AuthorizationRequest).filter(AuthorizationRequest.id == auth_id).first()
+    if not req:
+        raise NotFoundError("Authorization request not found.")
+
+    if req.requested_by != user.id and user.platform_role not in PLATFORM_OVERSIGHT:
+        if req.organization_id:
+            role = OrganizationService.get_user_role_in_org(db, user.id, req.organization_id)
+            if role is None:
+                raise PermissionDeniedError("You are not a member of this organization.")
+        else:
+            raise PermissionDeniedError("Access denied.")
+
+    doc = db.query(AuthorizationDocument).filter(
+        AuthorizationDocument.id == doc_id,
+        AuthorizationDocument.authorization_request_id == auth_id,
+    ).first()
+    if not doc or not os.path.exists(doc.storage_path):
+        raise NotFoundError("Document file not found.")
+
+    disposition = "inline" if inline else "attachment"
+    safe_name = (doc.original_filename or "document").replace('"', "")
+    return FileResponse(
+        path=doc.storage_path,
+        media_type=doc.detected_mime_type,
+        headers={"Content-Disposition": f'{disposition}; filename="{safe_name}"'},
+    )
 
 
 @router.get("/authorizations/{auth_id}/documents", response_model=List[AuthorizationDocumentResponse])

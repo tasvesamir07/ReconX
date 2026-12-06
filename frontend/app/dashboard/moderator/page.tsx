@@ -12,9 +12,11 @@ import {
   ArrowRight,
   Scan,
   ShieldAlert,
-  Globe
+  Globe,
+  ExternalLink,
+  Download,
 } from "lucide-react";
-import { apiRequest } from "@/lib/api-client";
+import { API_BASE_URL, apiRequest } from "@/lib/api-client";
 import { AuthorizationRequest, User } from "@/types";
 import { formatDateTime } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
@@ -30,6 +32,7 @@ export default function ModeratorQueuePage() {
   const { toast } = useToast();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [requests, setRequests] = useState<AuthorizationRequest[]>([]);
+  const [docsByAuth, setDocsByAuth] = useState<Record<string, any[]>>({});
   const [loading, setLoading] = useState(true);
   const [decisionModal, setDecisionModal] = useState<AuthorizationRequest | null>(null);
   const [decision, setDecision] = useState<"approved" | "rejected" | "info_requested">("approved");
@@ -45,6 +48,13 @@ export default function ModeratorQueuePage() {
       ]);
       setCurrentUser(sessionData.user);
       setRequests(pendingData);
+      const docEntries = await Promise.all(
+        (pendingData || []).map(async (r) => {
+          const docs = await apiRequest<any[]>(`/authorizations/${r.id}/documents`).catch(() => []);
+          return [r.id, docs] as const;
+        })
+      );
+      setDocsByAuth(Object.fromEntries(docEntries));
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
@@ -170,12 +180,67 @@ export default function ModeratorQueuePage() {
 
                   {req.ai_flags && req.ai_flags.length > 0 && (
                     <div className="p-3 rounded-lg bg-warning/10 border border-warning/20 text-xs text-warning space-y-1">
-                      <strong className="block font-semibold">Advisory AI Extraction Flags:</strong>
+                      <strong className="block font-semibold">Advisory AI Document Validation:</strong>
                       {req.ai_flags.map((f, i) => (
                         <div key={i}>• {f.message}</div>
                       ))}
                     </div>
                   )}
+
+                  {/* Uploaded Authorization Documents Viewer */}
+                  <div className="p-4 rounded-xl bg-canvas border border-line space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-ink flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[#C6F432]" />
+                        <span>Submitted Authorization Documents ({(docsByAuth[req.id] || []).length})</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-muted">
+                        AI Status: {req.ai_extraction_status || "pending"}
+                      </span>
+                    </div>
+
+                    {(docsByAuth[req.id] || []).length === 0 ? (
+                      <div className="text-xs text-amber-400">
+                        No authorization document was uploaded with this submission yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {(docsByAuth[req.id] || []).map((doc) => (
+                          <div
+                            key={doc.id}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-elevated border border-line text-xs"
+                          >
+                            <div className="space-y-0.5 min-w-0">
+                              <div className="font-semibold text-ink truncate">{doc.original_filename}</div>
+                              <div className="text-[11px] text-muted font-mono truncate">
+                                {doc.detected_mime_type} • {Math.max(1, Math.round((doc.file_size || 0) / 1024))} KB • SHA-256: {String(doc.sha256_hash || "").slice(0, 12)}...
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <a
+                                href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download?inline=1`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-bold text-xs hover:bg-[#B5E327] transition"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                <span>View Document</span>
+                              </a>
+                              <a
+                                href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-ink font-medium text-xs transition"
+                                title="Download file"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </a>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
                   {isSelfSubmitted && (
                     <div className="p-3 rounded-lg bg-danger/10 border border-danger/20 text-xs text-danger flex items-center space-x-2">

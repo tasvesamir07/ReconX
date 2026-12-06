@@ -20,8 +20,10 @@ import {
   EyeOff,
   Sparkles,
   FileText,
+  Upload,
+  ExternalLink,
 } from "lucide-react";
-import { apiRequest, ReconXApiError } from "@/lib/api-client";
+import { API_BASE_URL, apiRequest, ReconXApiError } from "@/lib/api-client";
 import { AuthorizationRequest, ApprovedAsset, User, Organization } from "@/types";
 import { DnsVerificationModal, LoaCertificateModal } from "@/components/security/loa-modals";
 import { formatDateTime } from "@/lib/utils";
@@ -56,6 +58,9 @@ export default function AuthorizationsPage() {
   const [contactEmail, setContactEmail] = useState("");
   const [domainsInput, setDomainsInput] = useState("");
   const [allowSubdomains, setAllowSubdomains] = useState(false);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docsByAuth, setDocsByAuth] = useState<Record<string, any[]>>({});
+  const [uploadingForId, setUploadingForId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +87,13 @@ export default function AuthorizationsPage() {
       setRequests(authData || []);
       setAssets(assetData || []);
       setOrgs(orgsData || []);
+      const docEntries = await Promise.all(
+        (authData || []).map(async (r) => {
+          const docs = await apiRequest<any[]>(`/authorizations/${r.id}/documents`).catch(() => []);
+          return [r.id, docs] as const;
+        })
+      );
+      setDocsByAuth(Object.fromEntries(docEntries));
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
@@ -125,7 +137,7 @@ export default function AuthorizationsPage() {
     expiry.setDate(now.getDate() + 30);
 
     try {
-      await apiRequest("/authorizations", {
+      const created = await apiRequest<AuthorizationRequest>("/authorizations", {
         method: "POST",
         body: JSON.stringify({
           company_name: companyName,
@@ -137,11 +149,20 @@ export default function AuthorizationsPage() {
           requested_expiry_at: expiry.toISOString(),
         }),
       });
+      if (docFile && created?.id) {
+        const formData = new FormData();
+        formData.append("file", docFile);
+        await apiRequest(`/authorizations/${created.id}/documents`, {
+          method: "POST",
+          body: formData,
+        });
+      }
       setShowModal(false);
       setCompanyName("");
       setEmployeeName("");
       setContactEmail("");
       setDomainsInput("");
+      setDocFile(null);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("reconx_scope_submitted"));
       }
@@ -506,6 +527,85 @@ export default function AuthorizationsPage() {
                       <span className="text-ink font-mono">{req.moderator_reason}</span>
                     </div>
                   )}
+
+                  {/* Attached Documents & AI Validation */}
+                  <div className="p-3.5 rounded-xl bg-canvas border border-line space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <FileText className="w-4 h-4 text-[#C6F432]" />
+                        <span>Authorization Proof Documents ({(docsByAuth[req.id] || []).length})</span>
+                        <span className="text-[11px] font-mono text-muted">
+                          AI Check: {req.ai_extraction_status || "pending"}
+                        </span>
+                      </div>
+                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-ink cursor-pointer transition">
+                        <Upload className="w-3.5 h-3.5 text-[#C6F432]" />
+                        <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
+                        <input
+                          type="file"
+                          accept=".pdf,.png,.jpg,.jpeg,.txt"
+                          className="hidden"
+                          disabled={uploadingForId === req.id}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadingForId(req.id);
+                            try {
+                              const fd = new FormData();
+                              fd.append("file", file);
+                              await apiRequest(`/authorizations/${req.id}/documents`, { method: "POST", body: fd });
+                              toast({ title: "Document Uploaded", description: "AI validation completed and sent to moderator.", variant: "success" });
+                              await loadData();
+                            } catch (err: any) {
+                              toast({ title: "Upload Failed", description: err?.message || "Could not upload document.", variant: "error" });
+                            } finally {
+                              setUploadingForId(null);
+                              e.target.value = "";
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    {(docsByAuth[req.id] || []).length > 0 ? (
+                      <div className="space-y-1.5">
+                        {(docsByAuth[req.id] || []).map((doc) => (
+                          <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-elevated border border-line text-xs">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="w-3.5 h-3.5 text-[#C6F432] shrink-0" />
+                              <span className="font-medium text-ink truncate">{doc.original_filename}</span>
+                              <span className="text-[11px] text-muted font-mono">
+                                ({Math.max(1, Math.round((doc.file_size || 0) / 1024))} KB)
+                              </span>
+                            </div>
+                            <a
+                              href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download?inline=1`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C6F432] hover:underline"
+                            >
+                              <span>View Document</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-amber-400">
+                        No authorization letter uploaded yet. Upload a PDF, image, or signed TXT proof so AI and the moderator can verify it.
+                      </p>
+                    )}
+
+                    {req.ai_flags && req.ai_flags.length > 0 && (
+                      <div className="pt-1 space-y-1 text-[11px] text-muted">
+                        {req.ai_flags.map((f, idx) => (
+                          <div key={idx} className={f.type === "warning" ? "text-amber-400" : "text-emerald-400"}>
+                            • {f.message}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -723,6 +823,23 @@ export default function AuthorizationsPage() {
               />
               <span>Allow assessment of all subdomains (*.domain.com)</span>
             </label>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="authDocFile" className="text-xs font-semibold text-ink block">
+              Authorization Letter / Proof of Ownership (PDF, PNG, JPG, TXT) *
+            </label>
+            <input
+              id="authDocFile"
+              type="file"
+              required
+              accept=".pdf,.png,.jpg,.jpeg,.txt"
+              onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+              className="w-full rounded-lg border border-line bg-elevated px-3 py-2 text-xs text-ink file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#C6F432] file:text-[#0B0B0C] cursor-pointer"
+            />
+            <span className="text-[11px] text-muted block">
+              Solo entrepreneurs and teams must attach signed authorization or domain ownership proof for AI &amp; Moderator validation.
+            </span>
           </div>
 
           <div className="flex items-center justify-end space-x-3 pt-3 border-t border-line">
