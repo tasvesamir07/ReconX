@@ -361,13 +361,10 @@ def setup_resource_limits(
         # File size limit
         fsize_bytes = file_size_mb * 1024 * 1024
         resource.setrlimit(resource.RLIMIT_FSIZE, (fsize_bytes, fsize_bytes))
-        
+
         # Max open file descriptors
         resource.setrlimit(resource.RLIMIT_NOFILE, (max_fds, max_fds))
-        
-        # Max processes
-        resource.setrlimit(resource.RLIMIT_NPROC, (max_processes, max_processes))
-        
+
         # Core dump size (disable)
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         
@@ -491,10 +488,14 @@ class SecureWorkerRunner:
             env["PYTHONDONTWRITEBYTECODE"] = "1"
 
             # Create process with preexec_fn for hardening
+            stderr_path = str(self.job_dir / "worker_stderr.log")
+            self._stderr_file = open(stderr_path, "w", encoding="utf-8")
             self.process = subprocess.Popen(
                 cmd,
                 cwd=str(self.job_dir),
                 env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=self._stderr_file,
                 preexec_fn=self._pre_exec if os.name != "nt" else None,
                 start_new_session=True,  # New process group for signal handling
             )
@@ -546,44 +547,127 @@ async def execute_secure_scan(
     db_session,
     scan_id,
     log_event_fn,
+    started_checks: Optional[Dict[str, Any]] = None,
 ) -> bool:
     """
-    Executes a scan with security hardening.
-    Replaces the subprocess.Popen call in KaliWorkerOrchestrator.execute_kali_scan.
+    Executes a scan with resource-limit isolation and live telemetry streaming.
     """
+    import json
+    from app.models.base import utc_now
+    from app.models.scan import CheckRun, Scan
+
+    enable_seccomp = os.environ.get("RECONX_ENABLE_SECCOMP", "").lower() == "true"
     runner = SecureWorkerRunner(
         job_dir=job_dir,
         runner_script=runner_script,
         config=config,
         time_budget=time_budget,
-        memory_mb=1024,
+        memory_mb=2048,
         cpu_seconds=time_budget + 60,
-        enable_seccomp=True,
-        enable_capability_drop=True,
-        enable_network_isolation=True,
+        enable_seccomp=enable_seccomp,
+        enable_capability_drop=False,
+        enable_network_isolation=False,
         enable_resource_limits=True,
     )
 
-    log_event_fn(scan_id, "lifecycle", "info", 
-                 "Starting scan engine with security hardening (seccomp, capabilities, resource limits)")
+    log_event_fn(
+        scan_id,
+        "lifecycle",
+        "info",
+        "Starting scan engine with process isolation and resource limits.",
+    )
 
     if not runner.start():
-        log_event_fn(scan_id, "error", "critical", "Failed to start hardened scan engine")
+        log_event_fn(scan_id, "error", "critical", "Failed to start scan engine process.")
         return False
 
-    # Monitor process with timeout
+    events_path = os.path.join(job_dir, "events.jsonl")
+    cancel_path = os.path.join(job_dir, "cancel.flag")
+    stderr_path = os.path.join(job_dir, "worker_stderr.log")
+    processed_lines = 0
+    if started_checks is None:
+        started_checks = {}
+
+    def _flush_events() -> None:
+        nonlocal processed_lines
+        if not os.path.exists(events_path):
+            return
+        try:
+            with open(events_path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            for line in lines[processed_lines:]:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    ev_data = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                log_event_fn(
+                    scan_id,
+                    ev_data.get("event_type", "worker"),
+                    ev_data.get("severity", "info"),
+                    ev_data.get("message", ""),
+                )
+                msg = ev_data.get("message", "")
+                if ev_data.get("event_type") == "check_start" and "probe:" in msg:
+                    cap = msg.split("probe:")[1].strip().split()[0]
+                    if cap and cap not in started_checks:
+                        run = CheckRun(
+                            scan_id=scan_id,
+                            capability_id=cap,
+                            status="running",
+                            started_at=utc_now(),
+                        )
+                        db_session.add(run)
+                        db_session.commit()
+                        started_checks[cap] = run
+            processed_lines = len(lines)
+        except Exception as exc:
+            logger.debug("Error reading events.jsonl: %s", exc)
+
     start_time = time.time()
     max_wait = time_budget + 120
 
     while runner.is_running() and (time.time() - start_time) < max_wait:
-        await asyncio.sleep(1.0)
+        await asyncio.sleep(0.5)
+        _flush_events()
+        scan_row = db_session.query(Scan).filter(Scan.id == scan_id).first()
+        if scan_row and scan_row.status == "cancelled":
+            with open(cancel_path, "w", encoding="utf-8") as f:
+                f.write("cancel")
+            runner.terminate()
+            break
+
+    _flush_events()
+    if getattr(runner, "_stderr_file", None):
+        try:
+            runner._stderr_file.close()
+        except Exception:
+            pass
 
     if runner.is_running():
-        log_event_fn(scan_id, "lifecycle", "warning", "Scan engine timeout, terminating")
+        log_event_fn(scan_id, "lifecycle", "warning", "Scan engine timeout, terminating.")
         runner.terminate()
         return False
 
     return_code = runner.process.returncode if runner.process else -1
-    log_event_fn(scan_id, "lifecycle", "info", f"Scan engine exited with code {return_code}")
+    if return_code != 0:
+        err_tail = ""
+        if os.path.exists(stderr_path):
+            try:
+                with open(stderr_path, "r", encoding="utf-8", errors="ignore") as f:
+                    err_tail = f.read().strip()[-500:]
+            except Exception:
+                pass
+        detail = f" ({err_tail})" if err_tail else ""
+        log_event_fn(
+            scan_id,
+            "error",
+            "critical",
+            f"Scan engine exited with code {return_code}{detail}",
+        )
+    else:
+        log_event_fn(scan_id, "lifecycle", "info", "Scan engine exited cleanly (code 0).")
 
     return return_code == 0

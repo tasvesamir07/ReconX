@@ -157,6 +157,7 @@ class KaliWorkerOrchestrator:
             def log_event_fn(scan_id, event_type, severity, message):
                 cls._log_event(db, scan_id, event_type, severity, message)
 
+            started_checks: Dict[str, CheckRun] = {}
             success = await execute_secure_scan(
                 job_dir=job_dir,
                 runner_script=RUNNER_SCRIPT,
@@ -165,6 +166,7 @@ class KaliWorkerOrchestrator:
                 db_session=db,
                 scan_id=scan.id,
                 log_event_fn=log_event_fn,
+                started_checks=started_checks,
             )
 
             if not success:
@@ -172,7 +174,7 @@ class KaliWorkerOrchestrator:
                 return False
 
             # Process results (same as before)
-            return await cls._process_scan_results(db, scan, job_dir, evidence_path, started_checks={})
+            return await cls._process_scan_results(db, scan, job_dir, evidence_path, started_checks=started_checks)
 
     @classmethod
     async def _monitor_wsl_process(
