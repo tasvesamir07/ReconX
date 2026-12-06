@@ -36,6 +36,7 @@ export default function TeamManagementPage() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [lastInviteLink, setLastInviteLink] = useState<{ email: string; url: string; emailSent: boolean } | null>(null);
 
   async function loadData() {
     try {
@@ -98,16 +99,27 @@ export default function TeamManagementPage() {
     setLoading(true);
 
     try {
-      await apiRequest(`/organizations/${currentOrgId}/invitations`, {
+      const res = await apiRequest<{
+        email: string;
+        email_sent?: boolean;
+        invite_url?: string | null;
+      }>(`/organizations/${currentOrgId}/invitations`, {
         method: "POST",
         body: JSON.stringify({
           email: emailToInvite,
           role: roleToInvite,
         }),
       });
+      setLastInviteLink(
+        res.invite_url
+          ? { email: res.email, url: res.invite_url, emailSent: Boolean(res.email_sent) }
+          : { email: res.email, url: "", emailSent: true }
+      );
       toast({
-        title: "Invitation Dispatched",
-        description: `Invitation token sent to ${emailToInvite}.`,
+        title: res.email_sent ? "Invitation Email Sent" : "Invitation Link Ready",
+        description: res.email_sent
+          ? `An email with the invite link was sent to ${emailToInvite}.`
+          : `Demo mail mode: copy or open the invite link below for ${emailToInvite}.`,
         variant: "success",
       });
       setEmailToInvite("");
@@ -295,9 +307,52 @@ export default function TeamManagementPage() {
                 disabled={loading}
                 className="w-full py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-bold transition shadow-[0_0_15px_rgba(198,244,50,0.25)] disabled:opacity-50"
               >
-                {loading ? "Sending..." : "Send Invitation Token"}
+                {loading ? "Sending..." : "Send Invitation Link"}
               </button>
             </form>
+
+            {lastInviteLink && (
+              <div className="p-3.5 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2">
+                <div className="font-semibold text-[#C6F432] flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>
+                    {lastInviteLink.emailSent
+                      ? `Email dispatched to ${lastInviteLink.email}`
+                      : `Demo Email Preview for ${lastInviteLink.email}`}
+                  </span>
+                </div>
+                {lastInviteLink.url ? (
+                  <>
+                    <p className="text-[11px] text-zinc-300 leading-snug">
+                      Open this link while signed in as <span className="font-mono text-white">{lastInviteLink.email}</span>. Other emails will be denied access.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={lastInviteLink.url}
+                        aria-label="Invitation URL"
+                        className="flex-1 font-mono text-[11px] rounded-lg bg-[#0B0B0C]/70 border border-white/15 px-2.5 py-1.5 text-zinc-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(lastInviteLink.url);
+                          toast({ title: "Copied", description: "Invite link copied to clipboard.", variant: "success" });
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-bold text-[11px] shrink-0"
+                      >
+                        Copy Link
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[11px] text-zinc-300">
+                    The recipient must click the link in their inbox and sign in with {lastInviteLink.email}.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Accept Token */}

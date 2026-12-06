@@ -1,7 +1,7 @@
 from typing import List
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_org_membership
@@ -11,6 +11,7 @@ from app.models.organization import Organization, OrganizationMembership
 from app.models.user import User
 from app.schemas.organization import (
     AcceptInvitationRequest,
+    InvitationPreviewResponse,
     InvitationResponse,
     InviteRequest,
     MemberResponse,
@@ -77,19 +78,38 @@ def list_org_members(org_id: UUID, user: User = Depends(get_current_user), db: S
         })
     return results
 
+@router.get("/{org_id}/invitations", response_model=List[InvitationResponse])
+def list_org_invitations(
+    org_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return OrganizationService.list_invitations(db, user, org_id)
+
 @router.post("/{org_id}/invitations", response_model=InvitationResponse, status_code=status.HTTP_201_CREATED)
 async def invite_member(
     org_id: UUID,
     data: InviteRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    invitation = await OrganizationService.invite_member(db, user, org_id, data.email, data.role)
+    origin = request.headers.get("origin")
+    invitation = await OrganizationService.invite_member(
+        db, user, org_id, data.email, data.role, frontend_origin=origin
+    )
     AuditService.log(
-        db, "organization.invitation_sent", "invitation", str(invitation.id),
+        db, "organization.invitation_sent", "invitation", str(invitation["id"]),
         actor_id=user.id, organization_id=org_id, metadata_json={"email": data.email, "role": data.role}
     )
     return invitation
+
+@router.get("/invitations/preview", response_model=InvitationPreviewResponse)
+def preview_invitation(
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+):
+    return OrganizationService.preview_invitation(db, token)
 
 @router.post("/invitations/accept", response_model=MemberResponse)
 def accept_invitation(

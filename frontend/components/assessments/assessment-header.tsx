@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Download, StopCircle, Trash2, Clock, Activity } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api-client";
 import { Scan as ScanType } from "@/types";
 import { formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -104,7 +105,7 @@ export function AssessmentHeader({
         <div className="flex items-center space-x-2 shrink-0">
           {scan.status === "completed" && (
             <a
-              href={`http://localhost:8000/api/v1/scans/${scan.id}/report/download`}
+              href={`${API_BASE_URL}/scans/${scan.id}/report/download`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs transition shadow-[0_0_15px_rgba(198,244,50,0.25)]"

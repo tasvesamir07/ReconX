@@ -1,16 +1,18 @@
+import html
 import re
 import uuid
 from datetime import timedelta
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.core.exceptions import ConflictError, PermissionDeniedError, ReconXException
 from app.core.security import generate_secure_token, hash_token
 from app.models.base import utc_now
 from app.models.organization import Organization, OrganizationInvitation, OrganizationMembership
 from app.models.user import User
-from app.services.email_service import mail_provider
+from app.services.email_service import LocalMailProvider, mail_provider
 
 
 def slugify(text: str) -> str:
@@ -82,8 +84,9 @@ class OrganizationService:
         inviter: User,
         org_id: uuid.UUID,
         email: str,
-        role: str
-    ) -> OrganizationInvitation:
+        role: str,
+        frontend_origin: Optional[str] = None,
+    ) -> dict:
         inviter_role = OrganizationService.get_user_role_in_org(db, inviter.id, org_id)
         if inviter_role not in ("OWNER", "ADMIN") and inviter.platform_role != "SUPER_ADMIN":
             raise PermissionDeniedError("Only organization Owners and Admins can invite new members.")
@@ -126,17 +129,89 @@ class OrganizationService:
         db.refresh(invitation)
 
         org = db.query(Organization).filter(Organization.id == org_id).first()
-        # Dispatch email
+        base_url = (frontend_origin or settings.FRONTEND_BASE_URL or "http://localhost:3000").rstrip("/")
+        invite_url = f"{base_url}/accept-invite?token={raw_token}"
+
+        safe_org = html.escape(org.name)
+        safe_inviter = html.escape(inviter.display_name)
+        safe_email = html.escape(normalized_email)
+        safe_role = html.escape(role)
+        safe_url = html.escape(invite_url)
+
         subject = f"Invitation to join {org.name} on ReconX"
         text = (
             f"Hello,\n\n"
             f"You have been invited by {inviter.display_name} to join {org.name} as a {role}.\n\n"
-            f"Accept your invitation with the token:\n{raw_token}\n\n"
+            f"Click this link to accept your invitation:\n{invite_url}\n\n"
+            f"Important: Only the account registered with {normalized_email} can accept this invitation.\n"
             f"This invitation will expire in 7 days.\n\n"
-            f"— The ReconX Security Team"
+            f"- The ReconX Security Team"
         )
-        await mail_provider.send_mail(normalized_email, subject, text)
-        return invitation
+        body_html = (
+            f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0B0B0C;color:#FFFFFF;border-radius:12px;border:1px solid #27272A;'>"
+            f"<h2 style='margin:0 0 12px;color:#C6F432;'>ReconX Organization Invitation</h2>"
+            f"<p style='color:#D4D4D8;line-height:1.5;'><strong>{safe_inviter}</strong> invited you to join <strong>{safe_org}</strong> as <strong>{safe_role}</strong>.</p>"
+            f"<p style='margin:24px 0;'><a href='{safe_url}' style='display:inline-block;padding:12px 22px;background:#C6F432;color:#0B0B0C;font-weight:700;text-decoration:none;border-radius:8px;'>Accept Invitation</a></p>"
+            f"<p style='color:#A1A1AA;font-size:13px;'>Or copy this link:<br/><a href='{safe_url}' style='color:#C6F432;word-break:break-all;'>{safe_url}</a></p>"
+            f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Access is restricted to <strong>{safe_email}</strong>. Any other email address will be denied access. Expires in 7 days.</p>"
+            f"</div>"
+        )
+        sent_ok = await mail_provider.send_mail(normalized_email, subject, text, body_html)
+        is_local_mail = isinstance(mail_provider, LocalMailProvider)
+        return {
+            "id": invitation.id,
+            "organization_id": invitation.organization_id,
+            "email": invitation.email,
+            "role": invitation.role,
+            "expires_at": invitation.expires_at,
+            "created_at": invitation.created_at,
+            "accepted_at": invitation.accepted_at,
+            "revoked_at": invitation.revoked_at,
+            "email_sent": bool(sent_ok and not is_local_mail),
+            "invite_url": invite_url if (is_local_mail or not sent_ok) else None,
+        }
+
+    @staticmethod
+    def preview_invitation(db: Session, raw_token: str) -> dict:
+        token_hash = hash_token(raw_token.strip())
+        invitation = db.query(OrganizationInvitation).filter(
+            OrganizationInvitation.token_hash == token_hash
+        ).first()
+        if not invitation:
+            raise ReconXException(404, "INVALID_INVITATION", "Invitation link is invalid or does not exist.")
+
+        org = db.query(Organization).filter(Organization.id == invitation.organization_id).first()
+        now = utc_now()
+        if invitation.accepted_at is not None:
+            inv_status = "accepted"
+        elif invitation.revoked_at is not None:
+            inv_status = "revoked"
+        elif invitation.expires_at < now:
+            inv_status = "expired"
+        else:
+            inv_status = "valid"
+
+        return {
+            "organization_id": invitation.organization_id,
+            "organization_name": org.name if org else "Organization",
+            "invited_email": invitation.email,
+            "role": invitation.role,
+            "status": inv_status,
+            "expires_at": invitation.expires_at,
+        }
+
+    @staticmethod
+    def list_invitations(db: Session, user: User, org_id: uuid.UUID) -> List[OrganizationInvitation]:
+        role = OrganizationService.get_user_role_in_org(db, user.id, org_id)
+        if role not in ("OWNER", "ADMIN") and user.platform_role != "SUPER_ADMIN":
+            raise PermissionDeniedError("Only organization Owners and Admins can view invitations.")
+        return (
+            db.query(OrganizationInvitation)
+            .filter(OrganizationInvitation.organization_id == org_id)
+            .order_by(OrganizationInvitation.created_at.desc())
+            .limit(50)
+            .all()
+        )
 
     @staticmethod
     def accept_invitation(db: Session, user: User, raw_token: str) -> OrganizationMembership:
@@ -158,6 +233,10 @@ class OrganizationService:
             raise ReconXException(400, "INVITATION_EXPIRED", "This organization invitation has expired.")
 
         # Verified email must match invitation email
+        if not user.email_verified_at:
+            raise PermissionDeniedError(
+                "Please verify your email address before accepting this organization invitation."
+            )
         if user.email.lower() != invitation.email.lower():
             raise PermissionDeniedError(
                 f"This invitation was sent to {invitation.email}. Your account email is {user.email}."

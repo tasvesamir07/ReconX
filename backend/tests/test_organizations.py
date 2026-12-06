@@ -40,11 +40,26 @@ def test_organizations_and_invitations(client):
     )
     assert invite_resp.status_code == 201, invite_resp.text
     
-    # Extract invitation token from email
+    # Extract invitation token from email link
     invite_email = LocalMailProvider.sent_emails[-1]
-    token_match = re.search(r"token:\n([a-f0-9]{64})", invite_email["text"])
+    token_match = re.search(r"/accept-invite\?token=([a-f0-9]{64})", invite_email["text"])
     assert token_match is not None
     invite_token = token_match.group(1)
+
+    # Preview invitation publicly
+    preview_resp = client.get(f"/api/v1/organizations/invitations/preview?token={invite_token}")
+    assert preview_resp.status_code == 200, preview_resp.text
+    assert preview_resp.json()["invited_email"] == "analyst@cyber.com"
+    assert preview_resp.json()["status"] == "valid"
+
+    # Different user trying to accept the link must be denied access
+    other_cookie = register_and_login(client, "intruder@cyber.com", "Password123!", "Other User")
+    denied_resp = client.post(
+        "/api/v1/organizations/invitations/accept",
+        json={"token": invite_token},
+        cookies={"reconx_session": other_cookie}
+    )
+    assert denied_resp.status_code == 403, denied_resp.text
 
     # 3. Invitee accepts invitation
     accept_resp = client.post(

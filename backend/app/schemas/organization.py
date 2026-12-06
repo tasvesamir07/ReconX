@@ -46,6 +46,20 @@ class InvitationResponse(BaseModel):
     role: str
     expires_at: datetime
     created_at: datetime
+    accepted_at: Optional[datetime] = None
+    revoked_at: Optional[datetime] = None
+    email_sent: bool = False
+    invite_url: Optional[str] = None
+
+
+class InvitationPreviewResponse(BaseModel):
+    organization_id: UUID
+    organization_name: str
+    invited_email: str
+    role: str
+    status: str
+    expires_at: datetime
+
 
 class AcceptInvitationRequest(BaseModel):
     token: str

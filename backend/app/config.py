@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     EMAIL_PROVIDER: str = "local"
     RESEND_API_KEY: str = ""
     BREVO_API_KEY: str = ""
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_USE_TLS: bool = True
     EMAIL_FROM: str = "notifications@reconx.local"
     EMAIL_REPLY_TO: str = "support@reconx.local"
     OTP_TTL_SECONDS: int = 300

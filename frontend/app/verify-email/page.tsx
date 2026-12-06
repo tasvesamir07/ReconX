@@ -11,6 +11,8 @@ function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialEmail = searchParams.get("email") || "";
+  const rawRedirect = searchParams.get("redirect") || "";
+  const safeRedirect = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
 
   const [email, setEmail] = useState(initialEmail);
   const [otp, setOtp] = useState("");
@@ -39,7 +41,7 @@ function VerifyEmailContent() {
       });
       setSuccessMsg("Email successfully verified! Redirecting to login...");
       setTimeout(() => {
-        router.push("/login");
+        router.push(safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : "/login");
       }, 1500);
     } catch (err: any) {
       if (err instanceof ReconXApiError) {

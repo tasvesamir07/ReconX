@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
@@ -19,6 +19,15 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [autoFilledRole, setAutoFilledRole] = useState<string | null>(null);
   const [isWarmingUp, setIsWarmingUp] = useState(false);
+  const [redirectTo, setRedirectTo] = useState<string>("/dashboard");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("redirect") || "";
+    if (raw.startsWith("/") && !raw.startsWith("//")) {
+      setRedirectTo(raw);
+    }
+  }, []);
 
   const performLogin = async (loginEmail: string, loginPass: string, roleName?: string) => {
     setError(null);
@@ -33,11 +42,12 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email: loginEmail, password: loginPass }),
       });
-      router.push("/dashboard");
+      router.push(redirectTo);
     } catch (err: any) {
       if (err instanceof ReconXApiError) {
         if (err.code === "EMAIL_NOT_VERIFIED") {
-          router.push(`/verify-email?email=${encodeURIComponent(loginEmail)}`);
+          const nextQ = redirectTo !== "/dashboard" ? `&redirect=${encodeURIComponent(redirectTo)}` : "";
+          router.push(`/verify-email?email=${encodeURIComponent(loginEmail)}${nextQ}`);
           return;
         }
         setError(err.message || "Invalid authentication credentials.");

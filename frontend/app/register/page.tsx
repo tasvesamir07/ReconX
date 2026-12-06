@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -37,6 +37,17 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [redirectTo, setRedirectTo] = useState<string>("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const prefillEmail = params.get("email");
+    if (prefillEmail) setEmail(prefillEmail);
+    const rawRedirect = params.get("redirect") || "";
+    if (rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")) {
+      setRedirectTo(rawRedirect);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +78,8 @@ export default function RegisterPage() {
           captcha_token: captchaToken || undefined,
         }),
       });
-      router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+      const nextQ = redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : "";
+      router.push(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}${nextQ}`);
     } catch (err: any) {
       if (err instanceof ReconXApiError) {
         setError(err.message);
