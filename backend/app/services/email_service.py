@@ -75,6 +75,8 @@ class ResendMailProvider(BaseMailProvider):
             "text": body_text,
             "html": body_html or body_text,
         }
+        if settings.EMAIL_REPLY_TO:
+            payload["reply_to"] = settings.EMAIL_REPLY_TO
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(url, headers=headers, json=payload)
             if resp.status_code in (200, 201):
@@ -97,6 +99,8 @@ class SMTPMailProvider(BaseMailProvider):
         msg["Subject"] = subject
         msg["From"] = settings.EMAIL_FROM or settings.SMTP_USER
         msg["To"] = to_email
+        if settings.EMAIL_REPLY_TO:
+            msg["Reply-To"] = settings.EMAIL_REPLY_TO
         msg.attach(MIMEText(body_text, "plain", "utf-8"))
         if body_html:
             msg.attach(MIMEText(body_html, "html", "utf-8"))
