@@ -116,8 +116,8 @@ export function DemoAccountCards({
                   }
                 }}
               >
-                <div className="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-text-muted flex-shrink-0">
-                  <Icon className="w-5 h-5 text-accent" aria-hidden="true" />
+                <div className="w-[40px] h-[40px] rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-text-muted flex-shrink-0">
+                  <Icon className="w-[20px] h-[20px] text-accent" aria-hidden="true" />
                 </div>
                 <div className="truncate">
                   <div className="text-sm font-semibold text-text truncate flex items-center space-x-1.5">

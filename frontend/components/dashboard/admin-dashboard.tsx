@@ -162,9 +162,9 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
           }`}
         >
           {notice.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-[#C6F432]" />
+            <CheckCircle2 className="w-[20px] h-[20px] shrink-0 text-[#C6F432]" />
           ) : (
-            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <AlertTriangle className="w-[20px] h-[20px] shrink-0" />
           )}
           <span>{notice.message}</span>
         </div>
@@ -175,8 +175,8 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">System Health</span>
-            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
-              <HardDrive className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
+              <HardDrive className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -193,8 +193,8 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Worker Concurrency</span>
-            <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 shrink-0">
-              <Activity className="w-5 h-5 text-[#C6F432]" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 shrink-0">
+              <Activity className="w-[20px] h-[20px] text-[#C6F432]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -216,8 +216,8 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">AI Orchestrator</span>
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
-              <Cpu className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+              <Cpu className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -233,8 +233,8 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Global Audit Stream</span>
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
-              <Shield className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <Shield className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">

@@ -72,8 +72,8 @@ export function AnimatedStatCard({
           {label}
         </p>
         {Icon ? (
-          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", toneClasses[tone])}>
-            <Icon className="h-5 w-5" aria-hidden="true" />
+          <span className={cn("flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-xl", toneClasses[tone])}>
+            <Icon className="h-[20px] w-[20px]" aria-hidden="true" />
           </span>
         ) : null}
       </div>

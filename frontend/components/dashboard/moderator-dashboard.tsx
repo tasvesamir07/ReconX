@@ -136,7 +136,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
       {/* Action Notification */}
       {actionNotice && (
         <div className="p-4 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-[#C6F432] text-sm font-semibold flex items-center space-x-2 animate-in shadow-lg">
-          <CheckCircle2 className="w-5 h-5 text-[#C6F432] shrink-0" />
+          <CheckCircle2 className="w-[20px] h-[20px] text-[#C6F432] shrink-0" />
           <span>{actionNotice}</span>
         </div>
       )}
@@ -146,8 +146,8 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Pending Scopes</span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-              <Hourglass className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <Hourglass className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -163,8 +163,8 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Approved Scopes</span>
-            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
+              <ShieldCheck className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -180,8 +180,8 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Rejected Scopes</span>
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
-              <ShieldAlert className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+              <ShieldAlert className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
@@ -197,8 +197,8 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
         <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
           <div className="flex items-center justify-between gap-3 text-zinc-300">
             <span className="text-sm font-semibold whitespace-nowrap truncate">Logged Requests</span>
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
-              <CheckCircle2 className="w-5 h-5" />
+            <div className="w-[40px] h-[40px] rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+              <CheckCircle2 className="w-[20px] h-[20px]" />
             </div>
           </div>
           <div className="flex items-center justify-between gap-3">
