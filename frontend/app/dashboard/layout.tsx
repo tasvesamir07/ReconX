@@ -314,7 +314,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       : "Freelancer Analyst";
 
   const navIconBadgeClass = (active: boolean) =>
-    `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+    `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
       active
         ? "bg-[#C6F432]/15 border border-[#C6F432]/35 text-[#C6F432]"
         : "bg-white/5 border border-white/10 text-zinc-200"
@@ -456,7 +456,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}
               >
                 <span className={navIconBadgeClass(pathname === "/dashboard")} aria-hidden="true">
-                  <LayoutDashboard size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                  <LayoutDashboard size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Overview & Scans</span>
               </Link>
@@ -469,7 +469,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}
               >
                 <span className={navIconBadgeClass(pathname === "/dashboard/assessments/new")} aria-hidden="true">
-                  <Scan size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                  <Scan size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Launch Assessment</span>
               </Link>
@@ -488,7 +488,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}
               >
                 <span className={navIconBadgeClass(pathname === "/dashboard/authorizations")} aria-hidden="true">
-                  <FileCheck2 size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                  <FileCheck2 size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Authorizations & Scope</span>
               </Link>
@@ -501,7 +501,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}
               >
                 <span className={navIconBadgeClass(pathname === "/dashboard/reports")} aria-hidden="true">
-                  <FileText size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                  <FileText size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Reports & Evidence Archive</span>
               </Link>
@@ -525,7 +525,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             >
               <div className="flex items-center space-x-3 min-w-0">
                 <span className={navIconBadgeClass(pathname === "/dashboard" || pathname === "/dashboard/moderator")} aria-hidden="true">
-                  <Shield size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                  <Shield size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Moderation Queue</span>
               </div>
@@ -556,7 +556,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/authorizations")} aria-hidden="true">
-                <FileCheck2 size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <FileCheck2 size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Authorized Assets Ledger</span>
             </Link>
@@ -569,7 +569,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/reports")} aria-hidden="true">
-                <FileText size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <FileText size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Reports & Evidence</span>
             </Link>
@@ -591,7 +591,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard" || pathname === "/dashboard/admin")} aria-hidden="true">
-                <HardDrive size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <HardDrive size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">System Infrastructure</span>
             </Link>
@@ -604,7 +604,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/admin/logs")} aria-hidden="true">
-                <Terminal size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <Terminal size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Platform Execution Logs</span>
             </Link>
@@ -617,7 +617,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/admin/organizations")} aria-hidden="true">
-                <Building size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <Building size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Organizations Directory</span>
             </Link>
@@ -630,7 +630,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/admin/users")} aria-hidden="true">
-                <Users size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <Users size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Platform User Profiles</span>
             </Link>
@@ -652,7 +652,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <span className={navIconBadgeClass(pathname === "/dashboard/team")} aria-hidden="true">
-                <Users size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+                <Users size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Team & Members</span>
             </Link>
@@ -673,7 +673,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             }`}
           >
             <span className={navIconBadgeClass(pathname === "/dashboard/profile")} aria-hidden="true">
-              <UserIcon size={20} className="w-5 h-5 shrink-0" strokeWidth={2.2} />
+              <UserIcon size={24} className="w-6 h-6 shrink-0" strokeWidth={2.2} />
             </span>
             <span className="truncate">My Profile & Security</span>
           </Link>

@@ -80,9 +80,9 @@ export function ThemeToggleButton({ className = "" }: { className?: string }) {
       className={`inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/15 bg-[#181A20] hover:bg-[#22252E] text-zinc-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${className}`}
     >
       {isLight ? (
-        <Moon className="w-5 h-5 text-slate-700" aria-hidden="true" />
+        <Moon size={22} className="w-[22px] h-[22px] text-slate-800" aria-hidden="true" />
       ) : (
-        <Sun className="w-5 h-5 text-[#C6F432]" aria-hidden="true" />
+        <Sun size={22} className="w-[22px] h-[22px] text-[#C6F432]" aria-hidden="true" />
       )}
     </button>
   );

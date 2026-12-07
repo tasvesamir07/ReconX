@@ -956,16 +956,30 @@ html.light .bg-\[\#121214\],
 html.light .bg-\[\#121214\]\/90,
 html.light .bg-\[\#141416\],
 html.light .bg-\[\#141416\]\/90,
+html.light .bg-\[\#14161A\],
 html.light .bg-\[\#16181C\]\/95,
+html.light .bg-\[\#171A21\],
 html.light .bg-surface,
 html.light .bg-canvas,
 html.light .bg-background {
   background-color: #ffffff !important;
 }
 
+html.light .bg-\[\#181A20\],
+html.light .bg-\[\#181A20\]\/80,
+html.light .bg-\[\#1E2028\],
+html.light .bg-\[\#1E222B\],
+html.light .bg-\[\#202024\],
+html.light .bg-\[\#22252E\],
 html.light .bg-elevated,
 html.light .bg-surface-elevated {
   background-color: #f1f5f9 !important;
+}
+
+html.light .hover\:bg-\[\#1E222B\]:hover,
+html.light .hover\:bg-\[\#202024\]:hover,
+html.light .hover\:bg-\[\#22252E\]:hover {
+  background-color: #e2e8f0 !important;
 }
 
 html.light .input,
