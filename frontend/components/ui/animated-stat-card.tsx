@@ -67,17 +67,17 @@ export function AnimatedStatCard({
 
   return (
     <PremiumCard variant="interactive" className={cn("lift p-5 border border-line bg-surface", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium text-muted">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-muted whitespace-nowrap truncate">
           {label}
         </p>
         {Icon ? (
-          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", toneClasses[tone])}>
-            <Icon className="h-4 w-4" aria-hidden="true" />
+          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", toneClasses[tone])}>
+            <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
         ) : null}
       </div>
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="mt-4 flex items-center justify-between gap-2">
         <p className="text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-ink font-mono">
           {displayValue}
         </p>

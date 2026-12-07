@@ -171,38 +171,38 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
       )}
 
       {/* 2. Infrastructure Health KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">System Health</span>
-            <div className="w-9 h-9 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">System Health</span>
+            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
               <HardDrive className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5 gap-2">
-            <span className="text-base sm:text-lg font-bold font-mono tracking-tight text-[#C6F432] truncate">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-base sm:text-lg font-bold font-mono tracking-tight text-[#C6F432] whitespace-nowrap truncate">
               OPERATIONAL
             </span>
-            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 shrink-0 font-mono">
+            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 whitespace-nowrap shrink-0 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C6F432] animate-pulse" />
               <span>Postgres OK</span>
             </span>
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Kali Worker Concurrency</span>
-            <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Worker Concurrency</span>
+            <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 shrink-0">
               <Activity className="w-5 h-5 text-[#C6F432]" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5 gap-2">
-            <span className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white whitespace-nowrap">
               {activeScans.length} / 5 Slots
             </span>
             <span
-              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 font-mono ${
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 font-mono ${
                 activeScans.length > 0
                   ? "bg-[#C6F432]/10 text-[#C6F432] border-[#C6F432]/30"
                   : "bg-white/5 text-zinc-400 border-white/10"
@@ -213,35 +213,35 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">AI Model Orchestrator</span>
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">AI Orchestrator</span>
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
               <Cpu className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5 gap-2">
-            <span className="text-sm sm:text-base font-bold font-mono tracking-tight text-white truncate">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm sm:text-base font-bold font-mono tracking-tight text-white whitespace-nowrap truncate">
               Groq + Gemini
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shrink-0 font-mono">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 whitespace-nowrap shrink-0 font-mono">
               Pool Healthy
             </span>
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Global Audit Stream</span>
-            <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Global Audit Stream</span>
+            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
               <Shield className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5 gap-2">
-            <span className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white whitespace-nowrap">
               {events.length} Events
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/30 shrink-0 font-mono">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/30 whitespace-nowrap shrink-0 font-mono">
               SHA-256 Ledger
             </span>
           </div>

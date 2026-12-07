@@ -448,7 +448,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "nav-item-idle"
                 }`}
               >
-                <LayoutDashboard className="w-5 h-5 shrink-0" />
+                <LayoutDashboard className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">Overview & Scans</span>
               </Link>
               <Link
@@ -459,7 +459,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "nav-item-idle"
                 }`}
               >
-                <Scan className="w-5 h-5 shrink-0" />
+                <Scan className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">Launch Assessment</span>
               </Link>
             </div>
@@ -476,7 +476,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "nav-item-idle"
                 }`}
               >
-                <FileCheck2 className="w-5 h-5 shrink-0" />
+                <FileCheck2 className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">Authorizations & Scope</span>
               </Link>
               <Link
@@ -487,7 +487,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "nav-item-idle"
                 }`}
               >
-                <FileText className="w-5 h-5 shrink-0" />
+                <FileText className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">Reports & Evidence Archive</span>
               </Link>
             </div>
@@ -509,7 +509,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               }`}
             >
               <div className="flex items-center space-x-3 min-w-0">
-                <Shield className="w-5 h-5 shrink-0" />
+                <Shield className="w-6 h-6 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">Moderation Queue</span>
               </div>
               {pendingCount > 0 ? (
@@ -538,7 +538,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <FileCheck2 className="w-5 h-5 shrink-0" />
+              <FileCheck2 className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Authorized Assets Ledger</span>
             </Link>
             <Link
@@ -549,7 +549,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <FileText className="w-5 h-5 shrink-0" />
+              <FileText className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Reports & Evidence</span>
             </Link>
           </div>
@@ -569,7 +569,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <HardDrive className="w-5 h-5 shrink-0" />
+              <HardDrive className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">System Infrastructure</span>
             </Link>
             <Link
@@ -580,7 +580,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <Terminal className="w-5 h-5 shrink-0" />
+              <Terminal className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Platform Execution Logs</span>
             </Link>
             <Link
@@ -591,7 +591,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <Building className="w-5 h-5 shrink-0" />
+              <Building className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Organizations Directory</span>
             </Link>
             <Link
@@ -602,7 +602,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <Users className="w-5 h-5 shrink-0" />
+              <Users className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Platform User Profiles</span>
             </Link>
           </div>
@@ -622,7 +622,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   : "nav-item-idle"
               }`}
             >
-              <Users className="w-5 h-5 shrink-0" />
+              <Users className="w-6 h-6 shrink-0" strokeWidth={2.2} />
               <span className="truncate">Team & Members</span>
             </Link>
           </div>
@@ -641,7 +641,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 : "nav-item-idle"
             }`}
           >
-            <UserIcon className="w-5 h-5 shrink-0" />
+            <UserIcon className="w-6 h-6 shrink-0" strokeWidth={2.2} />
             <span className="truncate">My Profile & Security</span>
           </Link>
         </div>

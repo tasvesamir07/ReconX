@@ -25,7 +25,7 @@ export function PostureMetrics({
   const displayPending = pending ?? 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
       <AnimatedStatCard
         label="Active Assessments"
         value={displayActive}
@@ -33,7 +33,7 @@ export function PostureMetrics({
         tone="accent"
         badge={
           displayActive > 0 ? (
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30">
+            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 whitespace-nowrap shrink-0">
               <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-pulse" />
               <span>LIVE</span>
             </span>
@@ -65,7 +65,7 @@ export function PostureMetrics({
         icon={Hourglass}
         tone="warning"
         badge={
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 whitespace-nowrap shrink-0">
             Awaiting review
           </span>
         }
