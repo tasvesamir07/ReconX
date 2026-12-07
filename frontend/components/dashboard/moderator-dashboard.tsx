@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -8,9 +8,11 @@ import {
   ShieldAlert,
   CheckCircle2,
   FileText,
+  ExternalLink,
   Check,
   X,
 } from "lucide-react";
+import { API_BASE_URL, apiRequest } from "@/lib/api-client";
 import { AuthorizationRequest, ApprovedAsset } from "@/types";
 
 interface ModeratorDashboardProps {
@@ -52,6 +54,24 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
       }));
   });
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [docsByAuth, setDocsByAuth] = useState<Record<string, any[]>>({});
+
+  useEffect(() => {
+    let active = true;
+    const ids = scopes.map((s) => s.id);
+    if (ids.length === 0) return;
+    Promise.all(
+      ids.map(async (id) => {
+        const docs = await apiRequest<any[]>(`/authorizations/${id}/documents`).catch(() => []);
+        return [id, docs] as const;
+      })
+    ).then((entries) => {
+      if (active) setDocsByAuth(Object.fromEntries(entries));
+    });
+    return () => {
+      active = false;
+    };
+  }, [scopes.length]);
   const [decisions, setDecisions] = useState<Record<string, "approved" | "rejected">>(() =>
     getStoredDecisions()
   );
@@ -265,10 +285,31 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
                     </td>
                     <td className="px-4 py-4 text-xs text-zinc-400 max-w-xs">{req.rules}</td>
                     <td className="px-4 py-4">
-                      <span className="inline-flex items-center space-x-1.5 text-xs font-mono font-semibold text-[#C6F432] bg-[#C6F432]/10 px-2.5 py-1 rounded-md border border-[#C6F432]/25 hover:bg-[#C6F432]/20 transition">
-                        <FileText className="w-3.5 h-3.5 text-[#C6F432]" />
-                        <span>{req.loaDoc}</span>
-                      </span>
+                      {(docsByAuth[req.id] || []).length > 0 ? (
+                        <div className="space-y-1">
+                          {(docsByAuth[req.id] || []).map((doc) => (
+                            <a
+                              key={doc.id}
+                              href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download?inline=1`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center space-x-1.5 text-xs font-mono font-semibold text-[#C6F432] bg-[#C6F432]/10 px-2.5 py-1 rounded-md border border-[#C6F432]/25 hover:bg-[#C6F432]/20 transition"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-[#C6F432]" />
+                              <span className="truncate max-w-[140px]">{doc.original_filename}</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <Link
+                          href="/dashboard/moderator"
+                          className="inline-flex items-center space-x-1.5 text-xs font-mono text-zinc-400 hover:text-white bg-white/5 px-2.5 py-1 rounded-md border border-white/10 transition"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>No file / Open Queue</span>
+                        </Link>
+                      )}
                     </td>
                     <td className="px-4 py-4 text-xs text-zinc-500 font-mono">{req.submitted}</td>
                     <td className="px-4 py-4 text-right">

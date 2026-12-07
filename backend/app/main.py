@@ -162,6 +162,21 @@ async def security_headers_middleware(request: Request, call_next):
 
 
 @app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    # Allow inline same-origin preview on document/report downloads if needed, deny framing elsewhere.
+    if "/download" in request.url.path:
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'")
+    else:
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
+    return response
+
+
+@app.middleware("http")
 async def enforce_https_middleware(request: Request, call_next):
     # Redirect only when an upstream proxy tells us the original request was
     # plain HTTP. Internal health probes without that header keep working.

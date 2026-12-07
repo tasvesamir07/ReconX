@@ -63,7 +63,8 @@ class EvidenceAnalysisService:
                 from app.intel.service import IntelService
                 intel = IntelService.default()
             versioned = [c for c in components if c.version]
-            log("lifecycle", "info", f"Matching {len(versioned)} versioned component(s) against NVD and OSV vulnerability databases.")
+            comp_names = ", ".join(c.display for c in components[:6]) or "detected stack"
+            log("intel", "info", f"Querying NVD CVE API 2.0 & OSV.dev Advisory DB for {len(versioned)} versioned component(s): {comp_names}.")
             try:
                 result = await asyncio.to_thread(intel.correlate, components)
                 drafts += fe.drafts_from_matches(result.matches, asset)
@@ -71,8 +72,7 @@ class EvidenceAnalysisService:
                     log("intel", "info", note)
                 for err in result.errors:
                     log("intel", "warning", f"Vulnerability database unavailable: {err}")
-                log("lifecycle", "info", f"Vulnerability databases: {len(result.matches)} match(es) "
-                                         f"across {len(result.checked)} component lookup(s).")
+                log("intel", "info", f"NVD & OSV lookup complete: {len(result.matches)} CVE/advisory match(es) across {len(result.checked)} component lookup(s).")
             except Exception as exc:  # intel must never fail the scan
                 logger.exception("Intel correlation failed")
                 log("intel", "warning", f"Vulnerability database correlation failed: {exc}")
@@ -80,12 +80,15 @@ class EvidenceAnalysisService:
         drafts = fe.merge_verifications(fe.dedupe(drafts))
         cves = {c for d in drafts for c in d.cve_ids}
         if cves and settings.INTEL_ENABLED and intel is not None:
+            log("intel", "info", f"Checking {len(cves)} CVE(s) against CISA KEV Catalog, FIRST EPSS Probability Feed, and Rapid7 / Metasploit & Exploit-DB references.")
             try:
                 context = await asyncio.to_thread(intel.exploitation, cves)
                 fe.apply_exploitation(drafts, context)
                 kev = sum(1 for d in drafts if d.is_kev)
                 if kev:
-                    log("intel", "warning", f"{kev} finding(s) are listed in the CISA Known Exploited Vulnerabilities catalog.")
+                    log("intel", "warning", f"CISA KEV match: {kev} finding(s) are confirmed actively exploited in the wild.")
+                else:
+                    log("intel", "info", "CISA KEV, FIRST EPSS, and Rapid7/Metasploit reference enrichment completed.")
             except Exception as exc:
                 log("intel", "warning", f"KEV/EPSS enrichment failed: {exc}")
 

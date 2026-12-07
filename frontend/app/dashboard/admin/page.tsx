@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Activity } from "lucide-react";
+import { Activity, ShieldOff, Users } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
 import { Scan } from "@/types";
 import { Card } from "@/components/ui/card";
@@ -21,6 +21,8 @@ export default function AdminConsolePage() {
   const [health, setHealth] = useState<any>(null);
   const [policies, setPolicies] = useState<any>(null);
   const [auditEvents, setAuditEvents] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
   const [scans, setScans] = useState<Scan[]>([]);
   const [loading, setLoading] = useState(true);
   const [stopScanTargetId, setStopScanTargetId] = useState<string | null>(null);
@@ -28,16 +30,18 @@ export default function AdminConsolePage() {
 
   async function loadAdminData() {
     try {
-      const [healthData, policiesData, auditData, scansData] = await Promise.all([
+      const [healthData, policiesData, auditData, scansData, sessionsData] = await Promise.all([
         apiRequest("/admin/health"),
         apiRequest("/admin/policies"),
         apiRequest("/admin/audit-events"),
         apiRequest<Scan[]>("/scans"),
+        apiRequest<any[]>("/admin/sessions").catch(() => []),
       ]);
       setHealth(healthData);
       setPolicies(policiesData);
       setAuditEvents(auditData);
       setScans(scansData);
+      setSessions(sessionsData || []);
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
@@ -131,7 +135,82 @@ export default function AdminConsolePage() {
       {/* 3. Preset Budgets */}
       <PresetBudgetsGrid policies={policies} />
 
-      {/* 4. Platform Audit Log */}
+      {/* 4. Active User Sessions */}
+      <Card className="overflow-hidden">
+        <div className="p-5 border-b border-line flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Users className="w-4 h-4 text-[#C6F432]" />
+            <h3 className="font-semibold text-ink text-sm sm:text-base">
+              Active User Sessions ({sessions.length})
+            </h3>
+          </div>
+          <span className="text-xs font-mono text-muted">Session Hijacking Protection</span>
+        </div>
+        {sessions.length === 0 ? (
+          <div className="p-6 text-xs text-muted text-center">No active user sessions found.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-canvas text-muted border-b border-line uppercase font-mono">
+                <tr>
+                  <th className="px-4 py-3">User</th>
+                  <th className="px-4 py-3">Role</th>
+                  <th className="px-4 py-3">IP Address</th>
+                  <th className="px-4 py-3">Last Active</th>
+                  <th className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {sessions.map((s) => (
+                  <tr key={s.id} className="hover:bg-white/[0.02]">
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-ink">{s.user_name || "User"}</div>
+                      <div className="font-mono text-[11px] text-muted">{s.user_email}</div>
+                    </td>
+                    <td className="px-4 py-3 font-mono">{s.platform_role}</td>
+                    <td className="px-4 py-3 font-mono text-muted">{s.ip_address || "unknown"}</td>
+                    <td className="px-4 py-3 font-mono text-muted">
+                      {s.last_seen_at ? new Date(s.last_seen_at).toLocaleString() : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        disabled={revokingSessionId === s.id}
+                        onClick={async () => {
+                          setRevokingSessionId(s.id);
+                          try {
+                            await apiRequest(`/admin/sessions/${s.id}/revoke`, { method: "POST" });
+                            toast({
+                              title: "Session Revoked",
+                              description: `Terminated session for ${s.user_email || s.id}.`,
+                              variant: "warning",
+                            });
+                            await loadAdminData();
+                          } catch (err: any) {
+                            toast({
+                              title: "Revoke Failed",
+                              description: err?.message || "Could not revoke session.",
+                              variant: "error",
+                            });
+                          } finally {
+                            setRevokingSessionId(null);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-semibold transition disabled:opacity-50"
+                      >
+                        <ShieldOff className="w-3.5 h-3.5" />
+                        <span>{revokingSessionId === s.id ? "Revoking..." : "Revoke"}</span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {/* 5. Platform Audit Log */}
       <AuditEventsTable auditEvents={auditEvents} />
 
       {/* Emergency Cancellation Dialog */}

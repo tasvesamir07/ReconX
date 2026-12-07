@@ -395,3 +395,74 @@ def toggle_user_status(
         "message": f"Account for {target.email} is now {new_status}."
     }
 
+
+@router.get("/sessions")
+def list_active_sessions(
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Returns active (non-revoked, non-expired) user sessions for Super Admin oversight."""
+    from app.models.base import utc_now
+    from app.models.user import Session as UserSession
+
+    now = utc_now()
+    rows = (
+        db.query(UserSession)
+        .filter(UserSession.revoked_at.is_(None), UserSession.expires_at > now)
+        .order_by(UserSession.last_seen_at.desc())
+        .limit(100)
+        .all()
+    )
+    return [
+        {
+            "id": str(s.id),
+            "user_id": str(s.user_id),
+            "user_email": s.user.email if s.user else None,
+            "user_name": s.user.display_name if s.user else None,
+            "platform_role": s.user.platform_role if s.user else None,
+            "ip_address": s.ip_address,
+            "user_agent": s.user_agent,
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+            "last_seen_at": s.last_seen_at.isoformat() if s.last_seen_at else None,
+            "expires_at": s.expires_at.isoformat() if s.expires_at else None,
+        }
+        for s in rows
+    ]
+
+
+@router.post("/sessions/{session_id}/revoke")
+def revoke_user_session(
+    session_id: str,
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Immediately terminates an active user session (mitigates suspected session hijacking)."""
+    import uuid
+
+    from app.core.exceptions import NotFoundError
+    from app.models.base import utc_now
+    from app.models.user import Session as UserSession
+
+    try:
+        sid = uuid.UUID(session_id)
+    except ValueError as exc:
+        raise NotFoundError("Invalid session ID.") from exc
+
+    sess = db.query(UserSession).filter(UserSession.id == sid).first()
+    if not sess:
+        raise NotFoundError("Session not found.")
+
+    if sess.revoked_at is None:
+        sess.revoked_at = utc_now()
+        db.commit()
+
+    AuditService.log(
+        db,
+        "admin.session_revoked",
+        "session",
+        str(sess.id),
+        actor_id=admin.id,
+        metadata_json={"target_user_id": str(sess.user_id), "ip_address": sess.ip_address},
+    )
+    return {"status": "revoked", "session_id": str(sess.id)}
+

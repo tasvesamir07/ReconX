@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -92,6 +92,7 @@ def submit_authorization_request(
 @router.post("/authorizations/{auth_id}/documents", response_model=AuthorizationDocumentResponse, status_code=status.HTTP_201_CREATED)
 async def upload_authorization_document(
     auth_id: UUID,
+    request: Request,
     file: UploadFile = File(...),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -200,6 +201,45 @@ async def upload_authorization_document(
         actor_id=user.id, organization_id=req.organization_id,
         metadata_json={"filename": original_filename, "mime_type": detected_mime, "size": file_size, "sha256": file_hash}
     )
+
+    # Notify Compliance Moderators via email if AI escalated for human review
+    if req.status in ("under_review", "submitted", "info_requested"):
+        import html as _html
+        from app.config import settings
+        from app.services.email_service import mail_provider
+
+        moderators = db.query(User).filter(
+            User.platform_role == "MODERATOR",
+            User.status == "active",
+        ).all()
+        base_url = (request.headers.get("origin") or settings.FRONTEND_BASE_URL or "http://localhost:3000").rstrip("/")
+        review_url = f"{base_url}/dashboard/moderator"
+        domains_str = ", ".join((req.requested_scope or {}).get("domains", []))
+        subject = f"[ReconX Moderation Required] Document uploaded for {req.company_name}"
+        text = (
+            f"Hello Moderator,\n\n"
+            f"A supporting authorization document ({original_filename}) was uploaded by {user.display_name} ({user.email}) "
+            f"for {req.company_name} (domains: {domains_str}).\n\n"
+            f"AI could not automatically finalize this request and escalated it for your review.\n"
+            f"Review and inspect the document on ReconX:\n{review_url}\n\n"
+            f"- ReconX Governance"
+        )
+        body_html = (
+            f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0B0B0C;color:#FFFFFF;border-radius:12px;border:1px solid #27272A;'>"
+            f"<h2 style='margin:0 0 12px;color:#C6F432;'>Moderator Document Review Required</h2>"
+            f"<p style='color:#D4D4D8;font-size:14px;line-height:1.5;'>"
+            f"<strong>{_html.escape(user.display_name)}</strong> ({_html.escape(user.email)}) uploaded "
+            f"<code>{_html.escape(original_filename)}</code> for <strong>{_html.escape(req.company_name)}</strong>.</p>"
+            f"<p style='color:#A1A1AA;font-size:13px;'>Target domains: <code>{_html.escape(domains_str)}</code></p>"
+            f"<p style='margin:20px 0;'><a href='{_html.escape(review_url)}' style='display:inline-block;padding:12px 20px;background:#C6F432;color:#0B0B0C;font-weight:700;text-decoration:none;border-radius:8px;'>Review Document in Moderator Queue</a></p>"
+            f"</div>"
+        )
+        for mod in moderators:
+            try:
+                await mail_provider.send_mail(mod.email, subject, text, body_html)
+            except Exception:
+                pass
+
     return doc
 
 
