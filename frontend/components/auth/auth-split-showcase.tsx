@@ -10,7 +10,7 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
   return (
     <aside
       aria-label="ReconX security architecture preview"
-      className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#101214] border-l border-white/10 items-center justify-center p-10 xl:p-14"
+      className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#070708] border-l border-white/10 items-center justify-center p-10 xl:p-14"
     >
       {/* Layered Ambient Backdrop: Fluted Grid + Angled Lime Accent Shapes */}
       <div className="absolute inset-0 bg-fluted-grid opacity-60 pointer-events-none" aria-hidden="true" />

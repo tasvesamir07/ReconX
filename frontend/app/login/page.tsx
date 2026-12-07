@@ -114,11 +114,11 @@ export default function LoginPage() {
         {/* Center Form Container */}
         <div className="w-full max-w-md mx-auto my-auto py-8 space-y-6">
           <div className="space-y-2">
-            <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center shadow-sm group-hover:border-[#C6F432]/50 transition-colors">
-                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <div className="w-11 h-11 rounded-xl bg-[#18181B] border border-white/15 text-[#C6F432] flex items-center justify-center shadow-sm group-hover:border-[#C6F432]/50 transition-colors">
+                <ShieldCheck className="w-6 h-6" aria-hidden="true" />
               </div>
-              <span className="text-sm font-mono font-semibold text-white tracking-tight">
+              <span className="text-lg font-mono font-bold text-white tracking-tight">
                 ReconX
               </span>
             </Link>

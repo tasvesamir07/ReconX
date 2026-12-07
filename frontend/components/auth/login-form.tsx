@@ -108,7 +108,7 @@ export function LoginForm({
         <Button
           type="submit"
           variant="primary"
-          size="md"
+          size="lg"
           className="w-full justify-center mt-1 !text-[#0B0B0C] font-bold"
           loading={loading}
         >

@@ -11,24 +11,24 @@ const variants: Record<ButtonVariant, string> = {
   "primary-glass":
     "btn bg-[#C6F432]/90 backdrop-blur-md text-[#0B0B0C] font-bold hover:bg-[#C6F432] hover:shadow-[0_0_20px_rgba(198,244,50,0.4)] border border-[#C6F432]/30",
   secondary:
-    "bg-surface-elevated text-text border border-border hover:bg-surface-pressed hover:border-border-strong",
+    "bg-[#181A20] text-white border border-white/20 hover:bg-[#22252E] hover:border-white/30",
   "secondary-glass":
-    "btn glass-card text-text hover:bg-surface/70 hover:border-border/60",
-  ghost: "text-text-muted hover:text-text hover:bg-surface/50",
+    "btn glass-card text-white border border-white/15 hover:bg-white/10 hover:border-white/25",
+  ghost: "text-zinc-300 hover:text-white hover:bg-white/10",
   "ghost-glass":
-    "btn glass-pill text-text-muted hover:text-text hover:bg-surface/70",
+    "btn glass-pill text-zinc-300 hover:text-white hover:bg-white/10",
   danger:
     "bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
   destructive:
     "bg-red-600 text-white hover:bg-red-500 active:bg-red-700 shadow-[0_0_16px_-4px_rgba(239,68,68,0.3)]",
-  outline: "border-2 border-border text-text hover:bg-surface hover:border-border-strong",
-  subtle: "bg-surface-elevated text-text-muted hover:text-text hover:bg-surface-pressed",
+  outline: "border-2 border-white/20 text-white hover:bg-white/10 hover:border-white/35",
+  subtle: "bg-[#181A20] text-zinc-300 hover:text-white hover:bg-[#22252E] border border-white/10",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-label-sm gap-1.5",
-  md: "h-10 px-4 text-label-md gap-2",
-  lg: "h-11 px-5 text-label-lg gap-2",
+  sm: "min-h-[38px] px-3.5 py-2 text-xs font-semibold gap-1.5",
+  md: "min-h-[44px] px-5 py-2.5 text-sm font-semibold gap-2",
+  lg: "min-h-[48px] px-6 py-3 text-base font-bold gap-2",
   icon: "h-10 w-10 p-0",
 };
 

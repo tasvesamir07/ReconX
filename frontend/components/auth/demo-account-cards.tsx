@@ -116,14 +116,14 @@ export function DemoAccountCards({
                   }
                 }}
               >
-                <div className="w-7 h-7 rounded-md bg-surface-elevated border border-border flex items-center justify-center text-text-muted flex-shrink-0">
-                  <Icon className="w-4 h-4 text-accent" aria-hidden="true" />
+                <div className="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-text-muted flex-shrink-0">
+                  <Icon className="w-5 h-5 text-accent" aria-hidden="true" />
                 </div>
                 <div className="truncate">
-                  <div className="text-label-md font-semibold text-text truncate flex items-center space-x-1.5">
+                  <div className="text-sm font-semibold text-text truncate flex items-center space-x-1.5">
                     <span>{demo.role}</span>
                   </div>
-                  <div className="text-body-xs text-text-subtle truncate">{demo.description}</div>
+                  <div className="text-xs text-text-subtle truncate">{demo.description}</div>
                 </div>
               </div>
 
@@ -131,7 +131,7 @@ export function DemoAccountCards({
                 type="button"
                 disabled={loading}
                 onClick={() => doQuickLogin(demo)}
-                className="inline-flex items-center space-x-1 text-label-xs font-semibold text-accent hover:text-[#0B0B0C] hover:bg-accent bg-accent-soft border border-accent/25 px-2.5 py-1 rounded-md transition-colors flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="inline-flex items-center space-x-1.5 min-h-[36px] text-xs font-bold text-accent hover:text-[#0B0B0C] hover:bg-accent bg-accent-soft border border-accent/40 px-3.5 py-1.5 rounded-lg transition-colors flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 aria-label={isThisLoggingIn ? `Signing in as ${demo.role}...` : `Sign in as ${demo.role}`}
               >
                 {isThisLoggingIn ? (
