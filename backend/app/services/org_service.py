@@ -86,6 +86,8 @@ class OrganizationService:
         email: str,
         role: str,
         frontend_origin: Optional[str] = None,
+        custom_subject: Optional[str] = None,
+        custom_message: Optional[str] = None,
     ) -> dict:
         inviter_role = OrganizationService.get_user_role_in_org(db, inviter.id, org_id)
         if inviter_role not in ("OWNER", "ADMIN") and inviter.platform_role != "SUPER_ADMIN":
@@ -138,22 +140,31 @@ class OrganizationService:
         safe_role = html.escape(role)
         safe_url = html.escape(invite_url)
 
-        subject = f"Invitation to join {org.name} on ReconX"
-        text = (
-            f"Hello,\n\n"
-            f"You have been invited by {inviter.display_name} to join {org.name} as a {role}.\n\n"
-            f"Click this link to accept your invitation:\n{invite_url}\n\n"
-            f"Important: Only the account registered with {normalized_email} can accept this invitation.\n"
-            f"This invitation will expire in 7 days.\n\n"
-            f"- The ReconX Security Team"
-        )
+        subject = (custom_subject or "").strip() or f"Invitation to join {org.name} on ReconX"
+        if custom_message and custom_message.strip():
+            msg_body = custom_message.strip()
+            if "{{INVITE_LINK}}" in msg_body:
+                text = msg_body.replace("{{INVITE_LINK}}", invite_url)
+            elif invite_url not in msg_body:
+                text = f"{msg_body}\n\nAccept your one-time invitation link:\n{invite_url}"
+            else:
+                text = msg_body
+        else:
+            text = (
+                f"Hello,\n\n"
+                f"You have been invited by {inviter.display_name} to join {org.name} as a {role}.\n\n"
+                f"Click this one-time link to accept your invitation:\n{invite_url}\n\n"
+                f"Important: Only the verified account registered with {normalized_email} can accept this link, and it works once.\n"
+                f"This invitation will expire in 7 days.\n\n"
+                f"- The ReconX Security Team"
+            )
+        safe_body_html = html.escape(text).replace("\n", "<br/>")
         body_html = (
             f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0B0B0C;color:#FFFFFF;border-radius:12px;border:1px solid #27272A;'>"
             f"<h2 style='margin:0 0 12px;color:#C6F432;'>ReconX Organization Invitation</h2>"
-            f"<p style='color:#D4D4D8;line-height:1.5;'><strong>{safe_inviter}</strong> invited you to join <strong>{safe_org}</strong> as <strong>{safe_role}</strong>.</p>"
-            f"<p style='margin:24px 0;'><a href='{safe_url}' style='display:inline-block;padding:12px 22px;background:#C6F432;color:#0B0B0C;font-weight:700;text-decoration:none;border-radius:8px;'>Accept Invitation</a></p>"
-            f"<p style='color:#A1A1AA;font-size:13px;'>Or copy this link:<br/><a href='{safe_url}' style='color:#C6F432;word-break:break-all;'>{safe_url}</a></p>"
-            f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Access is restricted to <strong>{safe_email}</strong>. Any other email address will be denied access. Expires in 7 days.</p>"
+            f"<p style='color:#D4D4D8;line-height:1.6;font-size:14px;'>{safe_body_html}</p>"
+            f"<p style='margin:24px 0;'><a href='{safe_url}' style='display:inline-block;padding:12px 22px;background:#C6F432;color:#0B0B0C;font-weight:700;text-decoration:none;border-radius:8px;'>Accept One-Time Invitation</a></p>"
+            f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Restricted to <strong>{safe_email}</strong>. One-time use only; expires in 7 days.</p>"
             f"</div>"
         )
         sent_ok = await mail_provider.send_mail(normalized_email, subject, text, body_html)
@@ -168,7 +179,7 @@ class OrganizationService:
             "accepted_at": invitation.accepted_at,
             "revoked_at": invitation.revoked_at,
             "email_sent": bool(sent_ok and not is_local_mail),
-            "invite_url": invite_url if (is_local_mail or not sent_ok) else None,
+            "invite_url": invite_url,
         }
 
     @staticmethod

@@ -146,6 +146,41 @@ async def upload_authorization_document(
     req.ai_extracted_fields = extracted_fields
     req.ai_flags = doc_flags
 
+    # If AI confidently verified the document and no assets exist yet, auto-approve;
+    # otherwise leave under_review for Compliance Moderator human review.
+    if extracted_fields.get("ai_decision") == "approved" and req.status in ("submitted", "under_review", "info_requested"):
+        now = utc_now()
+        req.status = "approved"
+        req.moderator_decision_at = now
+        req.moderator_reason = (
+            "AI Automated Compliance Approval: Entity, signer, and requested domains verified against uploaded authorization document."
+        )
+        scope = req.requested_scope or {}
+        subdomains_allowed = bool(scope.get("allow_subdomains", False))
+        for domain in scope.get("domains", []):
+            existing = db.query(ApprovedAsset).filter(
+                ApprovedAsset.authorization_request_id == req.id,
+                ApprovedAsset.canonical_host == domain.strip().lower(),
+            ).first()
+            if not existing:
+                db.add(
+                    ApprovedAsset(
+                        organization_id=req.organization_id,
+                        authorization_request_id=req.id,
+                        canonical_host=domain.strip().lower(),
+                        scope_type="wildcard_subdomains" if subdomains_allowed else "exact_host",
+                        permitted_categories=scope.get("categories") or ["dns", "tls", "http", "headers"],
+                        valid_from=now,
+                        expires_at=req.requested_expiry_at,
+                        status="active",
+                    )
+                )
+        AuditService.log(
+            db, "auth_request.ai_approved", "authorization_request", str(req.id),
+            actor_id=user.id, organization_id=req.organization_id,
+            decision="approved", reason=req.moderator_reason,
+        )
+
     # Create document record
     doc = AuthorizationDocument(
         authorization_request_id=auth_id,

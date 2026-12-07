@@ -96,7 +96,14 @@ async def invite_member(
 ):
     origin = request.headers.get("origin")
     invitation = await OrganizationService.invite_member(
-        db, user, org_id, data.email, data.role, frontend_origin=origin
+        db,
+        user,
+        org_id,
+        data.email,
+        data.role,
+        frontend_origin=origin,
+        custom_subject=data.custom_subject,
+        custom_message=data.custom_message,
     )
     AuditService.log(
         db, "organization.invitation_sent", "invitation", str(invitation["id"]),

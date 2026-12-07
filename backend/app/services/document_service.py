@@ -180,6 +180,21 @@ class DocumentService:
         if mime_type == "text/plain":
             return raw_bytes.decode("utf-8", errors="ignore")[:12000]
 
+        if mime_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+            try:
+                import io
+                import xml.etree.ElementTree as ET
+                import zipfile
+                with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+                    if "word/document.xml" in zf.namelist():
+                        xml_data = zf.read("word/document.xml")
+                        root = ET.fromstring(xml_data)
+                        texts = [elem.text for elem in root.iter() if elem.text]
+                        return re.sub(r"\s+", " ", " ".join(texts)).strip()[:12000]
+            except Exception as exc:
+                logger.warning("Failed to extract DOCX text: %s", exc)
+            return ""
+
         if mime_type == "application/pdf":
             chunks = [raw_bytes.decode("latin-1", errors="ignore")]
             for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw_bytes, re.DOTALL):
@@ -312,13 +327,38 @@ class DocumentService:
                 "message": "Document verified: entity, signer, and requested domains all matched document text.",
             })
 
+        has_test_domain = any("test" in d.lower() or "localhost" in d.lower() for d in requested_domains)
+        ai_looks_valid = ai_review.get("looks_valid") if isinstance(ai_review, dict) else None
+        can_auto_approve = (
+            has_readable_text
+            and bool(company_matched)
+            and bool(employee_matched)
+            and len(missing_domains) == 0
+            and not has_test_domain
+            and (ai_looks_valid is not False)
+        )
+
+        if not can_auto_approve:
+            flags.append({
+                "type": "info",
+                "message": "AI could not make a confident automated approval decision; escalated to Compliance Moderator for human review.",
+            })
+            final_status = "escalated_to_moderator"
+        else:
+            flags.insert(0, {
+                "type": "info",
+                "message": "AI Automated Review: Document verified and scope automatically approved.",
+            })
+            final_status = "approved"
+
         extracted_fields = {
             "document_checked": True,
             "mime_type": mime_type,
+            "ai_decision": "approved" if can_auto_approve else "escalate",
             "extracted_company": company_name if company_matched else None,
             "extracted_employee": employee_name if employee_matched else None,
             "domains_found": domains_in_doc or matched_domains,
             "missing_domains": missing_domains,
             "ai_summary": ai_review.get("summary") if isinstance(ai_review, dict) else None,
         }
-        return "completed", extracted_fields, flags
+        return final_status, extracted_fields, flags

@@ -157,8 +157,9 @@ function AcceptInviteContent() {
             Invitation {preview.status === "accepted" ? "Already Accepted" : preview.status === "expired" ? "Expired" : "Revoked"}
           </h1>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            This invitation for <span className="text-white font-semibold">{preview.organization_name}</span> is{" "}
-            {preview.status}. Please ask your organization administrator for a fresh link.
+            {preview.status === "accepted"
+              ? `This one-time invitation link for ${preview.organization_name} has already been used and is permanently invalidated.`
+              : `This invitation for ${preview.organization_name} is ${preview.status}. Please ask your organization administrator for a fresh link.`}
           </p>
           <Link
             href={currentUser ? "/dashboard/team" : "/login"}

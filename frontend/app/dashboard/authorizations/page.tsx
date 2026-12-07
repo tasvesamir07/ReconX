@@ -560,7 +560,7 @@ export default function AuthorizationsPage() {
                         <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
                         <input
                           type="file"
-                          accept=".pdf,.png,.jpg,.jpeg,.txt"
+                          accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"
                           className="hidden"
                           disabled={uploadingForId === req.id}
                           onChange={async (e) => {
@@ -854,13 +854,13 @@ export default function AuthorizationsPage() {
 
           <div className="space-y-1.5">
             <label htmlFor="authDocFile" className="text-xs font-semibold text-ink block">
-              Authorization Letter / Proof of Ownership (PDF, PNG, JPG, TXT) *
+              Authorization Letter / Proof of Ownership (PDF, DOCX, PNG, JPG, TXT) *
             </label>
             <input
               id="authDocFile"
               type="file"
               required
-              accept=".pdf,.png,.jpg,.jpeg,.txt"
+              accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"
               onChange={(e) => setDocFile(e.target.files?.[0] || null)}
               className="w-full rounded-lg border border-line bg-elevated px-3 py-2 text-xs text-ink file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#C6F432] file:text-[#0B0B0C] cursor-pointer"
             />

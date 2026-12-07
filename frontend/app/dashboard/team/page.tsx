@@ -36,7 +36,17 @@ export default function TeamManagementPage() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [revokingId, setRevokingId] = useState<string | null>(null);
-  const [lastInviteLink, setLastInviteLink] = useState<{ email: string; url: string; emailSent: boolean } | null>(null);
+  const [lastInviteLink, setLastInviteLink] = useState<{
+    email: string;
+    url: string;
+    emailSent: boolean;
+    subject: string;
+    body: string;
+  } | null>(null);
+  const [inviteSubject, setInviteSubject] = useState("");
+  const [inviteTemplate, setInviteTemplate] = useState(
+    "Hello,\n\nYou have been invited to join our organization workspace on ReconX.\n\nClick this one-time verification link to accept and activate your access:\n{{INVITE_LINK}}\n\nNote: This link is restricted to your invited email address and can only be used once.\n\nBest regards,\nSecurity Operations Team"
+  );
 
   async function loadData() {
     try {
@@ -99,6 +109,8 @@ export default function TeamManagementPage() {
     setLoading(true);
 
     try {
+      const effectiveSubject =
+        inviteSubject.trim() || `Invitation to join ${activeOrg?.name || "ReconX"} on ReconX`;
       const res = await apiRequest<{
         email: string;
         email_sent?: boolean;
@@ -108,18 +120,26 @@ export default function TeamManagementPage() {
         body: JSON.stringify({
           email: emailToInvite,
           role: roleToInvite,
+          custom_subject: effectiveSubject,
+          custom_message: inviteTemplate,
         }),
       });
-      setLastInviteLink(
-        res.invite_url
-          ? { email: res.email, url: res.invite_url, emailSent: Boolean(res.email_sent) }
-          : { email: res.email, url: "", emailSent: true }
-      );
+      const finalUrl = res.invite_url || "";
+      const renderedBody = inviteTemplate.includes("{{INVITE_LINK}}")
+        ? inviteTemplate.replace(/\{\{INVITE_LINK\}\}/g, finalUrl)
+        : `${inviteTemplate.trim()}\n\nAccept your one-time invitation link:\n${finalUrl}`;
+      setLastInviteLink({
+        email: res.email,
+        url: finalUrl,
+        emailSent: Boolean(res.email_sent),
+        subject: effectiveSubject,
+        body: renderedBody,
+      });
       toast({
-        title: res.email_sent ? "Invitation Email Sent" : "Invitation Link Ready",
+        title: res.email_sent ? "Invitation Email Sent" : "One-Time Invite Link Ready",
         description: res.email_sent
-          ? `An email with the invite link was sent to ${emailToInvite}.`
-          : `Demo mail mode: copy or open the invite link below for ${emailToInvite}.`,
+          ? `Invitation sent to ${emailToInvite}. You can also open Outlook below.`
+          : `Generated one-time link for ${emailToInvite}. Open Outlook or copy the link below.`,
         variant: "success",
       });
       setEmailToInvite("");
@@ -306,29 +326,64 @@ export default function TeamManagementPage() {
                   <option value="VIEWER">Viewer (Read-Only Deliverables)</option>
                 </select>
               </div>
+              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
+                <div className="text-zinc-400">
+                  <span className="font-semibold text-zinc-200">From (Company / Sender):</span>{" "}
+                  <span className="font-mono text-white">{currentUser?.email || "org-admin@company.com"}</span>
+                </div>
+                <div className="text-zinc-400">
+                  <span className="font-semibold text-zinc-200">To (Invitee):</span>{" "}
+                  <span className="font-mono text-[#C6F432]">{emailToInvite || "Enter recipient email above"}</span>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="inviteSubject" className="block text-xs font-semibold text-zinc-300 mb-1">
+                  Email Subject (Editable)
+                </label>
+                <input
+                  id="inviteSubject"
+                  type="text"
+                  value={inviteSubject}
+                  onChange={(e) => setInviteSubject(e.target.value)}
+                  placeholder={`Invitation to join ${activeOrg?.name || "ReconX"} on ReconX`}
+                  className="w-full rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 transition"
+                />
+              </div>
+              <div>
+                <label htmlFor="inviteTemplate" className="block text-xs font-semibold text-zinc-300 mb-1">
+                  Email Message Template (Editable, keeps {"{{INVITE_LINK}}"})
+                </label>
+                <textarea
+                  id="inviteTemplate"
+                  rows={5}
+                  value={inviteTemplate}
+                  onChange={(e) => setInviteTemplate(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 transition"
+                />
+              </div>
               <button
                 type="submit"
                 disabled={loading}
                 className="w-full min-h-[40px] py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-semibold transition-all duration-200 shadow-[0_0_15px_rgba(198,244,50,0.25)] disabled:opacity-50"
               >
-                {loading ? "Sending..." : "Send Invitation Link"}
+                {loading ? "Generating One-Time Link..." : "Generate One-Time Link & Send"}
               </button>
             </form>
 
             {lastInviteLink && (
-              <div className="p-3.5 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2.5">
                 <div className="font-semibold text-[#C6F432] flex items-center gap-1.5">
                   <Mail className="w-4 h-4" size={18} />
                   <span>
                     {lastInviteLink.emailSent
                       ? `Email dispatched to ${lastInviteLink.email}`
-                      : `Demo Email Preview for ${lastInviteLink.email}`}
+                      : `One-Time Invite Ready for ${lastInviteLink.email}`}
                   </span>
                 </div>
-                {lastInviteLink.url ? (
+                {lastInviteLink.url && (
                   <>
                     <p className="text-[11px] text-zinc-300 leading-snug">
-                      Open this link while signed in as <span className="font-mono text-white">{lastInviteLink.email}</span>. Other emails will be denied access.
+                      Restricted to <span className="font-mono text-white">{lastInviteLink.email}</span> and works <strong>once only</strong>.
                     </p>
                     <div className="flex items-center gap-2">
                       <input
@@ -349,11 +404,25 @@ export default function TeamManagementPage() {
                         Copy Link
                       </button>
                     </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <a
+                        href={`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(lastInviteLink.email)}&subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 font-semibold text-xs transition"
+                      >
+                        <Mail className="w-4 h-4" />
+                        <span>Open in Outlook (Web)</span>
+                      </a>
+                      <a
+                        href={`mailto:${encodeURIComponent(lastInviteLink.email)}?subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition"
+                      >
+                        <Mail className="w-4 h-4" />
+                        <span>Open Desktop Mail / Outlook</span>
+                      </a>
+                    </div>
                   </>
-                ) : (
-                  <p className="text-[11px] text-zinc-300">
-                    The recipient must click the link in their inbox and sign in with {lastInviteLink.email}.
-                  </p>
                 )}
               </div>
             )}

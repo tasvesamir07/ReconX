@@ -36,6 +36,8 @@ class MemberResponse(BaseModel):
 class InviteRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=255)
     role: str = Field("ANALYST", pattern="^(ADMIN|ANALYST|VIEWER)$")
+    custom_subject: Optional[str] = Field(None, max_length=200)
+    custom_message: Optional[str] = Field(None, max_length=3000)
 
 class InvitationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
