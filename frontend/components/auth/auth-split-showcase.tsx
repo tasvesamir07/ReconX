@@ -23,11 +23,15 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-lg space-y-5">
+      <div className="relative z-10 w-full max-w-lg space-y-5 motion-safe:animate-in">
         {/* Top Kicker */}
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C6F432]/10 border border-[#C6F432]/25 text-[#C6F432] text-[11px] font-mono">
-            <Radar className="w-3.5 h-3.5" aria-hidden="true" />
+            <Radar
+              className="w-4 h-4 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              size={16}
+              aria-hidden="true"
+            />
             <span>Authorized Security Operations</span>
           </div>
           <h2 className="text-2xl xl:text-3xl font-serif font-bold text-white tracking-tight">
@@ -45,8 +49,12 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
               <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
                 Evidence Confidence
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#C6F432]/15 text-[#C6F432] border border-[#C6F432]/30">
-                <Activity className="w-3 h-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#C6F432]/15 text-[#C6F432] border border-[#C6F432]/30">
+                <Activity
+                  className="w-4 h-4 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  size={16}
+                  aria-hidden="true"
+                />
                 <span>Auto-seal</span>
               </span>
             </div>
@@ -78,7 +86,9 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
               <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
                 Queue
               </span>
-              <FileCheck2 className="w-4 h-4 text-[#C6F432]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-lg bg-[#C6F432]/10 border border-[#C6F432]/25 flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <FileCheck2 className="w-5 h-5 text-[#C6F432]" size={20} aria-hidden="true" />
+              </div>
             </div>
             <div className="space-y-2 my-2">
               <div className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10">
@@ -97,8 +107,8 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
         {/* Bottom Policy & Governance Card */}
         <div className="dark-card rounded-2xl p-5 border border-white/15 bg-[#16181C]/95 shadow-2xl space-y-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/15 border border-[#C6F432]/30 text-[#C6F432] flex items-center justify-center shrink-0">
-              <Lock className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/15 border border-[#C6F432]/30 text-[#C6F432] flex items-center justify-center shrink-0 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+              <Lock className="w-5 h-5" size={20} aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <h3 className="text-base font-serif font-bold text-white">
@@ -112,12 +122,20 @@ export function AuthSplitShowcase({ mode }: { mode: "login" | "register" }) {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10 text-[11px] font-mono text-zinc-300">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#C6F432] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <CheckCircle2
+                className="w-4 h-4 text-[#C6F432] shrink-0 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                size={16}
+                aria-hidden="true"
+              />
               <span>Pinned IP Egress</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#C6F432] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <ShieldCheck
+                className="w-4 h-4 text-[#C6F432] shrink-0 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                size={16}
+                aria-hidden="true"
+              />
               <span>8-Gate Controller</span>
             </div>
           </div>

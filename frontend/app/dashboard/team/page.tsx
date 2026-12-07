@@ -244,8 +244,10 @@ export default function TeamManagementPage() {
 
       {/* Freelancer notice if not in an org */}
       {orgs.length === 0 && !fetching && (
-        <div className="p-8 rounded-2xl border border-white/10 dark-card text-center space-y-3 shadow-2xl">
-          <Building className="w-10 h-10 text-zinc-500 mx-auto" />
+        <div className="p-8 rounded-2xl border border-white/10 dark-card text-center space-y-3 shadow-2xl transition-all duration-200">
+          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+            <Building className="w-5 h-5 text-zinc-400" size={20} />
+          </div>
           <h3 className="text-base font-bold text-white">Freelancer Mode Active</h3>
           <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
             You are operating in Freelancer / Solo mode. You are not currently part of a corporate organization. You can submit authorization requests directly and run scans independently.
@@ -256,7 +258,7 @@ export default function TeamManagementPage() {
       {/* Role Notice for Analysts */}
       {orgs.length > 0 && !isOrgModerator && (
         <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-300 flex items-center space-x-2.5">
-          <Lock className="w-4 h-4 text-zinc-400 shrink-0" />
+          <Lock className="w-4 h-4 text-zinc-400 shrink-0" size={18} />
           <span>
             <strong>Analyst View (Read-Only):</strong> You are an authorized Security Analyst in <strong>{activeOrg?.name}</strong>. Only the Organization Moderator can invite new members or revoke permissions.
           </span>
@@ -267,9 +269,11 @@ export default function TeamManagementPage() {
       {isOrgModerator ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Invite Member */}
-          <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4">
-            <div className="flex items-center space-x-2 font-bold text-white text-sm sm:text-base">
-              <UserPlus className="w-4 h-4 text-[#C6F432]" />
+          <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
+            <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
+              <div className="w-9 h-9 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/20 flex items-center justify-center shrink-0">
+                <UserPlus className="w-5 h-5 text-[#C6F432]" size={20} />
+              </div>
               <span>Invite Security Analyst</span>
             </div>
             <form onSubmit={handleInvite} className="space-y-3">
@@ -305,7 +309,7 @@ export default function TeamManagementPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-bold transition shadow-[0_0_15px_rgba(198,244,50,0.25)] disabled:opacity-50"
+                className="w-full min-h-[40px] py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-semibold transition-all duration-200 shadow-[0_0_15px_rgba(198,244,50,0.25)] disabled:opacity-50"
               >
                 {loading ? "Sending..." : "Send Invitation Link"}
               </button>
@@ -314,7 +318,7 @@ export default function TeamManagementPage() {
             {lastInviteLink && (
               <div className="p-3.5 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2">
                 <div className="font-semibold text-[#C6F432] flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5" />
+                  <Mail className="w-4 h-4" size={18} />
                   <span>
                     {lastInviteLink.emailSent
                       ? `Email dispatched to ${lastInviteLink.email}`
@@ -340,7 +344,7 @@ export default function TeamManagementPage() {
                           navigator.clipboard?.writeText(lastInviteLink.url);
                           toast({ title: "Copied", description: "Invite link copied to clipboard.", variant: "success" });
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-bold text-[11px] shrink-0"
+                        className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs sm:text-sm shrink-0 transition-all duration-200"
                       >
                         Copy Link
                       </button>
@@ -356,9 +360,11 @@ export default function TeamManagementPage() {
           </div>
 
           {/* Accept Token */}
-          <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4">
-            <div className="flex items-center space-x-2 font-bold text-white text-sm sm:text-base">
-              <Key className="w-4 h-4 text-cyan-400" />
+          <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
+            <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                <Key className="w-5 h-5 text-cyan-400" size={20} />
+              </div>
               <span>Redeem Workspace Invitation</span>
             </div>
             <form onSubmit={handleAcceptInvite} className="space-y-3">
@@ -382,7 +388,7 @@ export default function TeamManagementPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-semibold transition disabled:opacity-50"
+                className="w-full min-h-[40px] py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-semibold transition-all duration-200 disabled:opacity-50"
               >
                 {loading ? "Joining..." : "Join Organization Workspace"}
               </button>
@@ -394,11 +400,16 @@ export default function TeamManagementPage() {
       {/* Active Members Table */}
       <div className="rounded-2xl border border-white/10 dark-card shadow-2xl overflow-hidden">
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
-          <div>
-            <h3 className="font-bold text-white text-sm sm:text-base">
-              Members of {activeOrg ? activeOrg.name : "Workspace"}
-            </h3>
-            <p className="text-zinc-400 text-xs mt-0.5">Active operators and analysts under this tenant</p>
+          <div className="flex items-center space-x-3">
+            <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-[#C6F432]" size={20} />
+            </div>
+            <div>
+              <h3 className="font-bold text-white text-sm sm:text-base">
+                Members of {activeOrg ? activeOrg.name : "Workspace"}
+              </h3>
+              <p className="text-zinc-400 text-xs mt-0.5">Active operators and analysts under this tenant</p>
+            </div>
           </div>
           <span className="text-xs font-mono font-semibold text-zinc-300 bg-white/5 px-3 py-1 rounded-lg border border-white/10">
             {members.length} Member{members.length === 1 ? "" : "s"}
@@ -429,7 +440,7 @@ export default function TeamManagementPage() {
               </thead>
               <tbody className="divide-y divide-white/5">
                 {members.map((member) => (
-                  <tr key={member.id} className="hover:bg-white/5 transition">
+                  <tr key={member.id} className="hover:bg-white/5 transition-all duration-200">
                     <td className="px-6 py-4 font-semibold text-white flex items-center space-x-2.5">
                       <div className="w-7 h-7 rounded-lg bg-[#18181B] text-[#C6F432] border border-white/15 flex items-center justify-center text-[10px] font-bold shrink-0">
                         {member.display_name.slice(0, 2).toUpperCase()}
@@ -461,10 +472,10 @@ export default function TeamManagementPage() {
                           <button
                             onClick={() => handleRevokeMember(member)}
                             disabled={revokingId === member.user_id}
-                            className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition disabled:opacity-40"
+                            className="inline-flex items-center space-x-1.5 min-h-[40px] px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs sm:text-sm font-semibold transition-all duration-200 disabled:opacity-40"
                             title="Revoke member access permanently"
                           >
-                            <UserMinus className="w-3.5 h-3.5" />
+                            <UserMinus className="w-4 h-4" size={18} />
                             <span>{revokingId === member.user_id ? "Revoking..." : "Revoke Access"}</span>
                           </button>
                         )}

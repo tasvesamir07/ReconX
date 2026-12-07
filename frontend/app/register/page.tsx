@@ -118,7 +118,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="w-full max-w-xl mx-auto my-auto py-8 space-y-6 text-white">
+        <div className="w-full max-w-xl mx-auto my-auto py-8 space-y-6 text-white motion-safe:animate-in">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-serif font-bold text-white tracking-tight">Sign Up</h1>
             <p className="text-xs sm:text-sm text-zinc-400 font-sans">
@@ -132,18 +132,18 @@ export default function RegisterPage() {
             type="button"
             onClick={() => setAccountType("analyst")}
             aria-pressed={accountType === "analyst"}
-            className={`p-4 rounded-xl border text-left transition relative flex flex-col justify-between ${
+            className={`p-4 rounded-xl border text-left transition-all duration-200 motion-safe:hover:-translate-y-0.5 relative flex flex-col justify-between ${
               accountType === "analyst"
                 ? "border-[#C6F432] bg-[#18181B] ring-1 ring-[#C6F432]/60 shadow-sm"
                 : "border-white/10 bg-[#121214] hover:border-white/20 hover:bg-[#18181B]"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-lg bg-[#C6F432]/10 text-[#C6F432] flex items-center justify-center">
-                <Scan className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-lg bg-[#C6F432]/10 border border-[#C6F432]/20 text-[#C6F432] flex items-center justify-center">
+                <Scan className="w-5 h-5" size={20} aria-hidden="true" />
               </div>
               {accountType === "analyst" && (
-                <CheckCircle2 className="w-4 h-4 text-[#C6F432]" />
+                <CheckCircle2 className="w-5 h-5 text-[#C6F432]" size={20} aria-hidden="true" />
               )}
             </div>
             <div className="mt-3">
@@ -158,18 +158,18 @@ export default function RegisterPage() {
             type="button"
             onClick={() => setAccountType("moderator")}
             aria-pressed={accountType === "moderator"}
-            className={`p-4 rounded-xl border text-left transition relative flex flex-col justify-between ${
+            className={`p-4 rounded-xl border text-left transition-all duration-200 motion-safe:hover:-translate-y-0.5 relative flex flex-col justify-between ${
               accountType === "moderator"
                 ? "border-[#C6F432] bg-[#18181B] ring-1 ring-[#C6F432]/60 shadow-sm"
                 : "border-white/10 bg-[#121214] hover:border-white/20 hover:bg-[#18181B]"
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-lg bg-[#C6F432]/10 text-[#C6F432] flex items-center justify-center">
-                <Building className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-lg bg-[#C6F432]/10 border border-[#C6F432]/20 text-[#C6F432] flex items-center justify-center">
+                <Building className="w-5 h-5" size={20} aria-hidden="true" />
               </div>
               {accountType === "moderator" && (
-                <CheckCircle2 className="w-4 h-4 text-[#C6F432]" />
+                <CheckCircle2 className="w-5 h-5 text-[#C6F432]" size={20} aria-hidden="true" />
               )}
             </div>
             <div className="mt-3">
@@ -199,7 +199,7 @@ export default function RegisterPage() {
                 Organization / Company Name *
               </label>
               <div className="relative">
-                <Building className="w-4 h-4 text-[#C6F432]/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Building className="w-5 h-5 text-[#C6F432]/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
                 <input
                   id="orgName"
                   type="text"
@@ -207,7 +207,7 @@ export default function RegisterPage() {
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
                   placeholder="e.g. Meridian Security Corp"
-                  className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#0B0B0C]/60 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
+                  className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#0B0B0C]/60 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
                 />
               </div>
               <p className="text-[10px] text-zinc-400 leading-snug">
@@ -222,7 +222,7 @@ export default function RegisterPage() {
               Full Name / Operator Identity *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-5 h-5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
               <input
                 id="displayName"
                 type="text"
@@ -230,7 +230,7 @@ export default function RegisterPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Alex Morgan"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
+                className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export default function RegisterPage() {
               Email Address *
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-5 h-5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
               <input
                 id="email"
                 type="email"
@@ -249,7 +249,7 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="analyst@domain.com"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
+                className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
               />
             </div>
           </div>
@@ -260,14 +260,14 @@ export default function RegisterPage() {
               Phone Number <span className="text-zinc-400 font-normal">(Optional)</span>
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Phone className="w-5 h-5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
               <input
                 id="phone"
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+1 (555) 019-2834"
-                className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
+                className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
               />
             </div>
           </div>
@@ -278,7 +278,7 @@ export default function RegisterPage() {
               Password (Min 8 characters) *
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-5 h-5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -287,16 +287,16 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-10 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition"
+                className="w-full h-12 pl-11 pr-12 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/60 rounded-md p-0.5"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]/60 rounded-md p-1.5"
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+                {showPassword ? <EyeOff className="w-5 h-5" size={20} aria-hidden="true" /> : <Eye className="w-5 h-5" size={20} aria-hidden="true" />}
               </button>
             </div>
             {/* Live Password Strength Checklist */}

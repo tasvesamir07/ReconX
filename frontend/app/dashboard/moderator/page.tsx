@@ -117,9 +117,11 @@ export default function ModeratorQueuePage() {
       </div>
 
       {/* Info Callout */}
-      <Card className="p-5 space-y-2">
-        <div className="flex items-center space-x-2 text-accent text-xs font-semibold uppercase tracking-wider">
-          <Shield className="w-4 h-4" />
+      <Card className="p-5 space-y-2 transition-all duration-200">
+        <div className="flex items-center space-x-2.5 text-accent text-xs font-semibold uppercase tracking-wider">
+          <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+            <Shield className="w-5 h-5 text-accent" size={20} />
+          </div>
           <span>Moderator Governance & Separation of Duties</span>
         </div>
         <p className="text-xs text-muted leading-relaxed">
@@ -134,7 +136,10 @@ export default function ModeratorQueuePage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="p-5 border-b border-line">
+        <div className="p-5 border-b border-line flex items-center space-x-3">
+          <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5 text-accent" size={20} />
+          </div>
           <h3 className="font-semibold text-ink text-base">Pending Authorization Submissions</h3>
         </div>
 
@@ -154,7 +159,7 @@ export default function ModeratorQueuePage() {
               const isSelfSubmitted = currentUser?.id === req.requested_by;
 
               return (
-                <div key={req.id} className="p-6 space-y-4">
+                <div key={req.id} className="p-6 space-y-4 hover:bg-white/[0.02] transition-all duration-200">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-ink text-lg">{req.company_name}</h4>
                     <span className="text-xs text-muted">Submitted {formatDateTime(req.created_at)}</span>
@@ -191,7 +196,7 @@ export default function ModeratorQueuePage() {
                   <div className="p-4 rounded-xl bg-canvas border border-line space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-ink flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#C6F432]" />
+                        <FileText className="w-4 h-4 text-[#C6F432]" size={18} />
                         <span>Submitted Authorization Documents ({(docsByAuth[req.id] || []).length})</span>
                       </span>
                       <span className="text-[11px] font-mono text-muted">
@@ -221,19 +226,19 @@ export default function ModeratorQueuePage() {
                                 href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download?inline=1`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-bold text-xs hover:bg-[#B5E327] transition"
+                                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs sm:text-sm hover:bg-[#B5E327] transition-all duration-200"
                               >
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="w-4 h-4" size={18} />
                                 <span>View Document</span>
                               </a>
                               <a
                                 href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-ink font-medium text-xs transition"
+                                className="inline-flex items-center justify-center gap-1 min-h-[40px] min-w-[40px] px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-ink font-semibold text-xs sm:text-sm transition-all duration-200"
                                 title="Download file"
                               >
-                                <Download className="w-3.5 h-3.5" />
+                                <Download className="w-4 h-4" size={18} />
                               </a>
                             </div>
                           </div>
@@ -244,7 +249,7 @@ export default function ModeratorQueuePage() {
 
                   {isSelfSubmitted && (
                     <div className="p-3 rounded-lg bg-danger/10 border border-danger/20 text-xs text-danger flex items-center space-x-2">
-                      <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+                      <ShieldAlert className="w-5 h-5 flex-shrink-0" size={20} />
                       <span>
                         <strong>Conflict of Interest Guard:</strong> You submitted this request. Under ReconX policy, another Moderator or Super Admin must review it.
                       </span>
@@ -253,13 +258,19 @@ export default function ModeratorQueuePage() {
 
                   <div className="pt-2 flex justify-end">
                     {isSelfSubmitted ? (
-                      <Button variant="ghost" size="sm" disabled>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled
+                        className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+                      >
                         Self-Submitted (Awaiting Another Moderator)
                       </Button>
                     ) : (
                       <Button
                         variant="primary"
                         size="sm"
+                        className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
                         onClick={() => {
                           setDecisionModal(req);
                           setModAllowSubdomains(Boolean(req.requested_scope?.allow_subdomains));
@@ -341,6 +352,7 @@ export default function ModeratorQueuePage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setDecisionModal(null)}
+                className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
               >
                 Cancel
               </Button>
@@ -349,6 +361,7 @@ export default function ModeratorQueuePage() {
                 variant="primary"
                 size="sm"
                 loading={submitting}
+                className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
               >
                 Confirm Decision
               </Button>

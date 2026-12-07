@@ -442,8 +442,12 @@
 
 @layer utilities {
   /* Animation utilities */
+  .animate-fade-in {
+    animation: fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .animate-in {
-    animation: fade-in 200ms ease-out, slide-up 200ms ease-out;
+    animation: fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both, slide-up 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-out {
@@ -735,13 +739,13 @@
     animation: route-enter 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  /* Cards: fast, responsive hover (120ms) */
+  /* Cards: smooth, responsive hover (180ms) */
   .lift {
     transition:
-      transform 120ms ease-out,
-      box-shadow 120ms ease-out,
-      border-color 120ms ease-out,
-      background-color 120ms ease-out;
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .lift:active {
@@ -757,22 +761,22 @@
     }
   }
 
-  /* Sidebar navigation: instant responsive feedback (100ms) */
+  /* Sidebar navigation: smooth responsive feedback (180ms) */
   .nav-item {
     position: relative;
     transition:
-      background-color 100ms ease,
-      color 100ms ease,
-      transform 100ms ease,
-      box-shadow 100ms ease;
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .nav-item svg {
-    transition: transform 100ms ease;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .nav-item-idle {
-    color: #A1A1AA;
+    color: #E4E4E7;
     font-weight: 500;
   }
 

@@ -59,7 +59,7 @@ export function LoginForm({
             Email address
           </label>
           <div className="relative">
-            <Mail className="input-icon w-4 h-4" aria-hidden="true" />
+            <Mail className="input-icon w-5 h-5 transition-colors duration-200" size={20} aria-hidden="true" />
             <input
               id="email"
               type="email"
@@ -80,7 +80,7 @@ export function LoginForm({
             Password
           </label>
           <div className="relative">
-            <Lock className="input-icon w-4 h-4" aria-hidden="true" />
+            <Lock className="input-icon w-5 h-5 transition-colors duration-200" size={20} aria-hidden="true" />
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -96,11 +96,11 @@ export function LoginForm({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text transition-colors p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text transition-colors duration-200 p-1.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+              {showPassword ? <EyeOff className="w-5 h-5" size={20} aria-hidden="true" /> : <Eye className="w-5 h-5" size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>

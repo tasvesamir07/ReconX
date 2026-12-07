@@ -117,7 +117,7 @@ export default function NewAssessmentPage() {
 
       {isOversightRole && (
         <Card className="p-4 border-warning/30 bg-warning/5 flex items-start space-x-3 text-warning text-xs">
-          <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-0.5" size={20} />
           <div className="space-y-1">
             <span className="font-semibold text-ink block">Separation of Duties Notice</span>
             <p className="text-muted leading-relaxed">
@@ -129,7 +129,7 @@ export default function NewAssessmentPage() {
 
       {error && (
         <div className="p-4 rounded-xl bg-danger/10 border border-danger/30 flex items-start space-x-3 text-danger text-sm">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" size={20} />
           <span>{error}</span>
         </div>
       )}
@@ -145,7 +145,12 @@ export default function NewAssessmentPage() {
           title="No Approved Assets Available"
           description="Before scanning, you must submit an authorization document and obtain Moderator approval for your domains."
           action={
-            <Button variant="primary" size="sm" asChild>
+            <Button
+              variant="primary"
+              size="sm"
+              asChild
+              className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+            >
               <Link href="/dashboard/authorizations">Submit Authorization Scope</Link>
             </Button>
           }
@@ -154,13 +159,18 @@ export default function NewAssessmentPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Asset Selection */}
           <Card className="p-6 space-y-4">
-            <h3 className="font-semibold text-ink text-base">1. Select Approved Domain Scope</h3>
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-accent" size={20} />
+              </div>
+              <h3 className="font-semibold text-ink text-base">1. Select Approved Domain Scope</h3>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {assets.map((asset) => (
                 <div
                   key={asset.id}
                   onClick={() => handleAssetSelect(asset.id)}
-                  className={`p-4 rounded-xl border cursor-pointer transition ${
+                  className={`p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
                     selectedAssetId === asset.id
                       ? "border-accent bg-accent/10 shadow-sm"
                       : "border-line bg-canvas hover:border-line-strong"
@@ -168,7 +178,7 @@ export default function NewAssessmentPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-sm font-semibold text-accent">{asset.canonical_host}</span>
-                    {selectedAssetId === asset.id && <Check className="w-4 h-4 text-accent" />}
+                    {selectedAssetId === asset.id && <Check className="w-5 h-5 text-accent" size={20} />}
                   </div>
                   <div className="text-xs text-muted mt-2">
                     Scope: <span className="capitalize text-ink">{asset.scope_type.replace("_", " ")}</span>
@@ -180,7 +190,12 @@ export default function NewAssessmentPage() {
 
           {/* Target URL */}
           <Card className="p-6 space-y-3">
-            <h3 className="font-semibold text-ink text-base">2. Specify Target URL</h3>
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+                <Scan className="w-5 h-5 text-accent" size={20} />
+              </div>
+              <h3 className="font-semibold text-ink text-base">2. Specify Target URL</h3>
+            </div>
             <p className="text-xs text-muted leading-relaxed">
               Target host must exactly match or reside within the approved scope above.
             </p>
@@ -196,12 +211,17 @@ export default function NewAssessmentPage() {
 
           {/* Preset Selection */}
           <Card className="p-6 space-y-4 bg-[#121214] border-white/10">
-            <h3 className="font-semibold text-white text-base">3. Choose Assessment Preset</h3>
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/20 flex items-center justify-center shrink-0">
+                <Layers className="w-5 h-5 text-[#C6F432]" size={20} />
+              </div>
+              <h3 className="font-semibold text-white text-base">3. Choose Assessment Preset</h3>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Normal */}
               <div
                 onClick={() => setPreset("normal")}
-                className={`p-5 rounded-xl border cursor-pointer transition ${
+                className={`p-5 rounded-xl border cursor-pointer transition-all duration-200 ${
                   preset === "normal"
                     ? "border-[#C6F432] bg-[#C6F432]/10 shadow-[0_0_15px_rgba(198,244,50,0.12)] ring-1 ring-[#C6F432]"
                     : "border-white/10 bg-[#121214] hover:border-white/20 hover:bg-[#18181B]"
@@ -217,14 +237,15 @@ export default function NewAssessmentPage() {
                   Version fingerprinting with CVE matching (NVD / OSV), sensitive-file exposure, TLS, CORS, security headers, cookies and email spoofing protection.
                 </p>
                 <div className="mt-3 text-[11px] font-mono text-zinc-300 bg-white/5 p-2.5 rounded-lg border border-white/10 flex items-center gap-1.5">
-                  <span>⚡</span> Passive-first · Fast (~30s)
+                  <Zap className="w-4 h-4 text-[#C6F432] shrink-0" size={16} />
+                  <span>Passive-first · Fast (~30s)</span>
                 </div>
               </div>
 
               {/* Moderate */}
               <div
                 onClick={() => setPreset("moderate")}
-                className={`p-5 rounded-xl border cursor-pointer transition relative ${
+                className={`p-5 rounded-xl border cursor-pointer transition-all duration-200 relative ${
                   preset === "moderate"
                     ? "border-[#C6F432] bg-[#C6F432]/10 shadow-[0_0_15px_rgba(198,244,50,0.12)] ring-1 ring-[#C6F432]"
                     : "border-white/10 bg-[#121214] hover:border-white/20 hover:bg-[#18181B]"
@@ -243,14 +264,15 @@ export default function NewAssessmentPage() {
                   Everything in Normal, plus error disclosure, directory listing, admin and API exposure, open redirect, service versions (nmap -sV) and active CVE verification (Nuclei).
                 </p>
                 <div className="mt-3 text-[11px] font-mono text-emerald-300 bg-emerald-950/40 p-2.5 rounded-lg border border-emerald-500/30 flex items-center gap-1.5">
-                  <span>🛡️</span> Active verification · In-Depth
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" size={16} />
+                  <span>Active verification · In-Depth</span>
                 </div>
               </div>
 
               {/* Ultimate */}
               <div
                 onClick={() => setPreset("ultimate")}
-                className={`p-5 rounded-xl border cursor-pointer transition relative ${
+                className={`p-5 rounded-xl border cursor-pointer transition-all duration-200 relative ${
                   preset === "ultimate"
                     ? "border-purple-500/80 bg-purple-950/30 shadow-[0_0_20px_rgba(168,85,247,0.25)] ring-1 ring-purple-500/50"
                     : "border-white/10 bg-[#121214] hover:border-purple-500/30 hover:bg-[#18181B]"
@@ -269,7 +291,8 @@ export default function NewAssessmentPage() {
                   Everything in Moderate, at full depth: top-1000 port service scan, every safe Nuclei template, deeper JavaScript library analysis, cache poisoning, WebSocket origin, SRI and WHOIS.
                 </p>
                 <div className="mt-3 text-[11px] font-mono text-purple-300 bg-purple-950/40 p-2.5 rounded-lg border border-purple-500/30 flex items-center gap-1.5">
-                  <span>🔥</span> Full Depth · Still non-destructive
+                  <Sparkles className="w-4 h-4 text-purple-400 shrink-0" size={16} />
+                  <span>Full Depth · Still non-destructive</span>
                 </div>
               </div>
             </div>
@@ -281,9 +304,9 @@ export default function NewAssessmentPage() {
             size="lg"
             loading={loading}
             disabled={isOversightRole}
-            className="w-full text-base font-bold shadow-[0_0_20px_rgba(198,244,50,0.35)] bg-[#C6F432] text-[#0B0B0C] hover:bg-[#B5E327] active:bg-[#A4D21C] transition-all"
+            className="w-full min-h-[48px] text-sm sm:text-base font-bold shadow-[0_0_20px_rgba(198,244,50,0.35)] bg-[#C6F432] text-[#0B0B0C] hover:bg-[#B5E327] active:bg-[#A4D21C] transition-all duration-200"
           >
-            <Scan className="w-5 h-5 mr-2 text-[#0B0B0C]" />
+            <Scan className="w-5 h-5 mr-2 text-[#0B0B0C]" size={20} />
             <span className="text-[#0B0B0C] font-bold">
               {isOversightRole
                 ? "Scans Must Be Initiated by Security Analysts (Oversight Role)"

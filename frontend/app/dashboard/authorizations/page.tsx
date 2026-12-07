@@ -282,33 +282,40 @@ export default function AuthorizationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
-            <Plus className="w-4 h-4 mr-1.5" />
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setShowModal(true)}
+            className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+          >
+            <Plus className="w-4 h-4 mr-1.5" size={18} />
             <span>Submit Authorization Scope</span>
           </Button>
         </div>
       </div>
 
       {/* Workflow Explainer Banner */}
-      <Card className="p-5 space-y-3">
-        <div className="flex items-center space-x-2 text-accent text-xs font-semibold uppercase tracking-wider">
-          <ShieldCheck className="w-4 h-4" />
+      <Card className="p-5 space-y-3 transition-all duration-200">
+        <div className="flex items-center space-x-2.5 text-accent text-xs font-semibold uppercase tracking-wider">
+          <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-accent" size={20} />
+          </div>
           <span>ReconX Dual-Control Authorization Flow</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1">
+          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1 transition-all duration-200 hover:border-line-strong">
             <div className="font-semibold text-ink">1. Submit Scope</div>
             <p className="text-muted leading-relaxed">
               Submit company details and target domain(s). This creates a pending request under review.
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1">
+          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1 transition-all duration-200 hover:border-line-strong">
             <div className="font-semibold text-ink">2. Moderator Review</div>
             <p className="text-muted leading-relaxed">
               A Compliance Moderator verifies company authorization and approves domains in the Moderator Queue.
             </p>
           </div>
-          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1">
+          <div className="p-3 rounded-lg bg-canvas border border-line space-y-1 transition-all duration-200 hover:border-line-strong">
             <div className="font-semibold text-ink">3. Governance & Revocation</div>
             <p className="text-muted leading-relaxed">
               Security Analysts execute authorized tests. Only Compliance Moderators and Org Admins hold revocation privileges.
@@ -331,7 +338,7 @@ export default function AuthorizationsPage() {
             </span>
             {!isGovernanceAdmin && (
               <span className="text-[11px] text-zinc-400 flex items-center space-x-1">
-                <Lock className="w-3 h-3 text-zinc-500" />
+                <Lock className="w-4 h-4 text-zinc-500" size={16} />
                 <span>(Read-Only Scope Inventory)</span>
               </span>
             )}
@@ -340,10 +347,10 @@ export default function AuthorizationsPage() {
           {(user?.platform_role === "MODERATOR" || user?.platform_role === "SUPER_ADMIN") && (
             <Link
               href="/dashboard/moderator"
-              className="inline-flex items-center space-x-1.5 text-[#C6F432] hover:text-[#B5E327] font-medium"
+              className="inline-flex items-center space-x-1.5 text-[#C6F432] hover:text-[#B5E327] font-medium transition-all duration-200"
             >
               <span>Go to Moderator Review Queue</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" size={18} />
             </Link>
           )}
         </div>
@@ -354,13 +361,13 @@ export default function AuthorizationsPage() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setActiveTab("authorizations")}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-2 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 ${
               activeTab === "authorizations"
                 ? "bg-[#C6F432] text-[#0B0B0C] font-bold shadow-sm"
                 : "text-zinc-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <FileCheck2 className="w-4 h-4" />
+            <FileCheck2 className="w-4 h-4" size={18} />
             <span>Authorization Records</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {requests.length}
@@ -368,13 +375,13 @@ export default function AuthorizationsPage() {
           </button>
           <button
             onClick={() => setActiveTab("assets")}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-2 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 ${
               activeTab === "assets"
                 ? "bg-[#C6F432] text-[#0B0B0C] font-bold shadow-sm"
                 : "text-zinc-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <Globe className="w-4 h-4" />
+            <Globe className="w-4 h-4" size={18} />
             <span>Authorized Assets Ledger</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {assets.length}
@@ -384,7 +391,7 @@ export default function AuthorizationsPage() {
 
         {!isGovernanceAdmin && (
           <div className="hidden sm:flex items-center space-x-1.5 text-xs text-zinc-400 bg-white/5 px-2.5 py-1 rounded-md border border-white/10">
-            <Lock className="w-3 h-3 text-zinc-400" />
+            <Lock className="w-4 h-4 text-zinc-400" size={16} />
             <span>Analyst View: Revocation restricted to Compliance & Org Admin</span>
           </div>
         )}
@@ -394,11 +401,16 @@ export default function AuthorizationsPage() {
       {activeTab === "authorizations" && (
         <Card className="overflow-hidden">
           <div className="p-5 border-b border-line flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-ink text-base">Submitted Authorization Records</h3>
-              <p className="text-xs text-muted mt-0.5">
-                Corporate authorization scope records and moderator decision trails.
-              </p>
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+                <FileCheck2 className="w-5 h-5 text-accent" size={20} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-ink text-base">Submitted Authorization Records</h3>
+                <p className="text-xs text-muted mt-0.5">
+                  Corporate authorization scope records and moderator decision trails.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -413,8 +425,13 @@ export default function AuthorizationsPage() {
               description="Submit your company authorization letter to authorize target domains for assessment, or preload sample scopes."
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
-                    <Plus className="w-4 h-4 mr-1.5" />
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setShowModal(true)}
+                    className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+                  >
+                    <Plus className="w-4 h-4 mr-1.5" size={18} />
                     <span>Submit Authorization Request</span>
                   </Button>
                 </div>
@@ -423,7 +440,7 @@ export default function AuthorizationsPage() {
           ) : (
             <div className="divide-y divide-white/5">
               {requests.map((req) => (
-                <div key={req.id} className="p-6 space-y-4 hover:bg-white/[0.02] transition">
+                <div key={req.id} className="p-6 space-y-4 hover:bg-white/[0.02] transition-all duration-200">
                   {/* Card Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center space-x-3">
@@ -455,9 +472,9 @@ export default function AuthorizationsPage() {
                           setSelectedLoaReq(req);
                           setLoaModalOpen(true);
                         }}
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition"
+                        className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
                       >
-                        <FileCheck2 className="w-3.5 h-3.5 text-[#C6F432]" />
+                        <FileCheck2 className="w-4 h-4 text-[#C6F432]" size={18} />
                         <span>Signed LOA</span>
                       </button>
                       <button
@@ -466,9 +483,9 @@ export default function AuthorizationsPage() {
                           setDnsModalCompany(req.company_name);
                           setDnsModalOpen(true);
                         }}
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition"
+                        className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
                       >
-                        <Globe className="w-3.5 h-3.5 text-[#C6F432]" />
+                        <Globe className="w-4 h-4 text-[#C6F432]" size={18} />
                         <span>DNS Challenge</span>
                       </button>
 
@@ -480,10 +497,10 @@ export default function AuthorizationsPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => openActionModal("revoke_auth", req)}
-                              className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20"
+                              className="min-h-[40px] text-xs sm:text-sm font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all duration-200"
                               title="Revoke testing access (Requires password)"
                             >
-                              <ShieldOff className="w-3.5 h-3.5 mr-1" />
+                              <ShieldOff className="w-4 h-4 mr-1" size={18} />
                               <span>Revoke Access</span>
                             </Button>
                           )}
@@ -491,10 +508,10 @@ export default function AuthorizationsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => openActionModal("delete_auth", req)}
-                            className="text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
+                            className="min-h-[40px] text-xs sm:text-sm font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
                             title="Delete authorization record (Requires password)"
                           >
-                            <Trash2 className="w-3.5 h-3.5 mr-1" />
+                            <Trash2 className="w-4 h-4 mr-1" size={18} />
                             <span>Delete</span>
                           </Button>
                         </>
@@ -532,14 +549,14 @@ export default function AuthorizationsPage() {
                   <div className="p-3.5 rounded-xl bg-canvas border border-line space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-                        <FileText className="w-4 h-4 text-[#C6F432]" />
+                        <FileText className="w-4 h-4 text-[#C6F432]" size={18} />
                         <span>Authorization Proof Documents ({(docsByAuth[req.id] || []).length})</span>
                         <span className="text-[11px] font-mono text-muted">
                           AI Check: {req.ai_extraction_status || "pending"}
                         </span>
                       </div>
-                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-ink cursor-pointer transition">
-                        <Upload className="w-3.5 h-3.5 text-[#C6F432]" />
+                      <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-ink cursor-pointer transition-all duration-200">
+                        <Upload className="w-4 h-4 text-[#C6F432]" size={18} />
                         <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
                         <input
                           type="file"
@@ -572,7 +589,7 @@ export default function AuthorizationsPage() {
                         {(docsByAuth[req.id] || []).map((doc) => (
                           <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-elevated border border-line text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <FileText className="w-3.5 h-3.5 text-[#C6F432] shrink-0" />
+                              <FileText className="w-4 h-4 text-[#C6F432] shrink-0" size={18} />
                               <span className="font-medium text-ink truncate">{doc.original_filename}</span>
                               <span className="text-[11px] text-muted font-mono">
                                 ({Math.max(1, Math.round((doc.file_size || 0) / 1024))} KB)
@@ -582,10 +599,10 @@ export default function AuthorizationsPage() {
                               href={`${API_BASE_URL}/authorizations/${req.id}/documents/${doc.id}/download?inline=1`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C6F432] hover:underline"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C6F432] hover:underline transition-all duration-200"
                             >
                               <span>View Document</span>
-                              <ExternalLink className="w-3 h-3" />
+                              <ExternalLink className="w-4 h-4" size={16} />
                             </a>
                           </div>
                         ))}
@@ -617,11 +634,16 @@ export default function AuthorizationsPage() {
       {activeTab === "assets" && (
         <Card className="overflow-hidden">
           <div className="p-5 border-b border-line flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-ink text-base">Authorized Target Assets Ledger</h3>
-              <p className="text-xs text-muted mt-0.5">
-                Target domains authorized for penetration testing and automated vulnerability assessments.
-              </p>
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+                <Globe className="w-5 h-5 text-accent" size={20} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-ink text-base">Authorized Target Assets Ledger</h3>
+                <p className="text-xs text-muted mt-0.5">
+                  Target domains authorized for penetration testing and automated vulnerability assessments.
+                </p>
+              </div>
             </div>
             {!isGovernanceAdmin && (
               <span className="text-xs text-zinc-400 bg-white/5 px-2.5 py-1 rounded border border-white/10">
@@ -641,8 +663,13 @@ export default function AuthorizationsPage() {
               description="Approved target scopes will appear here once reviewed by Compliance."
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
-                    <Plus className="w-4 h-4 mr-1.5" />
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setShowModal(true)}
+                    className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+                  >
+                    <Plus className="w-4 h-4 mr-1.5" size={18} />
                     <span>Submit Scope Authorization</span>
                   </Button>
                 </div>
@@ -651,10 +678,10 @@ export default function AuthorizationsPage() {
           ) : (
             <div className="divide-y divide-white/5">
               {assets.map((asset) => (
-                <div key={asset.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition">
+                <div key={asset.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-all duration-200">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center space-x-2.5">
-                      <Globe className="w-4 h-4 text-[#C6F432] shrink-0" />
+                      <Globe className="w-5 h-5 text-[#C6F432] shrink-0" size={20} />
                       <span className="font-mono font-semibold text-ink text-sm truncate">
                         {asset.canonical_host}
                       </span>
@@ -697,9 +724,9 @@ export default function AuthorizationsPage() {
                         setDnsModalCompany("Authorized Asset Scope");
                         setDnsModalOpen(true);
                       }}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition"
+                      className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#C6F432]" />
+                      <ShieldCheck className="w-4 h-4 text-[#C6F432]" size={18} />
                       <span>DNSSEC Check</span>
                     </button>
 
@@ -710,10 +737,10 @@ export default function AuthorizationsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => openActionModal("revoke_asset", undefined, asset)}
-                            className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20"
+                            className="min-h-[40px] text-xs sm:text-sm font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all duration-200"
                             title="Revoke asset testing rights (Requires password)"
                           >
-                            <ShieldOff className="w-3.5 h-3.5 mr-1" />
+                            <ShieldOff className="w-4 h-4 mr-1" size={18} />
                             <span>Revoke</span>
                           </Button>
                         )}
@@ -721,10 +748,10 @@ export default function AuthorizationsPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => openActionModal("delete_asset", undefined, asset)}
-                          className="text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
+                          className="min-h-[40px] text-xs sm:text-sm font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
                           title="Remove asset from ledger (Requires password)"
                         >
-                          <Trash2 className="w-3.5 h-3.5 mr-1" />
+                          <Trash2 className="w-4 h-4 mr-1" size={18} />
                           <span>Remove</span>
                         </Button>
                       </>
@@ -848,6 +875,7 @@ export default function AuthorizationsPage() {
               variant="ghost"
               size="sm"
               onClick={() => setShowModal(false)}
+              className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
             >
               Cancel
             </Button>
@@ -856,6 +884,7 @@ export default function AuthorizationsPage() {
               variant="primary"
               size="sm"
               loading={loading}
+              className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
             >
               Submit Authorization Record
             </Button>
@@ -881,7 +910,7 @@ export default function AuthorizationsPage() {
       >
         <form onSubmit={handleExecuteGovernanceAction} className="space-y-4">
           <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start space-x-2.5">
-            <KeyRound className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+            <KeyRound className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" size={20} />
             <div>
               <span className="font-semibold block mb-0.5 text-amber-200">Privileged Operator Identity Verification</span>
               <span className="text-zinc-300">
@@ -922,9 +951,9 @@ export default function AuthorizationsPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-xs text-muted hover:text-ink flex items-center space-x-1"
+                className="text-xs text-muted hover:text-ink flex items-center space-x-1 transition-all duration-200"
               >
-                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {showPassword ? <EyeOff className="w-4 h-4" size={18} /> : <Eye className="w-4 h-4" size={18} />}
                 <span>{showPassword ? "Hide" : "Show"}</span>
               </button>
             </div>
@@ -964,6 +993,7 @@ export default function AuthorizationsPage() {
               size="sm"
               onClick={closeActionModal}
               disabled={actionLoading}
+              className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
             >
               Cancel
             </Button>
@@ -972,9 +1002,9 @@ export default function AuthorizationsPage() {
               variant="primary"
               size="sm"
               loading={actionLoading}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="min-h-[40px] text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-all duration-200"
             >
-              <ShieldOff className="w-3.5 h-3.5 mr-1" />
+              <ShieldOff className="w-4 h-4 mr-1" size={18} />
               <span>
                 {actionType?.includes("delete") ? "Confirm Deletion" : "Confirm Revocation"}
               </span>
