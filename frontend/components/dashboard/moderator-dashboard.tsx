@@ -142,70 +142,70 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
       )}
 
       {/* 2. Governance KPI Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Pending Scope Queue</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Pending Scopes</span>
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
               <Hourglass className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
               {scopes.length}
             </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 font-mono">
-              Requires Sign-Off
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 font-mono whitespace-nowrap shrink-0">
+              Needs Sign-Off
             </span>
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Approved Active Scopes</span>
-            <div className="w-9 h-9 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432]">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Approved Scopes</span>
+            <div className="w-10 h-10 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 flex items-center justify-center text-[#C6F432] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
               {(assets || []).length}
             </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 font-mono">
-              Cryptographically Bound
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 font-mono whitespace-nowrap shrink-0">
+              Crypto-Bound
             </span>
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Rejected Scopes</span>
-            <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Rejected Scopes</span>
+            <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
               <ShieldAlert className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
               {rejectedCount}
             </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30 font-mono">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30 font-mono whitespace-nowrap shrink-0">
               Policy Enforced
             </span>
           </div>
         </div>
 
-        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between hover:border-white/20 transition-all group">
-          <div className="flex items-center justify-between text-zinc-300">
-            <span className="text-sm font-semibold">Scope Requests Logged</span>
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+        <div className="dark-card p-6 rounded-2xl flex flex-col justify-between gap-4 hover:border-white/20 transition-all group">
+          <div className="flex items-center justify-between gap-3 text-zinc-300">
+            <span className="text-sm font-semibold whitespace-nowrap truncate">Logged Requests</span>
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
-          <div className="flex items-baseline justify-between mt-5">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-3xl sm:text-4xl font-bold font-mono tracking-tight text-white">
               {totalRequests}
             </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono whitespace-nowrap shrink-0">
               Audit Trail
             </span>
           </div>
