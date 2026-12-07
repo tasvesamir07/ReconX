@@ -77,12 +77,12 @@ export function ThemeToggleButton({ className = "" }: { className?: string }) {
       onClick={toggleTheme}
       aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
       title={isLight ? "Switch to dark mode" : "Switch to light mode"}
-      className={`inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${className}`}
+      className={`inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/15 bg-[#181A20] hover:bg-[#22252E] text-zinc-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${className}`}
     >
       {isLight ? (
-        <Moon className="w-4 h-4 text-slate-700" aria-hidden="true" />
+        <Moon className="w-5 h-5 text-slate-700" aria-hidden="true" />
       ) : (
-        <Sun className="w-4 h-4 text-[#C6F432]" aria-hidden="true" />
+        <Sun className="w-5 h-5 text-[#C6F432]" aria-hidden="true" />
       )}
     </button>
   );

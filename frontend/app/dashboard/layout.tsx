@@ -639,14 +639,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             className="flex items-center space-x-2.5 min-w-0 flex-1 hover:opacity-80 transition group"
             title="View personal profile & identity"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#27272A] border border-white/10 flex items-center justify-center text-xs font-bold text-white shadow-sm shrink-0 group-hover:border-white/30">
+            <div className="w-10 h-10 rounded-xl bg-[#27272A] border border-white/15 flex items-center justify-center text-sm font-bold text-white shadow-sm shrink-0 group-hover:border-white/30">
               {userInitials}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-white truncate">
+              <div className="text-sm font-bold text-white truncate">
                 {user?.display_name || "User"}
               </div>
-              <div className="text-[10px] text-zinc-400 font-medium truncate">
+              <div className="text-xs text-zinc-300 font-medium truncate">
                 {userRoleDisplay}
               </div>
             </div>
@@ -655,7 +655,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             onClick={handleLogout}
             aria-label="Sign Out"
             title="Sign Out"
-            className="p-1.5 text-zinc-400 hover:text-red-400 rounded-lg hover:bg-white/5 transition shrink-0 ml-1"
+            className="w-10 h-10 flex items-center justify-center text-zinc-200 hover:text-red-300 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/15 transition shrink-0 ml-2"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -758,12 +758,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {/* Search Input Bar with ⌘K badge */}
             <button
               onClick={() => setCommandPaletteOpen(true)}
-              className="flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 rounded-xl border border-white/10 bg-[#121214] hover:bg-[#18181B] hover:border-white/20 text-xs sm:text-sm text-zinc-400 transition"
+              className="flex items-center space-x-2.5 sm:space-x-3 min-h-[44px] px-4 py-2 rounded-xl border border-white/15 bg-[#171A21] hover:bg-[#1E222B] hover:border-white/25 text-sm text-zinc-200 transition"
             >
-              <Search className="w-4 h-4 text-zinc-400 shrink-0" />
+              <Search className="w-4 h-4 text-zinc-300 shrink-0" />
               <span className="hidden sm:inline">Search domains, scans, LOAs</span>
               <span className="sm:hidden">Search</span>
-              <kbd className="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-zinc-400">
+              <kbd className="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-xs font-mono text-zinc-200">
                 ⌘K
               </kbd>
             </button>
@@ -774,7 +774,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {!isModerator && !isSuperAdmin && (
               <Link
                 href="/dashboard/assessments/new"
-                className="inline-flex items-center space-x-1.5 bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
+                className="inline-flex items-center space-x-2 min-h-[44px] bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-sm px-4 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 <span>Launch Scan</span>
@@ -784,7 +784,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {isModerator && (
               <Link
                 href="/dashboard/moderator"
-                className="inline-flex items-center space-x-1.5 bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
+                className="inline-flex items-center space-x-2 min-h-[44px] bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-sm px-4 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
               >
                 <Shield className="w-4 h-4 text-[#0B0B0C] shrink-0" />
                 <span>Review Scope{pendingCount > 0 ? ` (${pendingCount})` : ""}</span>
