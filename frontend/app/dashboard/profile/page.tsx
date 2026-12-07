@@ -90,7 +90,7 @@ export default function UserProfilePage() {
 
     setUpdating(true);
     try {
-      const res = await apiRequest<{ status: string; user: UserType }>("/auth/profile", {
+      const res = await apiRequest<UserType | { status: string; user: UserType }>("/auth/profile", {
         method: "PUT",
         body: JSON.stringify({
           display_name: displayName.trim(),
@@ -99,7 +99,10 @@ export default function UserProfilePage() {
           bio: bio.trim() || null,
         }),
       });
-      setUser(res.user);
+      setUser((res as any)?.user ?? (res as UserType));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("reconx_profile_updated"));
+      }
       toast({
         title: "Profile Saved",
         description: "Your identity details, phone number, and avatar have been updated.",

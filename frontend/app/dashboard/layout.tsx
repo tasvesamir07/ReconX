@@ -99,6 +99,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   };
 
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
   useEffect(() => {
     async function loadSession() {
       try {
@@ -195,11 +197,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const handleQueueSync = () => {
       fetchPendingQueue();
     };
+    const handleProfileSync = async () => {
+      try {
+        const sessionData = await apiRequest<{ user: User }>("/auth/me", { cache: "no-store" });
+        setUser(sessionData.user);
+        setAvatarLoadError(false);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("reconx_cached_session_user", JSON.stringify(sessionData.user));
+        }
+      } catch {
+        // ignore transient refresh failure
+      }
+    };
     window.addEventListener("reconx_scope_moderated", handleQueueSync);
     window.addEventListener("reconx_scope_submitted", handleQueueSync);
+    window.addEventListener("reconx_profile_updated", handleProfileSync);
     return () => {
       window.removeEventListener("reconx_scope_moderated", handleQueueSync);
       window.removeEventListener("reconx_scope_submitted", handleQueueSync);
+      window.removeEventListener("reconx_profile_updated", handleProfileSync);
     };
   }, []);
 
@@ -632,34 +648,42 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </nav>
 
       {/* 4. Bottom Profile Card -> Links to /dashboard/profile */}
-      <div className="p-3 border-t border-white/10 bg-[#121214] shrink-0">
-        <div className="p-2.5 rounded-xl border border-white/10 bg-[#18181B] flex items-center justify-between">
-          <Link
-            href="/dashboard/profile"
-            className="flex items-center space-x-2.5 min-w-0 flex-1 hover:opacity-80 transition group"
-            title="View personal profile & identity"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#27272A] border border-white/15 flex items-center justify-center text-sm font-bold text-white shadow-sm shrink-0 group-hover:border-white/30">
-              {userInitials}
+      <div className="p-3 border-t border-white/10 bg-[#121214] shrink-0 space-y-2">
+        <Link
+          href="/dashboard/profile"
+          className="p-2.5 rounded-xl border border-white/15 bg-[#18181B] hover:border-white/30 flex items-center space-x-3 min-w-0 transition group"
+          title="View personal profile & identity"
+        >
+          <div className="w-10 h-10 rounded-xl bg-[#27272A] border border-white/15 flex items-center justify-center text-sm font-bold text-white shadow-sm shrink-0 overflow-hidden group-hover:border-[#C6F432]/50">
+            {user?.avatar_url && !avatarLoadError ? (
+              <img
+                src={user.avatar_url}
+                alt={user.display_name || "User avatar"}
+                onError={() => setAvatarLoadError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              userInitials
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-bold text-white truncate">
+              {user?.display_name || "User"}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold text-white truncate">
-                {user?.display_name || "User"}
-              </div>
-              <div className="text-xs text-zinc-300 font-medium truncate">
-                {userRoleDisplay}
-              </div>
+            <div className="text-xs text-zinc-300 font-medium truncate">
+              {userRoleDisplay}
             </div>
-          </Link>
-          <button
-            onClick={handleLogout}
-            aria-label="Sign Out"
-            title="Sign Out"
-            className="w-10 h-10 flex items-center justify-center text-zinc-200 hover:text-red-300 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/15 transition shrink-0 ml-2"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+          </div>
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          aria-label="Sign Out"
+          className="w-full min-h-[40px] px-3 py-2 flex items-center justify-center gap-2 text-xs font-semibold text-zinc-200 hover:text-red-300 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/15 hover:border-red-500/30 transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </div>
   );
