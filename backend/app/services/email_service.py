@@ -19,6 +19,7 @@ class BaseMailProvider(ABC):
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
+        from_email: Optional[str] = None,
     ) -> bool:
         pass
 
@@ -34,8 +35,10 @@ class LocalMailProvider(BaseMailProvider):
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
+        from_email: Optional[str] = None,
     ) -> bool:
         email_record = {
+            "from": from_email or settings.EMAIL_FROM,
             "to": to_email,
             "subject": subject,
             "text": body_text,
@@ -61,6 +64,7 @@ class ResendMailProvider(BaseMailProvider):
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
+        from_email: Optional[str] = None,
     ) -> bool:
         import httpx
 
@@ -70,8 +74,9 @@ class ResendMailProvider(BaseMailProvider):
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
+        chosen_from = from_email or settings.EMAIL_FROM
         payload = {
-            "from": settings.EMAIL_FROM,
+            "from": chosen_from,
             "to": [to_email],
             "subject": subject,
             "text": body_text,
@@ -84,6 +89,15 @@ class ResendMailProvider(BaseMailProvider):
                 resp = await client.post(url, headers=headers, json=payload)
                 if resp.status_code in (200, 201):
                     return True
+                # If a custom sender domain is unverified on Resend, fallback to verified EMAIL_FROM
+                if resp.status_code == 403 and chosen_from != settings.EMAIL_FROM:
+                    payload["from"] = settings.EMAIL_FROM
+                    retry_resp = await client.post(url, headers=headers, json=payload)
+                    if retry_resp.status_code in (200, 201):
+                        return True
+                    self.last_error = f"Resend HTTP {retry_resp.status_code}: {retry_resp.text}"
+                    logger.error(f"Failed to send email via Resend: {retry_resp.status_code} {retry_resp.text}")
+                    return False
                 self.last_error = f"Resend HTTP {resp.status_code}: {resp.text}"
                 logger.error(f"Failed to send email via Resend: {resp.status_code} {resp.text}")
                 return False
@@ -102,10 +116,11 @@ class SMTPMailProvider(BaseMailProvider):
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
+        from_email: Optional[str] = None,
     ) -> bool:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
-        msg["From"] = settings.EMAIL_FROM or settings.SMTP_USER
+        msg["From"] = from_email or settings.EMAIL_FROM or settings.SMTP_USER
         msg["To"] = to_email
         if settings.EMAIL_REPLY_TO:
             msg["Reply-To"] = settings.EMAIL_REPLY_TO
@@ -131,8 +146,9 @@ class SMTPMailProvider(BaseMailProvider):
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
+        from_email: Optional[str] = None,
     ) -> bool:
-        return await asyncio.to_thread(self._send_sync, to_email, subject, body_text, body_html)
+        return await asyncio.to_thread(self._send_sync, to_email, subject, body_text, body_html, from_email)
 
 
 def get_mail_provider() -> BaseMailProvider:

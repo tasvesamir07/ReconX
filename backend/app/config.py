@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_USE_TLS: bool = True
     EMAIL_FROM: str = "ReconX <onboarding@resend.dev>"
+    EMAIL_FROM_SUPPORT: str = "ReconX Support <onboarding@resend.dev>"
+    EMAIL_FROM_NOTIFICATIONS: str = "ReconX Notifications <onboarding@resend.dev>"
     EMAIL_REPLY_TO: str = "tasvesamir15471@gmail.com"
     OTP_TTL_SECONDS: int = 300
     OTP_RESEND_COOLDOWN_SECONDS: int = 60

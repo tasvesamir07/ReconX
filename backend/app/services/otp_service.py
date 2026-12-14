@@ -65,7 +65,12 @@ class OTPService:
             f"If you did not request this, please ignore this email.\n\n"
             f"— The ReconX Security Team"
         )
-        await mail_provider.send_mail(normalized_email, subject, text)
+        await mail_provider.send_mail(
+            normalized_email,
+            subject,
+            text,
+            from_email=settings.EMAIL_FROM_SUPPORT,
+        )
         return raw_code
 
     @staticmethod

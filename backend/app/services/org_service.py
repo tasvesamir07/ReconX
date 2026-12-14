@@ -164,7 +164,13 @@ class OrganizationService:
             f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Restricted to <strong>{safe_email}</strong>. One-time use only; expires in 7 days.</p>"
             f"</div>"
         )
-        sent_ok = await mail_provider.send_mail(normalized_email, subject, text, body_html)
+        sent_ok = await mail_provider.send_mail(
+            normalized_email,
+            subject,
+            text,
+            body_html,
+            from_email=settings.EMAIL_FROM_NOTIFICATIONS,
+        )
         is_local_mail = isinstance(mail_provider, LocalMailProvider)
         email_error = getattr(mail_provider, "last_error", None)
         return {
@@ -178,7 +184,7 @@ class OrganizationService:
             "revoked_at": invitation.revoked_at,
             "email_sent": bool(sent_ok and not is_local_mail),
             "email_error": email_error,
-            "sender_email": settings.EMAIL_FROM,
+            "sender_email": settings.EMAIL_FROM_NOTIFICATIONS,
             "rendered_message": text,
             "invite_url": invite_url,
         }
