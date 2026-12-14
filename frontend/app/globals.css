@@ -85,9 +85,9 @@
     scrollbar-color: theme("colors.border.strong") transparent;
   }
 
-  /* Reduced motion */
+  /* Reduced motion (keep active loading spinners rotating so UI never looks frozen) */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(.animate-spin):not(.animate-spin-slow),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;

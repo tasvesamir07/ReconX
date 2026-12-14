@@ -3,9 +3,11 @@ Secure file upload service for authorization documents.
 Handles MIME validation, size limits, SHA-256 hashing, and secure storage.
 """
 import hashlib
+import io
 import logging
 import os
 import uuid
+import zipfile
 from pathlib import Path
 from typing import BinaryIO, Tuple
 
@@ -112,9 +114,15 @@ class DocumentService:
             return "text/plain"
         except UnicodeDecodeError:
             pass
-        # DOCX (ZIP-based)
-        if content.startswith(b"PK\x03\x04") and b"word/" in content[:1024]:
-            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        # DOCX (ZIP-based OOXML — check actual ZIP entries rather than only first 1024 bytes)
+        if content.startswith(b"PK\x03\x04"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(content)) as zf:
+                    names = zf.namelist()
+                    if any(n.startswith("word/") for n in names) or "[Content_Types].xml" in names:
+                        return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            except zipfile.BadZipFile:
+                pass
         # DOC (OLE)
         if content.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
             return "application/msword"
