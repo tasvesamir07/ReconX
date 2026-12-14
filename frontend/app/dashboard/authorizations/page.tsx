@@ -113,6 +113,7 @@ export default function AuthorizationsPage() {
   // ONLY Compliance Moderator, Platform Super Admin, or Org Owner/Admin can revoke/delete.
   // Security Analysts have strictly read-only access to authorized scopes.
   const isPlatformGovernance = user?.platform_role === "SUPER_ADMIN" || user?.platform_role === "MODERATOR";
+  const isModerator = user?.platform_role === "MODERATOR";
   const isOrgLeader = orgs.some((o) => o.role === "OWNER" || o.role === "ADMIN");
   const isGovernanceAdmin = isPlatformGovernance || isOrgLeader;
 
@@ -281,17 +282,19 @@ export default function AuthorizationsPage() {
             Manage signed company authorization records, moderator-approved testing domains, and access control.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setShowModal(true)}
-            className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
-          >
-            <Plus className="w-4 h-4 mr-1.5" size={18} />
-            <span>Submit Authorization Scope</span>
-          </Button>
-        </div>
+        {!isModerator && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowModal(true)}
+              className="min-h-[40px] text-xs sm:text-sm font-semibold transition-all duration-200"
+            >
+              <Plus className="w-4 h-4 mr-1.5" size={18} />
+              <span>Submit Authorization Scope</span>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Workflow Explainer Banner */}
@@ -457,24 +460,26 @@ export default function AuthorizationsPage() {
                       >
                         {req.status === "revoked" ? "Access Revoked" : req.status.replace("_", " ")}
                       </span>
-                      <h4 className="font-semibold text-ink text-base">{req.company_name}</h4>
+                      <div className="min-w-0">
+                        <h4 className="font-semibold text-ink text-base truncate">{req.company_name}</h4>
+                        <span className="text-[11px] text-muted block">
+                          Submitted: {formatDateTime(req.created_at)}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Action Toolbar */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-muted mr-2 hidden md:inline">
-                        Submitted: {formatDateTime(req.created_at)}
-                      </span>
-
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {/* Interactive Proof Actions */}
                       <button
                         onClick={() => {
                           setSelectedLoaReq(req);
                           setLoaModalOpen(true);
                         }}
-                        className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
+                        title="View signed Letter of Authorization summary"
+                        className="inline-flex items-center space-x-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
                       >
-                        <FileCheck2 className="w-4 h-4 text-[#C6F432]" size={18} />
+                        <FileCheck2 className="w-4 h-4 text-[#C6F432]" size={16} />
                         <span>Signed LOA</span>
                       </button>
                       <button
@@ -483,10 +488,11 @@ export default function AuthorizationsPage() {
                           setDnsModalCompany(req.company_name);
                           setDnsModalOpen(true);
                         }}
-                        className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
+                        title="Inspect DNS TXT ownership verification record"
+                        className="inline-flex items-center space-x-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
                       >
-                        <Globe className="w-4 h-4 text-[#C6F432]" size={18} />
-                        <span>DNS Challenge</span>
+                        <Globe className="w-4 h-4 text-[#C6F432]" size={16} />
+                        <span>DNS Ownership</span>
                       </button>
 
                       {/* Privileged Governance Actions (Moderator / Admin ONLY with Password Re-Authentication) */}
@@ -497,10 +503,10 @@ export default function AuthorizationsPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => openActionModal("revoke_auth", req)}
-                              className="min-h-[40px] text-xs sm:text-sm font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all duration-200"
+                              className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/25 transition-all duration-200"
                               title="Revoke testing access (Requires password)"
                             >
-                              <ShieldOff className="w-4 h-4 mr-1" size={18} />
+                              <ShieldOff className="w-4 h-4 mr-1.5" size={16} />
                               <span>Revoke Access</span>
                             </Button>
                           )}
@@ -508,10 +514,10 @@ export default function AuthorizationsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => openActionModal("delete_auth", req)}
-                            className="min-h-[40px] text-xs sm:text-sm font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
+                            className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 border border-rose-500/25 transition-all duration-200"
                             title="Delete authorization record (Requires password)"
                           >
-                            <Trash2 className="w-4 h-4 mr-1" size={18} />
+                            <Trash2 className="w-4 h-4 mr-1.5" size={16} />
                             <span>Delete</span>
                           </Button>
                         </>
@@ -555,33 +561,35 @@ export default function AuthorizationsPage() {
                           AI Check: {req.ai_extraction_status || "pending"}
                         </span>
                       </div>
-                      <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-ink cursor-pointer transition-all duration-200">
-                        <Upload className="w-4 h-4 text-[#C6F432]" size={18} />
-                        <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
-                        <input
-                          type="file"
-                          accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"
-                          className="hidden"
-                          disabled={uploadingForId === req.id}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            setUploadingForId(req.id);
-                            try {
-                              const fd = new FormData();
-                              fd.append("file", file);
-                              await apiRequest(`/authorizations/${req.id}/documents`, { method: "POST", body: fd });
-                              toast({ title: "Document Uploaded", description: "AI validation completed and sent to moderator.", variant: "success" });
-                              await loadData();
-                            } catch (err: any) {
-                              toast({ title: "Upload Failed", description: err?.message || "Could not upload document.", variant: "error" });
-                            } finally {
-                              setUploadingForId(null);
-                              e.target.value = "";
-                            }
-                          }}
-                        />
-                      </label>
+                      {!isModerator && (
+                        <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-ink cursor-pointer transition-all duration-200">
+                          <Upload className="w-4 h-4 text-[#C6F432]" size={18} />
+                          <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.docx,.png,.jpg,.jpeg,.txt"
+                            className="hidden"
+                            disabled={uploadingForId === req.id}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setUploadingForId(req.id);
+                              try {
+                                const fd = new FormData();
+                                fd.append("file", file);
+                                await apiRequest(`/authorizations/${req.id}/documents`, { method: "POST", body: fd });
+                                toast({ title: "Document Uploaded", description: "AI validation completed and sent to moderator.", variant: "success" });
+                                await loadData();
+                              } catch (err: any) {
+                                toast({ title: "Upload Failed", description: err?.message || "Could not upload document.", variant: "error" });
+                              } finally {
+                                setUploadingForId(null);
+                                e.target.value = "";
+                              }
+                            }}
+                          />
+                        </label>
+                      )}
                     </div>
 
                     {(docsByAuth[req.id] || []).length > 0 ? (
@@ -608,8 +616,10 @@ export default function AuthorizationsPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-amber-400">
-                        No authorization letter uploaded yet. Upload a PDF, image, or signed TXT proof so AI and the moderator can verify it.
+                      <p className="text-[11px] text-amber-500">
+                        {isModerator
+                          ? "No authorization proof document was uploaded by the requester yet."
+                          : "No authorization letter uploaded yet. Upload a PDF, image, or signed TXT proof so AI and the moderator can verify it."}
                       </p>
                     )}
 
