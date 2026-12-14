@@ -46,6 +46,9 @@ class ChangePasswordConfirmRequest(BaseModel):
     confirm_password: str = Field(..., min_length=8, max_length=128)
     otp: str = Field(..., min_length=6, max_length=6)
 
+class FirebaseAuthRequest(BaseModel):
+    id_token: str = Field(..., min_length=20, max_length=8192)
+
 class ProfileUpdateRequest(BaseModel):
     display_name: Optional[str] = Field(None, min_length=2, max_length=100)
     phone_number: Optional[str] = Field(None, max_length=50)

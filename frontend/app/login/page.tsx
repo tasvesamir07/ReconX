@@ -9,6 +9,7 @@ import { DemoAccountCards, DemoPreset } from "@/components/auth/demo-account-car
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthSplitShowcase } from "@/components/auth/auth-split-showcase";
 import { ThemeToggleButton } from "@/components/theme-provider";
+import { isFirebaseGoogleConfigured, signInWithFirebaseGoogle } from "@/lib/firebase";
 
 const OAUTH_META: Record<string, { label: string; mark: React.ReactNode }> = {
   github: {
@@ -47,6 +48,7 @@ export default function LoginPage() {
   const [redirectTo, setRedirectTo] = useState<string>("/dashboard");
   const [emailLocked, setEmailLocked] = useState(false);
   const [oauthProviders, setOauthProviders] = useState<string[]>([]);
+  const [firebaseGoogleReady, setFirebaseGoogleReady] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -72,9 +74,18 @@ export default function LoginPage() {
     }
 
     let cancelled = false;
-    apiRequest<{ providers: string[] }>("/auth/oauth/providers")
+    const clientFirebaseReady = isFirebaseGoogleConfigured();
+    if (clientFirebaseReady) {
+      setFirebaseGoogleReady(true);
+    }
+    apiRequest<{ providers: string[]; firebase_google?: boolean }>("/auth/oauth/providers")
       .then((data) => {
-        if (!cancelled && Array.isArray(data?.providers)) setOauthProviders(data.providers);
+        if (!cancelled) {
+          if (Array.isArray(data?.providers)) setOauthProviders(data.providers);
+          if (data?.firebase_google && clientFirebaseReady) {
+            setFirebaseGoogleReady(true);
+          }
+        }
       })
       .catch(() => {
         // SSO is optional; password sign-in remains available.
@@ -87,6 +98,35 @@ export default function LoginPage() {
   const startOAuth = (provider: string) => {
     const redirectParam = redirectTo !== "/dashboard" ? `?redirect=${encodeURIComponent(redirectTo)}` : "";
     window.location.href = `${API_BASE_URL}/auth/oauth/${provider}/start${redirectParam}`;
+  };
+
+  const handleFirebaseGoogleLogin = async () => {
+    setError(null);
+    setLoading(true);
+    setLoggingInRole("Google");
+    try {
+      const { idToken, email: googleEmail } = await signInWithFirebaseGoogle();
+      if (emailLocked && email && googleEmail && googleEmail.toLowerCase() !== email.toLowerCase()) {
+        setError(`This invitation is restricted to ${email}. You signed in as ${googleEmail}.`);
+        return;
+      }
+      await apiRequest("/auth/firebase/google", {
+        method: "POST",
+        body: JSON.stringify({ id_token: idToken }),
+      });
+      router.push(redirectTo);
+    } catch (err: any) {
+      if (err?.code === "auth/popup-closed-by-user") {
+        setError("Google sign-in popup was closed before completing.");
+      } else if (err instanceof ReconXApiError) {
+        setError(err.message || "Google sign-in failed.");
+      } else {
+        setError(err?.message || "Could not complete Google sign-in.");
+      }
+    } finally {
+      setLoading(false);
+      setLoggingInRole(null);
+    }
   };
 
   const performLogin = async (loginEmail: string, loginPass: string, roleName?: string) => {
@@ -226,7 +266,7 @@ export default function LoginPage() {
             </Link>
           </p>
 
-          {oauthProviders.length > 0 && (
+          {(firebaseGoogleReady || oauthProviders.length > 0) && (
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-[10px] uppercase tracking-wider text-zinc-500">
                 <span className="h-px flex-1 bg-white/10" />
@@ -234,20 +274,33 @@ export default function LoginPage() {
                 <span className="h-px flex-1 bg-white/10" />
               </div>
               <div className="grid gap-2">
-                {oauthProviders.map((provider) => {
-                  const meta = OAUTH_META[provider] ?? { label: provider, mark: null };
-                  return (
-                    <button
-                      key={provider}
-                      type="button"
-                      onClick={() => startOAuth(provider)}
-                      className="w-full h-11 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white hover:bg-white/10 hover:border-white/20 transition-colors inline-flex items-center justify-center gap-2"
-                    >
-                      {meta.mark}
-                      Continue with {meta.label}
-                    </button>
-                  );
-                })}
+                {firebaseGoogleReady && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleFirebaseGoogleLogin}
+                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {OAUTH_META.google.mark}
+                    <span>{loggingInRole === "Google" ? "Signing in with Google..." : "Continue with Google"}</span>
+                  </button>
+                )}
+                {oauthProviders
+                  .filter((p) => !(firebaseGoogleReady && p === "google"))
+                  .map((provider) => {
+                    const meta = OAUTH_META[provider] ?? { label: provider, mark: null };
+                    return (
+                      <button
+                        key={provider}
+                        type="button"
+                        onClick={() => startOAuth(provider)}
+                        className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-colors inline-flex items-center justify-center gap-2"
+                      >
+                        {meta.mark}
+                        Continue with {meta.label}
+                      </button>
+                    );
+                  })}
               </div>
             </div>
           )}

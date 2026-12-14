@@ -15,6 +15,7 @@ from app.models.user import User
 from app.schemas.auth import (
     ChangePasswordConfirmRequest,
     ChangePasswordOTPRequest,
+    FirebaseAuthRequest,
     ForgotPasswordRequest,
     LoginRequest,
     ProfileUpdateRequest,
@@ -111,7 +112,47 @@ def login(data: LoginRequest, request: Request, response: Response, db: Session 
 @router.get("/oauth/providers")
 def oauth_providers():
     """List OAuth providers that have a complete server configuration."""
-    return {"providers": oauth_service.enabled_providers()}
+    return {
+        "providers": oauth_service.enabled_providers(),
+        "firebase_google": bool((settings.FIREBASE_PROJECT_ID or "").strip()),
+    }
+
+@router.post("/firebase/google", dependencies=[Depends(limit_auth_requests)])
+async def firebase_google_login(
+    data: FirebaseAuthRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """Verify a Firebase Google Sign-In ID token and establish a ReconX session."""
+    from app.services.firebase_auth_service import verify_firebase_id_token
+
+    try:
+        profile = await verify_firebase_id_token(data.id_token)
+    except oauth_service.OAuthError as exc:
+        raise ReconXException(401, "FIREBASE_AUTH_FAILED", str(exc))
+
+    user, session_token = AuthService.login_with_oauth(
+        db,
+        provider="firebase_google",
+        provider_subject=profile.subject,
+        provider_email=profile.email,
+        display_name=profile.display_name,
+        avatar_url=None,
+        ip=client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+    AuditService.log(
+        db,
+        "user.login_firebase_google",
+        "user",
+        str(user.id),
+        actor_id=user.id,
+        ip_address=client_ip(request),
+        metadata_json={"provider": "firebase_google"},
+    )
+    _establish_session(response, session_token)
+    return {"user": user, "status": "authenticated"}
 
 
 @router.get("/oauth/{provider}/start")
