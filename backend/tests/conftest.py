@@ -4,6 +4,7 @@ Environment is configured *before* any app module is imported so that the
 application engine, the seeder, and the tests all point at the dedicated test
 database instead of the developer database.
 """
+import base64
 import os
 import re
 
@@ -63,6 +64,7 @@ settings.CSRF_ENABLED = False
 settings.SCAN_EXECUTION_BACKEND = "native"
 settings.SEED_DEMO_DATA = True  # tests rely on the seeded demo accounts
 settings.INTEL_ENABLED = False
+settings.EMAIL_PROVIDER = "local"
 
 _ensure_database(TEST_DATABASE_URL)
 
@@ -124,3 +126,25 @@ def client(db):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+# ── Auth fixture ──────────────────────────────────────────────────────────
+
+@pytest.fixture
+def admin_session(client, db):
+    """Function-scoped login as SUPER_ADMIN.
+
+    The TestClient automatically persists the reconx_session cookie across
+    all subsequent requests within the same test process.  Returning None
+    (or an empty dict) is sufficient — the client keeps the cookie.
+    """
+    login_data = {
+        "email": "admin@reconx.local",
+        "password": "DemoPassword2026!",
+    }
+    response = client.post("/api/v1/auth/login", json=login_data)
+    assert response.status_code == 200, f"Login failed: {response.status_code}"
+    # The cookie is now stored in the test client; no return value needed.
+
+
+# ── End of conftest ──────────────────────────────────────────────────────
