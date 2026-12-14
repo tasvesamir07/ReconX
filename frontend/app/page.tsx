@@ -671,7 +671,7 @@ export default function LandingPage() {
                     </button>
                   </div>
 
-                  <div className="pt-3 flex items-baseline space-x-2">
+                  <div className="pt-4 pb-1 flex items-baseline space-x-2.5">
                     <span className="text-5xl font-serif font-bold text-white tracking-tight leading-none transition-all">
                       {hoverIndex !== null ? graphPoints[hoverIndex].score : displayScore || (autoSealOn ? 94 : 88)}
                     </span>
@@ -679,7 +679,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Real-time Telemetry Status Line (Fixed height container prevents layout shift glitch) */}
-                  <div className="h-6 text-[11px] font-mono text-[#C6F432] pt-0.5 flex items-center overflow-hidden">
+                  <div className="min-h-[28px] mt-2.5 text-[11px] font-mono text-[#C6F432] flex items-center overflow-hidden">
                     <TypewriterText
                       text={
                         hoverIndex !== null
@@ -692,7 +692,7 @@ export default function LandingPage() {
 
                   {/* Interactive SVG Sparkline Chart with Full Magnetic Scrubber */}
                   <div
-                    className="w-full h-28 relative mt-3 select-none cursor-crosshair"
+                    className="w-full h-28 relative mt-5 select-none cursor-crosshair"
                     onMouseMove={handleChartMouseMove}
                     onMouseLeave={handleChartMouseLeave}
                   >
