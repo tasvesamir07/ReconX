@@ -487,16 +487,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   {currentOrg?.id === org.id && <Check size={18} className="w-[18px] h-[18px] shrink-0 ml-2 text-[#C6F432]" />}
                 </button>
               ))}
-
-              <div className="border-t border-white/10 pt-1.5 mt-1">
-                <Link
-                  href="/dashboard/team"
-                  {...prefetchProps("/organizations")}
-                  className="w-full block px-3 py-1.5 rounded-xl text-xs font-semibold text-[#C6F432] hover:bg-white/5 transition"
-                >
-                  Manage Team Members →
-                </Link>
-              </div>
             </div>
           )}
         </div>

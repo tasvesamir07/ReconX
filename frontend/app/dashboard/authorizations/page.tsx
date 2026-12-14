@@ -371,7 +371,7 @@ export default function AuthorizationsPage() {
             }`}
           >
             <FileCheck2 className="w-4 h-4" size={18} />
-            <span>Authorization Records</span>
+            <span>Submitted Requests &amp; Docs</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {requests.length}
             </span>
@@ -385,7 +385,7 @@ export default function AuthorizationsPage() {
             }`}
           >
             <Globe className="w-4 h-4" size={18} />
-            <span>Authorized Assets Ledger</span>
+            <span>Approved Target Domains</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {assets.length}
             </span>
@@ -470,31 +470,6 @@ export default function AuthorizationsPage() {
 
                     {/* Action Toolbar */}
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {/* Interactive Proof Actions */}
-                      <button
-                        onClick={() => {
-                          setSelectedLoaReq(req);
-                          setLoaModalOpen(true);
-                        }}
-                        title="View signed Letter of Authorization summary"
-                        className="inline-flex items-center space-x-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
-                      >
-                        <FileCheck2 className="w-4 h-4 text-[#C6F432]" size={16} />
-                        <span>Signed LOA</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          setDnsModalDomain(req.requested_scope.domains[0] || "acmedefense.com");
-                          setDnsModalCompany(req.company_name);
-                          setDnsModalOpen(true);
-                        }}
-                        title="Inspect DNS TXT ownership verification record"
-                        className="inline-flex items-center space-x-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
-                      >
-                        <Globe className="w-4 h-4 text-[#C6F432]" size={16} />
-                        <span>DNS Ownership</span>
-                      </button>
-
                       {/* Privileged Governance Actions (Moderator / Admin ONLY with Password Re-Authentication) */}
                       {isGovernanceAdmin ? (
                         <>
@@ -728,18 +703,6 @@ export default function AuthorizationsPage() {
 
                   {/* Asset Action Buttons */}
                   <div className="flex items-center space-x-2 shrink-0">
-                    <button
-                      onClick={() => {
-                        setDnsModalDomain(asset.canonical_host);
-                        setDnsModalCompany("Authorized Asset Scope");
-                        setDnsModalOpen(true);
-                      }}
-                      className="inline-flex items-center space-x-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 transition-all duration-200"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-[#C6F432]" size={18} />
-                      <span>DNSSEC Check</span>
-                    </button>
-
                     {isGovernanceAdmin && (
                       <>
                         {asset.status === "active" && (
@@ -747,10 +710,10 @@ export default function AuthorizationsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => openActionModal("revoke_asset", undefined, asset)}
-                            className="min-h-[40px] text-xs sm:text-sm font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all duration-200"
+                            className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 border border-amber-500/25 transition-all duration-200"
                             title="Revoke asset testing rights (Requires password)"
                           >
-                            <ShieldOff className="w-4 h-4 mr-1" size={18} />
+                            <ShieldOff className="w-4 h-4 mr-1.5" size={16} />
                             <span>Revoke</span>
                           </Button>
                         )}
@@ -758,10 +721,10 @@ export default function AuthorizationsPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => openActionModal("delete_asset", undefined, asset)}
-                          className="min-h-[40px] text-xs sm:text-sm font-semibold text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-200"
+                          className="min-h-[38px] px-3 py-1.5 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 border border-rose-500/25 transition-all duration-200"
                           title="Remove asset from ledger (Requires password)"
                         >
-                          <Trash2 className="w-4 h-4 mr-1" size={18} />
+                          <Trash2 className="w-4 h-4 mr-1.5" size={16} />
                           <span>Remove</span>
                         </Button>
                       </>

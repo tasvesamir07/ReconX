@@ -504,7 +504,6 @@ export default function TeamManagementPage() {
                   <th className="px-6 py-3.5">Email</th>
                   <th className="px-6 py-3.5">Role</th>
                   <th className="px-6 py-3.5">Joined At</th>
-                  {isOrgModerator && <th className="px-6 py-3.5 text-right">Moderator Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -535,21 +534,6 @@ export default function TeamManagementPage() {
                     <td className="px-6 py-4 text-xs font-mono text-zinc-400">
                       {formatDateTime(member.joined_at)}
                     </td>
-                    {isOrgModerator && (
-                      <td className="px-6 py-4 text-right">
-                        {member.user_id !== currentUser?.id && (
-                          <button
-                            onClick={() => handleRevokeMember(member)}
-                            disabled={revokingId === member.user_id}
-                            className="inline-flex items-center space-x-1.5 min-h-[40px] px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs sm:text-sm font-semibold transition-all duration-200 disabled:opacity-40"
-                            title="Revoke member access permanently"
-                          >
-                            <UserMinus className="w-4 h-4" size={18} />
-                            <span>{revokingId === member.user_id ? "Revoking..." : "Revoke Access"}</span>
-                          </button>
-                        )}
-                      </td>
-                    )}
                   </tr>
                 ))}
               </tbody>
