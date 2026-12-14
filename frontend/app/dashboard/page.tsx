@@ -45,6 +45,10 @@ export default function DashboardOverviewPage() {
         currentUser?.platform_role === "MODERATOR" ||
         currentUser?.platform_role === "SUPER_ADMIN";
 
+      const activeOrgId =
+        typeof window !== "undefined" ? localStorage.getItem("reconx_active_org_id") : null;
+      const isSoloWorkspace = !isModeratorOrAdmin && (!activeOrgId || activeOrgId === "solo");
+
       const [scansData, assetsData, authzData, metricsData, auditData] = await Promise.all([
         apiRequest<ScanType[]>("/scans"),
         apiRequest<ApprovedAsset[]>("/assets"),
@@ -57,9 +61,27 @@ export default function DashboardOverviewPage() {
           : Promise.resolve([]),
       ]);
 
-      setScans(scansData || []);
-      setAssets(assetsData || []);
-      setAuthorizations(authzData || []);
+      const scopedScans = isModeratorOrAdmin
+        ? scansData || []
+        : isSoloWorkspace
+        ? (scansData || []).filter((s) => !s.organization_id)
+        : (scansData || []).filter((s) => s.organization_id === activeOrgId);
+
+      const scopedAssets = isModeratorOrAdmin
+        ? assetsData || []
+        : isSoloWorkspace
+        ? (assetsData || []).filter((a) => !a.organization_id)
+        : (assetsData || []).filter((a) => a.organization_id === activeOrgId);
+
+      const scopedAuthz = isModeratorOrAdmin
+        ? authzData || []
+        : isSoloWorkspace
+        ? (authzData || []).filter((r) => !r.organization_id)
+        : (authzData || []).filter((r) => r.organization_id === activeOrgId);
+
+      setScans(scopedScans);
+      setAssets(scopedAssets);
+      setAuthorizations(scopedAuthz);
       setMetrics(metricsData || null);
       setAdminAuditEvents(auditData || []);
     } catch (err: any) {
@@ -98,6 +120,7 @@ export default function DashboardOverviewPage() {
     window.addEventListener("reconx_scan_updated", handleRefresh);
     window.addEventListener("reconx_scope_moderated", handleRefresh);
     window.addEventListener("reconx_scope_submitted", handleRefresh);
+    window.addEventListener("reconx_workspace_changed", handleRefresh);
 
     // Auto-refresh interval (every 10 seconds, visibility-aware) to capture worker completion
     const interval = setInterval(() => {
@@ -112,6 +135,7 @@ export default function DashboardOverviewPage() {
       window.removeEventListener("reconx_scan_updated", handleRefresh);
       window.removeEventListener("reconx_scope_moderated", handleRefresh);
       window.removeEventListener("reconx_scope_submitted", handleRefresh);
+      window.removeEventListener("reconx_workspace_changed", handleRefresh);
       clearInterval(interval);
     };
   }, [fetchDashboardData]);

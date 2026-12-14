@@ -59,10 +59,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(() => {
     if (typeof window !== "undefined") {
       try {
+        const savedOrgId = localStorage.getItem("reconx_active_org_id");
+        if (savedOrgId === "solo") return null;
         const cached = localStorage.getItem("reconx_cached_orgs");
         if (cached) {
           const list = JSON.parse(cached);
-          if (Array.isArray(list) && list.length > 0) return list[0];
+          if (Array.isArray(list) && list.length > 0) {
+            return (savedOrgId && list.find((o: Organization) => o.id === savedOrgId)) || list[0];
+          }
         }
       } catch {}
     }

@@ -37,6 +37,23 @@ export default function ReportsArchivePage() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("reconx_active_org_id");
+    }
+    return null;
+  });
+  const [isOversight, setIsOversight] = useState(false);
+
+  useEffect(() => {
+    const syncWorkspace = () => {
+      if (typeof window !== "undefined") {
+        setActiveOrgId(localStorage.getItem("reconx_active_org_id"));
+      }
+    };
+    window.addEventListener("reconx_workspace_changed", syncWorkspace);
+    return () => window.removeEventListener("reconx_workspace_changed", syncWorkspace);
+  }, []);
 
   const handleDeleteScan = async () => {
     if (!deleteTargetId) return;
@@ -76,7 +93,12 @@ export default function ReportsArchivePage() {
 
   const loadReports = useCallback(async () => {
     try {
-      const scanList = await apiRequest<Scan[]>("/scans");
+      const [sessionData, scanList] = await Promise.all([
+        apiRequest<{ user: { platform_role: string } }>("/auth/me"),
+        apiRequest<Scan[]>("/scans"),
+      ]);
+      const role = sessionData?.user?.platform_role;
+      setIsOversight(role === "MODERATOR" || role === "SUPER_ADMIN");
       setScans(scanList || []);
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401) {
@@ -93,7 +115,13 @@ export default function ReportsArchivePage() {
     loadReports();
   }, [loadReports]);
 
-  const completedScans = scans.filter((s) =>
+  const workspaceScans = isOversight
+    ? scans
+    : !activeOrgId || activeOrgId === "solo"
+    ? scans.filter((s) => !s.organization_id)
+    : scans.filter((s) => s.organization_id === activeOrgId);
+
+  const completedScans = workspaceScans.filter((s) =>
     ["completed", "partial", "cancelled", "running"].includes(s.status)
   );
 

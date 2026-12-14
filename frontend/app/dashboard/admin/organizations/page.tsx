@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   X,
   Layers,
+  ShieldAlert,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
 import type { User as AuthUser } from "@/types";
@@ -54,6 +55,7 @@ export default function AdminOrganizationsDirectoryPage() {
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
   const [orgMembers, setOrgMembers] = useState<OrgMemberDetail[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
+  const [togglingOrgId, setTogglingOrgId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadOrganizations() {
@@ -98,6 +100,35 @@ export default function AdminOrganizationsDirectoryPage() {
       setOrgMembers([]);
     } finally {
       setLoadingMembers(false);
+    }
+  };
+
+  const handleToggleOrgStatus = async (org: AdminOrg) => {
+    setTogglingOrgId(org.id);
+    try {
+      const res = await apiRequest<{ id: string; name: string; status: string }>(
+        `/admin/organizations/${org.id}/toggle-status`,
+        { method: "POST" }
+      );
+      setOrgs((prev) =>
+        prev.map((o) => (o.id === org.id ? { ...o, status: res.status } : o))
+      );
+      if (selectedOrg && selectedOrg.id === org.id) {
+        setSelectedOrg({ ...selectedOrg, status: res.status });
+      }
+      toast({
+        title: res.status === "suspended" ? "Organization Suspended" : "Organization Restored",
+        description: `${res.name} is now ${res.status}.`,
+        variant: res.status === "suspended" ? "warning" : "success",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Action Failed",
+        description: err?.message || "Could not update organization status.",
+        variant: "error",
+      });
+    } finally {
+      setTogglingOrgId(null);
     }
   };
 
@@ -252,19 +283,46 @@ export default function AdminOrganizationsDirectoryPage() {
                         {org.scan_count} Scans
                       </td>
                       <td className="px-5 py-4">
-                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                          <span>Active</span>
-                        </span>
+                        {org.status === "suspended" ? (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">
+                            <ShieldAlert className="w-3 h-3 text-red-400" />
+                            <span>Suspended</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            <span>Active</span>
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <button
-                          onClick={() => handleInspectMembers(org)}
-                          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-200 text-xs font-semibold transition shadow-sm"
-                        >
-                          <Users className="w-[18px] h-[18px] text-zinc-400" size={18} />
-                          <span>View Members ({org.member_count})</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleInspectMembers(org)}
+                            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-200 text-xs font-semibold transition shadow-sm"
+                          >
+                            <Users className="w-[18px] h-[18px] text-zinc-400" size={18} />
+                            <span>View Members ({org.member_count})</span>
+                          </button>
+                          <button
+                            onClick={() => handleToggleOrgStatus(org)}
+                            disabled={togglingOrgId === org.id}
+                            className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition shadow-sm disabled:opacity-50 ${
+                              org.status === "suspended"
+                                ? "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                                : "border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300"
+                            }`}
+                          >
+                            <ShieldAlert className="w-[18px] h-[18px]" size={18} />
+                            <span>
+                              {togglingOrgId === org.id
+                                ? "Updating..."
+                                : org.status === "suspended"
+                                ? "Restore Access"
+                                : "Suspend Access"}
+                            </span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

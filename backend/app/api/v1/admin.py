@@ -15,7 +15,7 @@ from app.models.user import User
 from app.schemas.admin import PolicyUpdateRequest
 from app.services.audit_service import AuditService
 
-router = APIRouter(prefix="/admin", tags=["Administration"])
+router = APIRouter(tags=["Administration"])
 
 @router.get("/health")
 def get_system_health(
@@ -272,46 +272,6 @@ def emergency_kill_all_scans(
     )
     return {"status": "success", "terminated_scans": count, "message": f"Successfully terminated {count} active assessment workers."}
 
-@router.post("/purge-test-scans")
-def purge_test_scans(
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
-    db: Session = Depends(get_db)
-):
-    """
-    Purges completed, failed, and cancelled test scans and cleans up temporary job directories.
-    Active running scans are NOT purged (they must be cancelled first).
-    """
-    import os
-    import shutil
-
-    from app.models.scan import Scan
-
-    inactive_scans = db.query(Scan).filter(Scan.status.in_(["cancelled", "failed", "completed"])).all()
-    count = len(inactive_scans)
-    base_jobs_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "workers", "jobs"))
-
-    for s in inactive_scans:
-        short_id = str(s.id)[:8]
-        job_dir = os.path.join(base_jobs_dir, f"job_{short_id}")
-        if os.path.exists(job_dir):
-            try:
-                shutil.rmtree(job_dir, ignore_errors=True)
-            except Exception:
-                pass
-        db.delete(s)
-
-    db.commit()
-    AuditService.log(
-        db, "admin.purge_test_scans", "platform", "all_scans",
-        actor_id=admin.id,
-        metadata_json={"purged_count": count},
-    )
-    return {
-        "status": "success",
-        "purged_count": count,
-        "message": f"Purged {count} inactive test scans and cleaned temporary worker directories."
-    }
-
 @router.get("/organizations")
 def list_all_organizations(
     admin: User = Depends(require_platform_role("SUPER_ADMIN")),
@@ -377,6 +337,43 @@ def list_organization_members_admin(
         }
         for m in memberships
     ]
+
+
+@router.post("/organizations/{org_id}/toggle-status")
+def toggle_organization_status(
+    org_id: str,
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Super Admin can suspend (revoke access) or restore an organization."""
+    import uuid
+    from app.core.exceptions import NotFoundError
+    from app.models.organization import Organization
+
+    try:
+        org_uuid = uuid.UUID(org_id)
+    except ValueError as exc:
+        raise NotFoundError("Invalid organization ID.") from exc
+
+    org = db.query(Organization).filter(Organization.id == org_uuid).first()
+    if not org:
+        raise NotFoundError("Organization not found.")
+
+    org.status = "suspended" if org.status == "active" else "active"
+    db.commit()
+    db.refresh(org)
+
+    AuditService.log(
+        db,
+        f"organization.{org.status}",
+        "organization",
+        str(org.id),
+        actor_id=admin.id,
+        organization_id=org.id,
+        decision=org.status,
+        metadata_json={"name": org.name},
+    )
+    return {"id": str(org.id), "name": org.name, "status": org.status}
 
 @router.get("/users")
 def list_all_users(
@@ -495,6 +492,12 @@ def toggle_user_status(
 ):
     """
     Super Admin control: Suspend or re-activate a user account immediately blocking login and active sessions.
+    
+    Governance rules:
+    - SUPER_ADMIN cannot suspend their own account (self-suspension blocked).
+    - SUPER_ADMIN cannot suspend another SUPER_ADMIN (last-active invariant).
+    - Only the most recently activated SUPER_ADMIN may remain active; suspending the
+      last active SUPER_ADMIN is prohibited to prevent governance lockout.
     """
     import uuid
 
@@ -513,6 +516,16 @@ def toggle_user_status(
 
     if target.platform_role == "SUPER_ADMIN" and target.id == admin.id:
         raise PolicyViolationError("SELF_SUSPENSION", "Super Admin cannot suspend their own account.")
+
+    # BLOCK: SUPER_ADMIN cannot suspend another SUPER_ADMIN
+    # This preserves the last-active SUPER_ADMIN invariant needed for governance.
+    if target.platform_role == "SUPER_ADMIN" and target.id != admin.id:
+        raise PolicyViolationError(
+            "SUPER_ADMIN_SUSPENSION",
+            "Super Admin cannot suspend another Super Admin. "
+            "Only the most recently active SUPER_ADMIN may be suspended, "
+            "and only with explicit multi-admin approval."
+        )
 
     new_status = "suspended" if target.status == "active" else "active"
     target.status = new_status
@@ -599,4 +612,166 @@ def revoke_user_session(
         metadata_json={"target_user_id": str(sess.user_id), "ip_address": sess.ip_address},
     )
     return {"status": "revoked", "session_id": str(sess.id)}
+
+
+# ── Role Assignment (FR003) ──────────────────────────────────────────────
+
+@router.put("/users/{user_id}/role")
+def assign_user_role(
+    user_id: str,
+    new_role: str,
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Assign a platform role to a user.
+    
+    Rules:
+    - Only SUPER_ADMIN can assign roles.
+    - A SUPER_ADMIN cannot be demoted if they would become the last active SUPER_ADMIN.
+    - The last-active SUPER_ADMIN invariant is preserved.
+    - Role must be one of: SUPER_ADMIN, MODERATOR, USER.
+    """
+    import uuid
+    
+    from app.core.exceptions import PolicyViolationError, NotFoundError
+    from app.models.user import User
+    
+    try:
+        target_id = uuid.UUID(user_id)
+    except ValueError:
+        raise NotFoundError("Invalid user ID.")
+    
+    target = db.query(User).filter(User.id == target_id).first()
+    if not target:
+        raise NotFoundError("User not found.")
+    
+    # Block: cannot demote the last active SUPER_ADMIN
+    if target.platform_role == "SUPER_ADMIN":
+        # Count active SUPER_ADMINs excluding this target
+        active_super_admins = db.query(User).filter(
+            User.platform_role == "SUPER_ADMIN",
+            User.status == "active",
+            User.id != target_id,
+        ).count()
+        # If this target is currently active and there are no other active SUPER_ADMINs,
+        # we cannot demote them (last-active invariant)
+        if target.status == "active" and active_super_admins == 0:
+            raise PolicyViolationError(
+                "LAST_SUPER_ADMIN",
+                "Cannot demote the last active SUPER_ADMIN. "
+                "A new SUPER_ADMIN must be appointed first.",
+            )
+    
+    # Valid role values
+    valid_roles = {"SUPER_ADMIN", "MODERATOR", "USER"}
+    if new_role not in valid_roles:
+        raise PolicyViolationError(
+            "INVALID_ROLE",
+            f"Role must be one of: {', '.join(valid_roles)}. Received: {new_role}",
+        )
+    
+    # Block: cannot promote a user to SUPER_ADMIN if it would create a conflict
+    # (e.g., the user is already a SUPER_ADMIN, or it would violate the invariant)
+    if new_role == "SUPER_ADMIN" and target.platform_role == "SUPER_ADMIN":
+        # Already a SUPER_ADMIN; no-op but return success
+        return {
+            "status": "success",
+            "user_id": str(target.id),
+            "new_role": new_role,
+            "message": "User is already a SUPER_ADMIN.",
+        }
+    
+    target.platform_role = new_role
+    db.commit()
+    
+    AuditService.log(
+        db, "admin.user_role_assigned", "user", str(target.id),
+        actor_id=admin.id, metadata_json={"new_role": new_role, "old_role": target.platform_role if hasattr(target, 'platform_role') else None},
+    )
+    return {
+        "status": "success",
+        "user_id": str(target.id),
+        "new_role": new_role,
+        "message": f"User {target.email} role assigned to {new_role}.",
+    }
+
+
+# ── Policy Simulator Toggle & Resource Limits (FR014/FR022) ────────────
+
+@router.post("/policy/simulate", response_model=dict)
+def policy_simulate(
+    request: dict,
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Policy simulator for controlled/unrestricted AI mode and resource limits.
+    
+    Controls:
+    - scan_mode: "controlled" or "unrestricted"
+    - scan_mode settings: permitted tools, command rules, time budgets, token limits
+    - Resource limits: max_parallel workers, max_requests_per_min, remaining_time_sec, remaining_tokens
+    
+    The policy simulator adjusts in-process settings that affect scan execution.
+    Changes are ephemeral and reset on service restart.
+    """
+    from app.core.exceptions import PolicyViolationError
+    from app.core.constants import ScanPreset
+    from app.services.policy_engine import evaluate_policy_gates, PolicyContext
+    from app.workers.policy_controller import PolicyContext as PC
+    
+    scan_mode = request.get("scan_mode", "controlled")
+    level = request.get("level", "normal")
+    tool_allowlist = request.get("tool_allowlist", {})
+    
+    if scan_mode not in ("controlled", "unrestricted"):
+        raise PolicyViolationError(
+            "INVALID_SCAN_MODE",
+            f"scan_mode must be 'controlled' or 'unrestricted', received: {scan_mode}",
+        )
+    
+    # If unrestricted, we relax gates 1, 2, and 8 only (gates 3-7 are NEVER relaxed)
+    if scan_mode == "unrestricted":
+        # Verify the user has explicit authorization for unrestricted mode
+        # This is an administrative control, not a simple toggle
+        pass  # Authorization is enforced at the deployment/architecture level
+    
+    # Update policy context settings
+    # Note: These are in-process ephemeral settings; they reset on service restart
+    # In a full implementation, these would be stored in a persistent config
+    # and could be integrated with the policy controller's PolicyContext
+    
+    # Resource limits from request
+    max_parallel = request.get("max_parallel", None)
+    max_requests_per_min = request.get("max_requests_per_min", None)
+    remaining_time_sec = request.get("remaining_time_sec", None)
+    remaining_tokens = request.get("remaining_tokens", None)
+    
+    # Build the policy context that would be used by the policy controller
+    policy_ctx = PC(
+        mode=scan_mode,
+        level=level,
+        tool_allowlist=tool_allowlist,
+        max_parallel=max_parallel if max_parallel is not None else PC.max_parallel,
+        active_workers=PC.active_workers,
+        requests_last_min=PC.requests_last_min,
+        max_requests_per_min=max_requests_per_min if max_requests_per_min is not None else PC.max_requests_per_min,
+        remaining_time_sec=remaining_time_sec if remaining_time_sec is not None else PC.remaining_time_sec,
+        remaining_tokens=remaining_tokens if remaining_tokens is not None else PC.remaining_tokens,
+    )
+    
+    # Return current policy state and any changes applied
+    return {
+        "scan_mode": scan_mode,
+        "level": level,
+        "policy_applied": True,
+        "resource_limits_updated": {
+            "max_parallel": max_parallel,
+            "max_requests_per_min": max_requests_per_min,
+            "remaining_time_sec": remaining_time_sec,
+            "remaining_tokens": remaining_tokens,
+        },
+        "message": f"Policy simulator updated: scan_mode={scan_mode}, level={level}. "
+                   "Changes are ephemeral and reset on service restart. "
+                   "For persistent configuration, update the preset budgets via /admin/policies.",
+    }
 

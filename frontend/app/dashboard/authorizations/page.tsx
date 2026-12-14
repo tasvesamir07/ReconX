@@ -134,7 +134,7 @@ export default function AuthorizationsPage() {
   const isGovernanceAdmin = isPlatformGovernance || isOrgLeader;
   const isPersonalMode = !isModerator && user?.platform_role !== "SUPER_ADMIN" && (!activeOrgId || activeOrgId === "solo");
   const activeOrgObj = !isPersonalMode && activeOrgId ? orgs.find((o) => o.id === activeOrgId) : null;
-  const isInvitedOrgAnalyst = Boolean(activeOrgObj && activeOrgObj.role === "ANALYST" && !isPlatformGovernance);
+  const isInvitedOrgAnalyst = Boolean(activeOrgObj && !isPlatformGovernance);
 
   const visibleRequests = isPlatformGovernance
     ? requests
@@ -401,7 +401,7 @@ export default function AuthorizationsPage() {
                 : "text-zinc-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <FileCheck2 className="w-4 h-4" size={18} />
+            <FileCheck2 className="w-[20px] h-[20px] shrink-0" size={20} />
             <span>Submitted Requests &amp; Docs</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {visibleRequests.length}
@@ -415,7 +415,7 @@ export default function AuthorizationsPage() {
                 : "text-zinc-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <Globe className="w-4 h-4" size={18} />
+            <Globe className="w-[20px] h-[20px] shrink-0" size={20} />
             <span>Approved Target Domains</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
               {visibleAssets.length}
