@@ -49,7 +49,7 @@ def list_workers(
 @router.get("/audit-events")
 def list_audit_events(
     limit: int = Query(150, ge=1, le=500),
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    admin: User = Depends(require_platform_role("SUPER_ADMIN", "MODERATOR")),
     db: Session = Depends(get_db)
 ):
     events = db.query(AuditEvent).order_by(AuditEvent.created_at.desc()).limit(limit).all()
@@ -274,7 +274,7 @@ def emergency_kill_all_scans(
 
 @router.get("/organizations")
 def list_all_organizations(
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    admin: User = Depends(require_platform_role("SUPER_ADMIN", "MODERATOR")),
     db: Session = Depends(get_db)
 ):
     """
@@ -305,7 +305,7 @@ def list_all_organizations(
 @router.get("/organizations/{org_id}/members")
 def list_organization_members_admin(
     org_id: str,
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    admin: User = Depends(require_platform_role("SUPER_ADMIN", "MODERATOR")),
     db: Session = Depends(get_db)
 ):
     """
@@ -377,7 +377,7 @@ def toggle_organization_status(
 
 @router.get("/users")
 def list_all_users(
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    admin: User = Depends(require_platform_role("SUPER_ADMIN", "MODERATOR")),
     db: Session = Depends(get_db)
 ):
     """
@@ -417,7 +417,7 @@ def list_all_users(
 @router.get("/execution-logs")
 def list_execution_logs(
     limit: int = 100,
-    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    admin: User = Depends(require_platform_role("SUPER_ADMIN", "MODERATOR")),
     db: Session = Depends(get_db)
 ):
     """

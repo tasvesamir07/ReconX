@@ -41,6 +41,15 @@ export default function UserProfilePage() {
   const [updating, setUpdating] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  // Change Password + Email OTP state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [requestingOtp, setRequestingOtp] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+
   useEffect(() => {
     async function loadProfile() {
       try {
@@ -106,6 +115,101 @@ export default function UserProfilePage() {
       });
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleRequestPasswordOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast({
+        title: "Missing Fields",
+        description: "Enter your current password and both new password fields.",
+        variant: "error",
+      });
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast({
+        title: "Weak Password",
+        description: "New password must be at least 8 characters.",
+        variant: "error",
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: "Password Mismatch",
+        description: "New password and confirmation do not match.",
+        variant: "error",
+      });
+      return;
+    }
+    setRequestingOtp(true);
+    try {
+      const res = await apiRequest<{ message: string }>("/auth/change-password/request-otp", {
+        method: "POST",
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+          confirm_password: confirmPassword,
+        }),
+      });
+      setOtpRequested(true);
+      toast({
+        title: "OTP Sent",
+        description: res.message || `Verification OTP sent to ${user?.email}.`,
+        variant: "success",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Verification Failed",
+        description: err?.message || "Could not send password change OTP.",
+        variant: "error",
+      });
+    } finally {
+      setRequestingOtp(false);
+    }
+  };
+
+  const handleConfirmPasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpCode.trim() || otpCode.trim().length !== 6) {
+      toast({
+        title: "Invalid OTP",
+        description: "Enter the 6-character OTP sent to your email.",
+        variant: "error",
+      });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const res = await apiRequest<{ message: string }>("/auth/change-password/confirm", {
+        method: "POST",
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+          confirm_password: confirmPassword,
+          otp: otpCode.trim().toUpperCase(),
+        }),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setOtpCode("");
+      setOtpRequested(false);
+      toast({
+        title: "Password Updated",
+        description: res.message || "Your password has been changed.",
+        variant: "success",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Password Change Failed",
+        description: err?.message || "Could not verify OTP or update password.",
+        variant: "error",
+      });
+    } finally {
+      setChangingPassword(false);
     }
   };
 
@@ -242,6 +346,130 @@ export default function UserProfilePage() {
               <Save className="w-[18px] h-[18px]" size={18} />
               <span>{updating ? "Saving Details..." : "Save Profile Details"}</span>
             </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Change Password with Email OTP Verification */}
+      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:dark-card p-6 shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#C6F432]/15 flex items-center justify-center text-[#C6F432]">
+              <Key className="w-[18px] h-[18px]" size={18} />
+            </div>
+            <div>
+              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                Change Password &amp; Email OTP Verification
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                Requires your current password, two matching new passwords, and a 6-character OTP sent to {user?.email}.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={otpRequested ? handleConfirmPasswordChange : handleRequestPasswordOtp} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
+                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <span>Current Password</span>
+              </label>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                disabled={otpRequested}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Enter current password"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none text-slate-900 dark:text-white disabled:opacity-60"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
+                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <span>New Password</span>
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={newPassword}
+                disabled={otpRequested}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Minimum 8 characters"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none text-slate-900 dark:text-white disabled:opacity-60"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
+                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <span>Confirm New Password</span>
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={confirmPassword}
+                disabled={otpRequested}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none text-slate-900 dark:text-white disabled:opacity-60"
+              />
+            </div>
+          </div>
+
+          {otpRequested && (
+            <div className="p-4 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 space-y-2">
+              <label className="text-xs font-bold text-slate-900 dark:text-[#C6F432] block">
+                Enter 6-Character Email OTP
+              </label>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input
+                  type="text"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.toUpperCase())}
+                  placeholder="e.g. 5SABB2"
+                  className="sm:w-48 px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-[#18181B] text-slate-900 dark:text-white focus:border-[#C6F432] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpRequested(false);
+                    setOtpCode("");
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/10 transition"
+                >
+                  Edit Passwords
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-end pt-1">
+            {!otpRequested ? (
+              <button
+                type="submit"
+                disabled={requestingOtp}
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-bold transition disabled:opacity-50 shadow-[0_0_15px_rgba(198,244,50,0.25)]"
+              >
+                <Mail className="w-[18px] h-[18px]" size={18} />
+                <span>{requestingOtp ? "Sending OTP..." : "Send Verification OTP"}</span>
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={changingPassword}
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-bold transition disabled:opacity-50 shadow-[0_0_15px_rgba(198,244,50,0.25)]"
+              >
+                <ShieldCheck className="w-[18px] h-[18px]" size={18} />
+                <span>{changingPassword ? "Updating Password..." : "Verify OTP & Change Password"}</span>
+              </button>
+            )}
           </div>
         </form>
       </div>

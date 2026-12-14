@@ -330,6 +330,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const isSuperAdmin = user?.platform_role === "SUPER_ADMIN";
   const isModerator = user?.platform_role === "MODERATOR";
+  const isOrgManager = Boolean(
+    !isSuperAdmin && !isModerator && currentOrg && (currentOrg.role === "OWNER" || currentOrg.role === "ADMIN")
+  );
 
   const getBreadcrumb = () => {
     if (pathname === "/dashboard") {
@@ -378,7 +381,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       : user?.platform_role === "MODERATOR"
       ? "Compliance Moderator"
       : currentOrg
-      ? `${currentOrg.role || "Member"} (${currentOrg.name})`
+      ? `${isOrgManager ? "Organization Manager" : currentOrg.role || "Member"} (${currentOrg.name})`
       : "Freelancer Analyst";
 
   const navIconBadgeClass = (active: boolean) =>
@@ -556,40 +559,44 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </span>
                 <span className="truncate">Overview & Scans</span>
               </Link>
-              <Link
-                href="/dashboard/assessments/new"
-                {...prefetchProps("/assets?include_inactive=true", "/authorizations")}
-                className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
-                  pathname === "/dashboard/assessments/new"
-                    ? "nav-item-active"
-                    : "nav-item-idle"
-                }`}
-              >
-                <span className={navIconBadgeClass(pathname === "/dashboard/assessments/new")} aria-hidden="true">
-                  <Scan size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
-                </span>
-                <span className="truncate">Launch Assessment</span>
-              </Link>
+              {!isOrgManager && (
+                <Link
+                  href="/dashboard/assessments/new"
+                  {...prefetchProps("/assets?include_inactive=true", "/authorizations")}
+                  className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                    pathname === "/dashboard/assessments/new"
+                      ? "nav-item-active"
+                      : "nav-item-idle"
+                  }`}
+                >
+                  <span className={navIconBadgeClass(pathname === "/dashboard/assessments/new")} aria-hidden="true">
+                    <Scan size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+                  </span>
+                  <span className="truncate">Launch Assessment</span>
+                </Link>
+              )}
             </div>
 
             <div className="space-y-1">
               <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
                 Governance & Reports
               </div>
-              <Link
-                href="/dashboard/authorizations"
-                {...prefetchProps("/authorizations", "/assets?include_inactive=true")}
-                className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
-                  pathname === "/dashboard/authorizations"
-                    ? "nav-item-active"
-                    : "nav-item-idle"
-                }`}
-              >
-                <span className={navIconBadgeClass(pathname === "/dashboard/authorizations")} aria-hidden="true">
-                  <FileCheck2 size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
-                </span>
-                <span className="truncate">Authorizations & Scope</span>
-              </Link>
+              {!isOrgManager && (
+                <Link
+                  href="/dashboard/authorizations"
+                  {...prefetchProps("/authorizations", "/assets?include_inactive=true")}
+                  className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                    pathname === "/dashboard/authorizations"
+                      ? "nav-item-active"
+                      : "nav-item-idle"
+                  }`}
+                >
+                  <span className={navIconBadgeClass(pathname === "/dashboard/authorizations")} aria-hidden="true">
+                    <FileCheck2 size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+                  </span>
+                  <span className="truncate">Authorizations & Scope</span>
+                </Link>
+              )}
               <Link
                 href="/dashboard/reports"
                 {...prefetchProps("/scans")}
@@ -691,6 +698,51 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <FileText size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
               </span>
               <span className="truncate">Reports & Evidence</span>
+            </Link>
+            <div className="pt-3 px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">
+              Platform Oversight (Read-Only)
+            </div>
+            <Link
+              href="/dashboard/admin/logs"
+              {...prefetchProps("/admin/execution-logs", "/admin/audit-events")}
+              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                pathname === "/dashboard/admin/logs"
+                  ? "nav-item-active"
+                  : "nav-item-idle"
+              }`}
+            >
+              <span className={navIconBadgeClass(pathname === "/dashboard/admin/logs")} aria-hidden="true">
+                <Terminal size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+              </span>
+              <span className="truncate">Platform Execution Logs</span>
+            </Link>
+            <Link
+              href="/dashboard/admin/organizations"
+              {...prefetchProps("/admin/organizations")}
+              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                pathname === "/dashboard/admin/organizations"
+                  ? "nav-item-active"
+                  : "nav-item-idle"
+              }`}
+            >
+              <span className={navIconBadgeClass(pathname === "/dashboard/admin/organizations")} aria-hidden="true">
+                <Building size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+              </span>
+              <span className="truncate">Organizations Directory</span>
+            </Link>
+            <Link
+              href="/dashboard/admin/users"
+              {...prefetchProps("/admin/users")}
+              className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                pathname === "/dashboard/admin/users"
+                  ? "nav-item-active"
+                  : "nav-item-idle"
+              }`}
+            >
+              <span className={navIconBadgeClass(pathname === "/dashboard/admin/users")} aria-hidden="true">
+                <Users size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+              </span>
+              <span className="truncate">Platform User Profiles</span>
             </Link>
           </div>
         )}
@@ -999,7 +1051,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <ThemeToggleButton />
 
             {/* Role-Specific Primary CTA Button */}
-            {!isModerator && !isSuperAdmin && (
+            {!isModerator && !isSuperAdmin && !isOrgManager && (
               <Link
                 href="/dashboard/assessments/new"
                 className="inline-flex items-center space-x-2 min-h-[44px] bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-sm px-4 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"

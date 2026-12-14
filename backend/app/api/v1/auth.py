@@ -13,6 +13,8 @@ from app.core.rate_limit import client_ip, limit_auth_requests, limit_login_atte
 from app.database import get_db
 from app.models.user import User
 from app.schemas.auth import (
+    ChangePasswordConfirmRequest,
+    ChangePasswordOTPRequest,
     ForgotPasswordRequest,
     LoginRequest,
     ProfileUpdateRequest,
@@ -228,6 +230,47 @@ async def forgot_password(
 def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
     AuthService.reset_password(db, data.email, data.otp, data.new_password)
     return {"message": "Password reset successfully. Please log in with your new password."}
+
+@router.post("/change-password/request-otp", dependencies=[Depends(limit_auth_requests)])
+async def request_change_password_otp(
+    data: ChangePasswordOTPRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.core.exceptions import AuthenticationError, ReconXException
+    from app.core.security import verify_password
+
+    if not user.password_hash or not verify_password(data.current_password, user.password_hash):
+        raise AuthenticationError("Current password is incorrect.")
+    if data.new_password != data.confirm_password:
+        raise ReconXException(400, "PASSWORD_MISMATCH", "New password and confirmation do not match.")
+    if data.current_password == data.new_password:
+        raise ReconXException(400, "PASSWORD_UNCHANGED", "New password must be different from your current password.")
+
+    await OTPService.create_and_send_otp(db, user.email, "password_change", str(user.id))
+    return {"message": f"A 6-character verification OTP has been sent to {user.email}."}
+
+@router.post("/change-password/confirm", dependencies=[Depends(limit_auth_requests)])
+def confirm_change_password(
+    data: ChangePasswordConfirmRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.core.exceptions import AuthenticationError, ReconXException
+    from app.core.security import hash_password, verify_password
+
+    if not user.password_hash or not verify_password(data.current_password, user.password_hash):
+        raise AuthenticationError("Current password is incorrect.")
+    if data.new_password != data.confirm_password:
+        raise ReconXException(400, "PASSWORD_MISMATCH", "New password and confirmation do not match.")
+    if data.current_password == data.new_password:
+        raise ReconXException(400, "PASSWORD_UNCHANGED", "New password must be different from your current password.")
+
+    OTPService.verify_otp(db, user.email, data.otp, "password_change")
+    user.password_hash = hash_password(data.new_password)
+    db.commit()
+    AuditService.log(db, "user.change_password", "user", str(user.id), actor_id=user.id)
+    return {"message": "Password changed successfully."}
 
 @router.get("/me", response_model=SessionUserResponse)
 def get_me(response: Response, request: Request, user: User = Depends(get_current_user)):

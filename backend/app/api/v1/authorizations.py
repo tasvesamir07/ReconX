@@ -327,17 +327,9 @@ def delete_authorization_document(
     if not doc:
         raise NotFoundError("Document not found.")
 
-    # Authorization: only org admin/owner or platform moderator/super admin can delete
-    can_delete = False
-    if user.platform_role in PLATFORM_OVERSIGHT:
-        can_delete = True
-    elif req.organization_id:
-        role = OrganizationService.get_user_role_in_org(db, user.id, req.organization_id)
-        if role in ("OWNER", "ADMIN"):
-            can_delete = True
-    
-    if not can_delete:
-        raise PermissionDeniedError("Only organization admins or platform moderators can delete documents.")
+    # Authorization: only platform moderator/super admin can delete documents
+    if user.platform_role not in PLATFORM_OVERSIGHT:
+        raise PermissionDeniedError("Only platform Compliance Moderators or Super Admins can delete documents.")
 
     # Delete file from storage
     DocumentService.delete_file(doc.storage_path)
@@ -400,18 +392,10 @@ def check_can_manage_governance(
     2. Only Platform Super Admin, Compliance Moderator, or Organization Owner/Admin are authorized.
     3. Re-authentication with the operator's account password is required for all revocation/deletion actions.
     """
-    # 1. Role Verification (Strict Analyst Block)
-    is_moderator_or_admin = user.platform_role in ("SUPER_ADMIN", "MODERATOR")
-    is_org_leader = False
-    if organization_id is not None:
-        role = OrganizationService.get_user_role_in_org(db, user.id, organization_id)
-        if role in ("OWNER", "ADMIN"):
-            is_org_leader = True
-
-    if not (is_moderator_or_admin or is_org_leader):
+    # 1. Role Verification (Platform Compliance Moderator / Super Admin only)
+    if user.platform_role not in ("SUPER_ADMIN", "MODERATOR"):
         raise PermissionDeniedError(
-            "Access Denied: Security Analysts cannot revoke or delete corporate authorization scopes. "
-            "This action requires Compliance Moderator or Organization Admin privileges."
+            "Access Denied: Only Platform Compliance Moderators or Super Admins can revoke or delete authorization scopes."
         )
 
     # 2. Operator Identity Re-authentication (Password check)

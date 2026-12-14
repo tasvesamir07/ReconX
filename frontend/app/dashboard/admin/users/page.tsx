@@ -59,6 +59,7 @@ export default function AdminUsersDirectoryPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string>("USER");
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   // Profile modal
@@ -70,10 +71,11 @@ export default function AdminUsersDirectoryPage() {
   async function loadUsers() {
     try {
       const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
-      if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+      if (sessionData.user.platform_role !== "SUPER_ADMIN" && sessionData.user.platform_role !== "MODERATOR") {
         router.replace("/dashboard");
         return;
       }
+      setViewerRole(sessionData.user.platform_role);
       setAuthorized(true);
       const data = await apiRequest<AdminUserItem[]>("/admin/users");
       setUsers(data);
@@ -375,7 +377,7 @@ export default function AdminUsersDirectoryPage() {
                             <User className="w-[18px] h-[18px]" size={18} />
                             <span>Profile</span>
                           </button>
-                          {u.platform_role !== "SUPER_ADMIN" && (
+                          {viewerRole === "SUPER_ADMIN" && u.platform_role !== "SUPER_ADMIN" && (
                             <button
                               onClick={() => handleToggleStatus(u)}
                               disabled={togglingId === u.id}
@@ -507,40 +509,42 @@ export default function AdminUsersDirectoryPage() {
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2">
-                <div className="font-bold font-sans text-slate-800 dark:text-zinc-200 text-xs">
-                  Platform Role & Moderator Appointment
+              {viewerRole === "SUPER_ADMIN" && (
+                <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2">
+                  <div className="font-bold font-sans text-slate-800 dark:text-zinc-200 text-xs">
+                    Platform Role & Moderator Appointment
+                  </div>
+                  <p className="font-sans text-[11px] text-slate-600 dark:text-zinc-400">
+                    Appoint trusted personnel as Platform Compliance Moderators or manage administrative privileges.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {(["USER", "MODERATOR", "SUPER_ADMIN"] as const).map((roleOption) => {
+                      const isCurrent = inspectUser.platform_role === roleOption;
+                      const label =
+                        roleOption === "MODERATOR"
+                          ? "Compliance Moderator"
+                          : roleOption === "SUPER_ADMIN"
+                          ? "Super Admin"
+                          : "Standard User";
+                      return (
+                        <button
+                          key={roleOption}
+                          type="button"
+                          disabled={isCurrent || assigningRoleId === inspectUser.id}
+                          onClick={() => handleAssignRole(inspectUser, roleOption)}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-sans font-semibold transition border disabled:opacity-60 ${
+                            isCurrent
+                              ? "bg-[#C6F432]/20 border-[#C6F432]/60 text-lime-800 dark:text-[#C6F432]"
+                              : "bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-[#C6F432]/50 hover:bg-[#C6F432]/10"
+                          }`}
+                        >
+                          {assigningRoleId === inspectUser.id && !isCurrent ? "Updating..." : label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="font-sans text-[11px] text-slate-600 dark:text-zinc-400">
-                  Appoint trusted personnel as Platform Compliance Moderators or manage administrative privileges.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {(["USER", "MODERATOR", "SUPER_ADMIN"] as const).map((roleOption) => {
-                    const isCurrent = inspectUser.platform_role === roleOption;
-                    const label =
-                      roleOption === "MODERATOR"
-                        ? "Compliance Moderator"
-                        : roleOption === "SUPER_ADMIN"
-                        ? "Super Admin"
-                        : "Standard User";
-                    return (
-                      <button
-                        key={roleOption}
-                        type="button"
-                        disabled={isCurrent || assigningRoleId === inspectUser.id}
-                        onClick={() => handleAssignRole(inspectUser, roleOption)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-sans font-semibold transition border disabled:opacity-60 ${
-                          isCurrent
-                            ? "bg-[#C6F432]/20 border-[#C6F432]/60 text-lime-800 dark:text-[#C6F432]"
-                            : "bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-[#C6F432]/50 hover:bg-[#C6F432]/10"
-                        }`}
-                      >
-                        {assigningRoleId === inspectUser.id && !isCurrent ? "Updating..." : label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              )}
 
               <div>
                 <div className="font-bold font-sans text-slate-800 dark:text-zinc-200 text-xs mb-1.5">
@@ -580,7 +584,7 @@ export default function AdminUsersDirectoryPage() {
             </div>
 
             <div className="pt-2 flex items-center justify-between">
-              {inspectUser.platform_role !== "SUPER_ADMIN" ? (
+              {viewerRole === "SUPER_ADMIN" && inspectUser.platform_role !== "SUPER_ADMIN" ? (
                 <button
                   onClick={() => handleToggleStatus(inspectUser)}
                   className={`px-3 py-2 rounded-xl text-xs font-semibold transition ${

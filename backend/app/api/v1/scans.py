@@ -109,6 +109,10 @@ def create_scan(
             raise PermissionDeniedError("You are not a member of this organization.")
         if role == "VIEWER":
             raise PermissionDeniedError("Viewers have read-only access and cannot create security assessments.")
+        if role in ("OWNER", "ADMIN"):
+            raise PermissionDeniedError(
+                "Organization Managers can manage team members and view organization reports, but cannot launch security assessments."
+            )
 
     # 1. Deterministic Policy Engine Scope & SSRF Validation
     canonical_host, resolved_ip = PolicyEngine.validate_target_against_asset(data.target_url, asset)
@@ -603,9 +607,9 @@ def delete_scan(
     is_moderator = user.platform_role == "MODERATOR"
 
     is_org_moderator = False
-    if scan.organization_id:
+    if scan.organization_id and is_moderator:
         actor_role = OrganizationService.get_user_role_in_org(db, user.id, scan.organization_id)
-        if actor_role in ("OWNER", "ADMIN") or (is_moderator and actor_role is not None):
+        if actor_role is not None:
             is_org_moderator = True
 
     if is_moderator and not is_org_moderator:

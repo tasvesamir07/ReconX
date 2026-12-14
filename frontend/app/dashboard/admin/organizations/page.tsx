@@ -50,6 +50,7 @@ export default function AdminOrganizationsDirectoryPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string>("USER");
 
   // Members modal
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
@@ -61,10 +62,11 @@ export default function AdminOrganizationsDirectoryPage() {
     async function loadOrganizations() {
       try {
         const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
-        if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+        if (sessionData.user.platform_role !== "SUPER_ADMIN" && sessionData.user.platform_role !== "MODERATOR") {
           router.replace("/dashboard");
           return;
         }
+        setViewerRole(sessionData.user.platform_role);
         setAuthorized(true);
         const data = await apiRequest<AdminOrg[]>("/admin/organizations");
         setOrgs(data);
@@ -304,24 +306,26 @@ export default function AdminOrganizationsDirectoryPage() {
                             <Users className="w-[18px] h-[18px] text-zinc-400" size={18} />
                             <span>View Members ({org.member_count})</span>
                           </button>
-                          <button
-                            onClick={() => handleToggleOrgStatus(org)}
-                            disabled={togglingOrgId === org.id}
-                            className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition shadow-sm disabled:opacity-50 ${
-                              org.status === "suspended"
-                                ? "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
-                                : "border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300"
-                            }`}
-                          >
-                            <ShieldAlert className="w-[18px] h-[18px]" size={18} />
-                            <span>
-                              {togglingOrgId === org.id
-                                ? "Updating..."
-                                : org.status === "suspended"
-                                ? "Restore Access"
-                                : "Suspend Access"}
-                            </span>
-                          </button>
+                          {viewerRole === "SUPER_ADMIN" && (
+                            <button
+                              onClick={() => handleToggleOrgStatus(org)}
+                              disabled={togglingOrgId === org.id}
+                              className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition shadow-sm disabled:opacity-50 ${
+                                org.status === "suspended"
+                                  ? "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                                  : "border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300"
+                              }`}
+                            >
+                              <ShieldAlert className="w-[18px] h-[18px]" size={18} />
+                              <span>
+                                {togglingOrgId === org.id
+                                  ? "Updating..."
+                                  : org.status === "suspended"
+                                  ? "Restore Access"
+                                  : "Suspend Access"}
+                              </span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

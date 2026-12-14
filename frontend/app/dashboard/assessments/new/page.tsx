@@ -44,6 +44,23 @@ export default function NewAssessmentPage() {
           router.replace("/dashboard");
           return;
         }
+        const orgs = await apiRequest<Array<{ id: string; role?: string }>>("/organizations").catch(() => []);
+        const activeOrgId = typeof window !== "undefined" ? localStorage.getItem("reconx_active_org_id") : null;
+        const activeOrg =
+          activeOrgId && activeOrgId !== "solo"
+            ? orgs.find((o) => o.id === activeOrgId)
+            : orgs.length > 0 && activeOrgId !== "solo"
+            ? orgs[0]
+            : null;
+        if (activeOrg && (activeOrg.role === "OWNER" || activeOrg.role === "ADMIN")) {
+          toast({
+            title: "Organization Manager Scope",
+            description: "Organization Managers manage team members and view organization reports; Security Analysts launch scans.",
+            variant: "warning",
+          });
+          router.replace("/dashboard");
+          return;
+        }
         setUser(userData.user);
         const assetsData = await apiRequest<ApprovedAsset[]>("/assets");
         setAssets(assetsData);

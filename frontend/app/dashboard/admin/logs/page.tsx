@@ -137,7 +137,7 @@ export default function AdminLogsPage() {
     setLoading(true);
     try {
       const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
-      if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+      if (sessionData.user.platform_role !== "SUPER_ADMIN" && sessionData.user.platform_role !== "MODERATOR") {
         router.replace("/dashboard");
         return;
       }

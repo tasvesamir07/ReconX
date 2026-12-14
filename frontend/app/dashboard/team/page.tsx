@@ -66,7 +66,7 @@ export default function TeamManagementPage() {
         const activeId = currentOrgId || orgList[0].id;
         setCurrentOrgId(activeId);
         const active = orgList.find((o) => o.id === activeId) || orgList[0];
-        const inviterName = sessionData.user.display_name || "Organization Moderator";
+        const inviterName = sessionData.user.display_name || "Organization Manager";
         setInviteTemplate(
           `Hello,\n\nYou have been invited by ${inviterName} to join ${active.name} on ReconX.\n\nClick this one-time verification link to accept and activate your access:\n{{INVITE_LINK}}\n\nNote: This link is restricted to your invited email address and can only be used once.\n\nBest regards,\n${inviterName}\n${active.name}`
         );
@@ -103,7 +103,7 @@ export default function TeamManagementPage() {
     if (!isOrgModerator) {
       toast({
         title: "Permission Denied",
-        description: "Only an Organization Moderator or Admin can invite new members.",
+        description: "Only an Organization Manager can invite new members.",
         variant: "error",
       });
       return;
@@ -210,7 +210,7 @@ export default function TeamManagementPage() {
     if (!isOrgModerator) {
       toast({
         title: "Permission Denied",
-        description: "Only Organization Moderators and Admins can revoke access.",
+        description: "Only Organization Managers can revoke access.",
         variant: "error",
       });
       return;
@@ -317,12 +317,12 @@ export default function TeamManagementPage() {
         <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-300 flex items-center space-x-2.5">
           <Lock className="w-4 h-4 text-zinc-400 shrink-0" size={18} />
           <span>
-            <strong>Analyst View (Read-Only):</strong> You are an authorized Security Analyst in <strong>{activeOrg?.name}</strong>. Only the Organization Moderator can invite new members or revoke permissions.
+            <strong>Analyst View (Read-Only):</strong> You are an authorized Security Analyst in <strong>{activeOrg?.name}</strong>. Only the Organization Manager can invite new members or revoke permissions.
           </span>
         </div>
       )}
 
-      {/* Moderation Controls: Only visible to Organization Moderator / Admin */}
+      {/* Manager Controls: Only visible to Organization Manager */}
       {isOrgModerator ? (
         <div className="w-full">
           {/* Invite Member */}
@@ -558,7 +558,7 @@ export default function TeamManagementPage() {
                             : "bg-white/5 text-zinc-300 border border-white/10"
                         }`}
                       >
-                        {member.role === "OWNER" ? "ORGANIZATION MODERATOR" : member.role}
+                        {member.role === "OWNER" || member.role === "ADMIN" ? "ORGANIZATION MANAGER" : member.role}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-xs font-mono text-zinc-400">
