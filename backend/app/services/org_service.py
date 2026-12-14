@@ -166,6 +166,7 @@ class OrganizationService:
         )
         sent_ok = await mail_provider.send_mail(normalized_email, subject, text, body_html)
         is_local_mail = isinstance(mail_provider, LocalMailProvider)
+        email_error = getattr(mail_provider, "last_error", None)
         return {
             "id": invitation.id,
             "organization_id": invitation.organization_id,
@@ -176,6 +177,9 @@ class OrganizationService:
             "accepted_at": invitation.accepted_at,
             "revoked_at": invitation.revoked_at,
             "email_sent": bool(sent_ok and not is_local_mail),
+            "email_error": email_error,
+            "sender_email": settings.EMAIL_FROM,
+            "rendered_message": text,
             "invite_url": invite_url,
         }
 

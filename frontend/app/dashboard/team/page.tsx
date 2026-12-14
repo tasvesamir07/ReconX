@@ -40,6 +40,8 @@ export default function TeamManagementPage() {
     email: string;
     url: string;
     emailSent: boolean;
+    emailError?: string | null;
+    senderEmail?: string | null;
     subject: string;
     body: string;
   } | null>(null);
@@ -116,6 +118,9 @@ export default function TeamManagementPage() {
       const res = await apiRequest<{
         email: string;
         email_sent?: boolean;
+        email_error?: string | null;
+        sender_email?: string | null;
+        rendered_message?: string | null;
         invite_url?: string | null;
       }>(`/organizations/${currentOrgId}/invitations`, {
         method: "POST",
@@ -127,22 +132,27 @@ export default function TeamManagementPage() {
         }),
       });
       const finalUrl = res.invite_url || "";
-      const renderedBody = inviteTemplate.includes("{{INVITE_LINK}}")
-        ? inviteTemplate.replace(/\{\{INVITE_LINK\}\}/g, finalUrl)
-        : `${inviteTemplate.trim()}\n\nAccept your one-time invitation link:\n${finalUrl}`;
+      const renderedBody =
+        res.rendered_message ||
+        (inviteTemplate.includes("{{INVITE_LINK}}")
+          ? inviteTemplate.replace(/\{\{INVITE_LINK\}\}/g, finalUrl)
+          : `${inviteTemplate.trim()}\n\nAccept your one-time invitation link:\n${finalUrl}`);
+      setInviteTemplate(renderedBody);
       setLastInviteLink({
         email: res.email,
         url: finalUrl,
         emailSent: Boolean(res.email_sent),
+        emailError: res.email_error,
+        senderEmail: res.sender_email,
         subject: effectiveSubject,
         body: renderedBody,
       });
       toast({
-        title: res.email_sent ? "Invitation Email Sent" : "One-Time Invite Link Ready",
+        title: res.email_sent ? "Invitation Sent via Resend" : "One-Time Invite Link Generated",
         description: res.email_sent
-          ? `Invitation sent to ${emailToInvite}. You can also open Outlook below.`
-          : `Generated one-time link for ${emailToInvite}. Open Outlook or copy the link below.`,
-        variant: "success",
+          ? `Email automatically delivered to ${emailToInvite}.`
+          : res.email_error || `Resend could not deliver automatically; use the link below.`,
+        variant: res.email_sent ? "success" : "warning",
       });
       setEmailToInvite("");
     } catch (err: any) {
@@ -342,12 +352,14 @@ export default function TeamManagementPage() {
               </div>
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
                 <div className="text-zinc-400">
-                  <span className="font-semibold text-zinc-200">From (Company / Sender):</span>{" "}
-                  <span className="font-mono text-white">{currentUser?.email || "org-admin@company.com"}</span>
+                  <span className="font-semibold text-zinc-200">From (Resend Sender):</span>{" "}
+                  <span className="font-mono text-white">
+                    {lastInviteLink?.senderEmail || "ReconX <onboarding@resend.dev>"}
+                  </span>
                 </div>
                 <div className="text-zinc-400">
                   <span className="font-semibold text-zinc-200">To (Invitee):</span>{" "}
-                  <span className="font-mono text-[#C6F432]">{emailToInvite || "Enter recipient email above"}</span>
+                  <span className="font-mono text-[#C6F432]">{emailToInvite || lastInviteLink?.email || "Enter recipient email above"}</span>
                 </div>
               </div>
               <div>
@@ -385,20 +397,28 @@ export default function TeamManagementPage() {
             </form>
 
             {lastInviteLink && (
-              <div className="p-3.5 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2.5">
                 <div className="font-semibold text-[#C6F432] flex items-center gap-1.5">
                   <Mail className="w-4 h-4" size={18} />
                   <span>
                     {lastInviteLink.emailSent
-                      ? `Email dispatched to ${lastInviteLink.email}`
-                      : `One-Time Invite Ready for ${lastInviteLink.email}`}
+                      ? `Invitation automatically sent via Resend to ${lastInviteLink.email}`
+                      : `One-Time Invite Generated for ${lastInviteLink.email} (Resend delivery failed)`}
                   </span>
                 </div>
+                {lastInviteLink.emailError && (
+                  <p className="text-[11px] text-amber-500 font-mono bg-canvas border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+                    {lastInviteLink.emailError}
+                  </p>
+                )}
                 {lastInviteLink.url && (
                   <>
-                    <p className="text-[11px] text-zinc-300 leading-snug">
-                      Restricted to <span className="font-mono text-white">{lastInviteLink.email}</span> and works <strong>once only</strong>.
+                    <p className="text-[11px] text-muted leading-snug">
+                      Restricted to <span className="font-mono text-ink font-semibold">{lastInviteLink.email}</span> and works <strong>once only</strong>.
                     </p>
+                    <div className="p-2.5 rounded-lg bg-canvas border border-line text-[11px] font-mono text-ink whitespace-pre-wrap">
+                      {lastInviteLink.body}
+                    </div>
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
@@ -418,24 +438,26 @@ export default function TeamManagementPage() {
                         Copy Link
                       </button>
                     </div>
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <a
-                        href={`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(lastInviteLink.email)}&subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-400 font-semibold text-xs transition"
-                      >
-                        <Mail className="w-4 h-4" />
-                        <span>Open in Outlook (Web)</span>
-                      </a>
-                      <a
-                        href={`mailto:${encodeURIComponent(lastInviteLink.email)}?subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-lime-500/10 border border-line text-ink font-semibold text-xs transition"
-                      >
-                        <Mail className="w-4 h-4" />
-                        <span>Open Desktop Mail / Outlook</span>
-                      </a>
-                    </div>
+                    {!lastInviteLink.emailSent && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <a
+                          href={`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(lastInviteLink.email)}&subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-400 font-semibold text-xs transition"
+                        >
+                          <Mail className="w-4 h-4" />
+                          <span>Fallback: Open in Outlook (Web)</span>
+                        </a>
+                        <a
+                          href={`mailto:${encodeURIComponent(lastInviteLink.email)}?subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
+                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-lime-500/10 border border-line text-ink font-semibold text-xs transition"
+                        >
+                          <Mail className="w-4 h-4" />
+                          <span>Fallback: Desktop Mail</span>
+                        </a>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

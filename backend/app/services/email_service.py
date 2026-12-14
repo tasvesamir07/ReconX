@@ -53,6 +53,7 @@ class ResendMailProvider(BaseMailProvider):
 
     def __init__(self, api_key: str):
         self.api_key = api_key
+        self.last_error: Optional[str] = None
 
     async def send_mail(
         self,
@@ -63,6 +64,7 @@ class ResendMailProvider(BaseMailProvider):
     ) -> bool:
         import httpx
 
+        self.last_error = None
         url = "https://api.resend.com/emails"
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -77,11 +79,17 @@ class ResendMailProvider(BaseMailProvider):
         }
         if settings.EMAIL_REPLY_TO:
             payload["reply_to"] = settings.EMAIL_REPLY_TO
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(url, headers=headers, json=payload)
-            if resp.status_code in (200, 201):
-                return True
-            logger.error(f"Failed to send email via Resend: {resp.status_code} {resp.text}")
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.post(url, headers=headers, json=payload)
+                if resp.status_code in (200, 201):
+                    return True
+                self.last_error = f"Resend HTTP {resp.status_code}: {resp.text}"
+                logger.error(f"Failed to send email via Resend: {resp.status_code} {resp.text}")
+                return False
+        except Exception as exc:
+            self.last_error = str(exc)
+            logger.error(f"Exception sending email via Resend: {exc}")
             return False
 
 
