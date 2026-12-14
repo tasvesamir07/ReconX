@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ShieldCheck,
   ArrowRight,
+  ArrowUp,
   ChevronDown,
   Menu,
   X,
@@ -196,7 +197,7 @@ export default function LandingPage() {
 
   // Interactive Docs Tab in #docs section
   const [activeDocsTab, setActiveDocsTab] = useState<"cli" | "python" | "typescript">("cli");
-  const [activeSection, setActiveSection] = useState<string>("features");
+  const [activeSection, setActiveSection] = useState<string>("");
   const [scrollProgress, setScrollProgress] = useState<number>(0);
 
   const navSections = [
@@ -215,7 +216,7 @@ export default function LandingPage() {
       setScrollProgress(pct);
 
       const triggerY = window.innerHeight * 0.35;
-      let current = "features";
+      let current = "";
       for (const sec of navSections) {
         const el = document.getElementById(sec.id);
         if (el) {
@@ -233,8 +234,9 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToTop = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const scrollToTop = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    setActiveSection("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -901,7 +903,7 @@ export default function LandingPage() {
         <TaglineReveal />
 
         {/* 4. Problem to Solution Section (#features) */}
-        <section id="features" className="py-20 border-t border-white/10 relative">
+        <section id="features" className="py-20 border-t border-white/10 relative scroll-mt-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-center">
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C6F432] font-semibold">
@@ -946,7 +948,7 @@ export default function LandingPage() {
         </section>
 
         {/* 5. How It Works Section (#engine) */}
-        <section id="engine" className="py-20 border-t border-white/10 bg-[#070708]/50">
+        <section id="engine" className="py-20 border-t border-white/10 bg-[#070708]/50 scroll-mt-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C6F432] font-semibold">
@@ -992,7 +994,7 @@ export default function LandingPage() {
         </section>
 
         {/* 6. Evidence & Audit Ledger Section (#pipeline) */}
-        <section id="pipeline" className="py-20 border-t border-white/10 relative">
+        <section id="pipeline" className="py-20 border-t border-white/10 relative scroll-mt-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-center">
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C6F432] font-semibold">
@@ -1034,7 +1036,7 @@ export default function LandingPage() {
         </section>
 
         {/* 7. Developer & API Documentation Section (#docs) */}
-        <section id="docs" className="py-20 border-t border-white/10 bg-[#070708]/50">
+        <section id="docs" className="py-20 border-t border-white/10 bg-[#070708]/50 scroll-mt-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C6F432] font-semibold">
@@ -1129,7 +1131,7 @@ export default function LandingPage() {
         </section>
 
         {/* 8. FAQ Section (#faq) with Skiper 103 Bouncy Accordion */}
-        <section id="faq" className="py-20 border-t border-white/10">
+        <section id="faq" className="py-20 border-t border-white/10 scroll-mt-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center space-y-2">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C6F432] font-semibold">
@@ -1221,7 +1223,7 @@ export default function LandingPage() {
       >
         <div className="flex items-center justify-between text-[11px] font-mono">
           <span className="text-[#C6F432] font-semibold">
-            {navSections.find((s) => s.id === activeSection)?.label || "Features"}
+            {navSections.find((s) => s.id === activeSection)?.label || "Overview"}
           </span>
           <span className="text-zinc-400">{scrollProgress}%</span>
         </div>
@@ -1232,6 +1234,20 @@ export default function LandingPage() {
           />
         </div>
       </div>
+
+      {/* Bottom-right Back to Top Button */}
+      {scrollProgress > 5 && (
+        <button
+          type="button"
+          onClick={() => scrollToTop()}
+          aria-label="Back to top"
+          title="Back to top"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl bg-[#121214]/90 hover:bg-[#18181B] border border-white/15 hover:border-[#C6F432]/50 text-xs font-mono font-semibold text-zinc-200 hover:text-[#C6F432] backdrop-blur-md shadow-xl transition-all active:scale-95"
+        >
+          <ArrowUp size={15} className="w-[15px] h-[15px] text-[#C6F432]" aria-hidden="true" />
+          <span className="hidden sm:inline">Back to top</span>
+        </button>
+      )}
 
       {/* 10. Footer */}
       <footer className="border-t border-white/10 py-10 px-4 sm:px-6 text-zinc-500 text-xs">
