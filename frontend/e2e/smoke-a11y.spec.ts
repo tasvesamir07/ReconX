@@ -84,7 +84,7 @@ test.describe("Examiner audit: Dark & Light mode, responsive layout, and WCAG AA
     await page.getByRole("button", { name: "Python", exact: true }).click();
     await expect(page.getByText("import httpx")).toBeVisible();
     await page.getByRole("button", { name: "TypeScript", exact: true }).click();
-    await expect(page.getByText("apiRequest<TelemetryReport>")).toBeVisible();
+    await expect(page.getByText("apiRequest<Scan[]>")).toBeVisible();
 
     const faq1 = page.getByRole("button", {
       name: /How does ReconX prevent testing out-of-scope targets/i,

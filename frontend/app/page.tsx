@@ -196,6 +196,42 @@ export default function LandingPage() {
 
   // Interactive Docs Tab in #docs section
   const [activeDocsTab, setActiveDocsTab] = useState<"cli" | "python" | "typescript">("cli");
+  const [activeSection, setActiveSection] = useState<string>("features");
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+
+  const navSections = [
+    { id: "features", label: "Features" },
+    { id: "engine", label: "AI Engine" },
+    { id: "pipeline", label: "Audit Ledger" },
+    { id: "docs", label: "Docs" },
+    { id: "faq", label: "FAQ" },
+  ];
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      setScrollProgress(pct);
+
+      const triggerY = window.innerHeight * 0.35;
+      let current = "features";
+      for (const sec of navSections) {
+        const el = document.getElementById(sec.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= triggerY) {
+            current = sec.id;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const scrollToTop = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -253,35 +289,34 @@ export default function LandingPage() {
           <a
             href="#top"
             onClick={scrollToTop}
-            className="flex items-center space-x-2.5 text-white hover:text-zinc-200 transition-colors group cursor-pointer"
+            className="flex items-center text-white hover:text-zinc-200 transition-colors group cursor-pointer px-1"
             title="Scroll to top"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#18181B] border border-white/15 flex items-center justify-center text-white font-bold text-xs shadow-sm group-hover:border-[#C6F432]/60 group-hover:scale-105 transition-all">
-              R
-            </div>
-            <span className="font-semibold text-sm tracking-tight text-white">
+            <span className="font-bold text-base tracking-tight text-white">
               Recon<span className="text-[#C6F432]">X</span>
             </span>
           </a>
 
           {/* Center Navigation Links (Smooth-scrolling to live anchor sections) */}
-          <nav className="hidden md:flex items-center space-x-8 text-xs font-mono text-zinc-400">
-            <a href="#features" className="hover:text-white transition-colors flex items-center space-x-1.5 group">
-              <span className="text-[#C6F432] group-hover:scale-125 transition-transform">●</span>
-              <span>Features</span>
-            </a>
-            <a href="#engine" className="hover:text-white transition-colors">
-              AI Engine
-            </a>
-            <a href="#pipeline" className="hover:text-white transition-colors">
-              Audit Ledger
-            </a>
-            <a href="#docs" className="hover:text-white transition-colors">
-              Docs
-            </a>
-            <a href="#faq" className="hover:text-white transition-colors">
-              FAQ
-            </a>
+          <nav className="hidden md:flex items-center space-x-2 text-xs font-mono">
+            {navSections.map((sec) => {
+              const isActive = activeSection === sec.id;
+              return (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  onClick={() => setActiveSection(sec.id)}
+                  className={`px-3 py-1.5 rounded-full transition-all flex items-center space-x-1.5 ${
+                    isActive
+                      ? "bg-[#C6F432]/15 text-[#C6F432] font-semibold border border-[#C6F432]/30"
+                      : "text-zinc-400 hover:text-white border border-transparent"
+                  }`}
+                >
+                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#C6F432]" aria-hidden="true" />}
+                  <span>{sec.label}</span>
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right Action Buttons */}
@@ -1007,7 +1042,7 @@ export default function LandingPage() {
               </span>
               <h2 className="text-3xl sm:text-4xl font-serif text-white">Integrate into your CI/CD pipeline</h2>
               <p className="text-zinc-400 text-xs sm:text-sm max-w-md mx-auto">
-                Trigger autonomous assessments and pull verified evidence programmatically via REST API or CLI.
+                Trigger autonomous assessments and pull verified evidence programmatically via authenticated REST API.
               </p>
             </div>
 
@@ -1060,31 +1095,32 @@ export default function LandingPage() {
               >
                 {activeDocsTab === "cli" && (
                   <pre className="text-zinc-300">
-                    <span className="text-zinc-500"># Trigger autonomous assessment probe on authorized target</span>
+                    <span className="text-zinc-500"># Trigger autonomous assessment on an approved asset (requires active session)</span>
                     {"\n"}
                     <span className="text-[#C6F432]">curl</span> -X POST https://reconx-backend-ljsn.onrender.com/api/v1/scans \{"\n"}
+                    {"  "}-b <span className="text-amber-300">&quot;reconx_session=&lt;SESSION_TOKEN&gt;&quot;</span> \{"\n"}
                     {"  "}-H <span className="text-amber-300">&quot;Content-Type: application/json&quot;</span> \{"\n"}
-                    {"  "}-d <span className="text-amber-300">&apos;{`{"target_url": "https://api.yourdomain.com", "preset": "ultimate"}`}&apos;</span>
+                    {"  "}-d <span className="text-amber-300">&apos;{`{"approved_asset_id": "<ASSET_UUID>", "target_url": "https://yourdomain.com", "preset": "moderate"}`}&apos;</span>
                   </pre>
                 )}
                 {activeDocsTab === "python" && (
                   <pre className="text-zinc-300">
-                    <span className="text-zinc-500"># Pull verified findings with cryptographic hashes</span>
+                    <span className="text-zinc-500"># Pull verified findings for a completed scan</span>
                     {"\n"}
                     <span className="text-purple-400">import</span> httpx{"\n"}
-                    client = httpx.Client(base_url=<span className="text-amber-300">&quot;https://reconx-backend-ljsn.onrender.com/api/v1&quot;</span>){"\n"}
-                    response = client.get(<span className="text-amber-300">&quot;/scans/latest/findings&quot;</span>){"\n"}
+                    client = httpx.Client(base_url=<span className="text-amber-300">&quot;https://reconx-backend-ljsn.onrender.com/api/v1&quot;</span>, cookies=&#123;<span className="text-amber-300">&quot;reconx_session&quot;</span>: <span className="text-amber-300">&quot;&lt;SESSION_TOKEN&gt;&quot;</span>&#125;){"\n"}
+                    response = client.get(<span className="text-amber-300">&quot;/scans/&lt;SCAN_UUID&gt;/findings&quot;</span>){"\n"}
                     <span className="text-purple-400">for</span> finding <span className="text-purple-400">in</span> response.json():{"\n"}
-                    {"    "}print(f<span className="text-amber-300">&quot;Verified: {`{finding['title']}`} | SHA-256: {`{finding['evidence_hash']}`}&quot;</span>)
+                    {"    "}print(f<span className="text-amber-300">&quot;Verified: {`{finding['title']}`} | Severity: {`{finding['severity']}`}&quot;</span>)
                   </pre>
                 )}
                 {activeDocsTab === "typescript" && (
                   <pre className="text-zinc-300">
-                    <span className="text-zinc-500">// Fetch live assessment telemetry in real-time</span>
+                    <span className="text-zinc-500">// Fetch authorized assessments using the ReconX API client</span>
                     {"\n"}
                     <span className="text-purple-400">import</span> &#123; apiRequest &#125; <span className="text-purple-400">from</span> <span className="text-amber-300">&quot;@/lib/api-client&quot;</span>;{"\n"}
-                    <span className="text-purple-400">const</span> telemetry = <span className="text-purple-400">await</span> apiRequest&lt;TelemetryReport&gt;(<span className="text-amber-300">&quot;/scans/metrics/summary&quot;</span>);{"\n"}
-                    console.log(<span className="text-amber-300">`Autonomous health score: ${`{telemetry.health_score}`}/100`</span>);
+                    <span className="text-purple-400">const</span> scans = <span className="text-purple-400">await</span> apiRequest&lt;Scan[]&gt;(<span className="text-amber-300">&quot;/scans&quot;</span>);{"\n"}
+                    console.log(<span className="text-amber-300">`Loaded ${`{scans.length}`} authorized assessments`</span>);
                   </pre>
                 )}
               </div>
@@ -1178,14 +1214,30 @@ export default function LandingPage() {
         </section>
       </main>
 
+      {/* Bottom-left Scroll Progress Bar */}
+      <div
+        className="fixed bottom-5 left-5 z-40 hidden sm:flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#121214]/90 border border-white/10 backdrop-blur-md shadow-xl min-w-[180px]"
+        aria-label="Page scroll progress"
+      >
+        <div className="flex items-center justify-between text-[11px] font-mono">
+          <span className="text-[#C6F432] font-semibold">
+            {navSections.find((s) => s.id === activeSection)?.label || "Features"}
+          </span>
+          <span className="text-zinc-400">{scrollProgress}%</span>
+        </div>
+        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-[#C6F432] rounded-full transition-all duration-150"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
+      </div>
+
       {/* 10. Footer */}
       <footer className="border-t border-white/10 py-10 px-4 sm:px-6 text-zinc-500 text-xs">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-2">
-            <div className="w-5 h-5 rounded-md bg-zinc-900 border border-white/10 flex items-center justify-center text-white text-[10px] font-bold">
-              R
-            </div>
-            <span className="font-semibold text-white">ReconX Security Intelligence</span>
+            <span className="font-semibold text-white">Recon<span className="text-[#C6F432]">X</span> Security Intelligence</span>
           </div>
           <div className="flex items-center space-x-6 text-[11px] font-mono">
             <Link href="/login" className="hover:text-white transition-colors">
