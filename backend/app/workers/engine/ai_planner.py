@@ -163,7 +163,11 @@ def _call_groq(messages: list, groq_keys: list, groq_model: str, timeout: int) -
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions",
                 data=payload,
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "ReconX/4.0",
+                },
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:

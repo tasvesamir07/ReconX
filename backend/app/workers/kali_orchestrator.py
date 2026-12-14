@@ -119,6 +119,10 @@ class KaliWorkerOrchestrator:
             "time_budget": time_budget,
             "nuclei_path": settings.NUCLEI_PATH or None,
             "nuclei_rate_limit": settings.NUCLEI_RATE_LIMIT,
+            "groq_api_keys": settings.groq_keys_list,
+            "groq_model": settings.GROQ_MODEL,
+            "gemini_api_keys": settings.gemini_keys_list,
+            "gemini_model": settings.GEMINI_MODEL,
         }
         # Sign the envelope so the engine can reject tampered job files.
         signed_job_config = sign_job_config(job_config, settings.worker_job_signing_secret)
