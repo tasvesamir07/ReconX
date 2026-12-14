@@ -567,7 +567,9 @@ export default function AuthorizationsPage() {
                           AI Check: {req.ai_extraction_status || "pending"}
                         </span>
                       </div>
-                      {!isModerator && !isInvitedOrgAnalyst && (
+                      {!isModerator &&
+                        !isInvitedOrgAnalyst &&
+                        ["submitted", "under_review", "info_requested"].includes(req.status) && (
                         <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-ink cursor-pointer transition-all duration-200">
                           <Upload className="w-[18px] h-[18px] text-[#C6F432] shrink-0" size={18} />
                           <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
@@ -621,6 +623,14 @@ export default function AuthorizationsPage() {
                           </div>
                         ))}
                       </div>
+                    ) : req.status === "approved" ? (
+                      <p className="text-[11px] text-muted">
+                        Authorization already approved by Compliance Moderator.
+                      </p>
+                    ) : req.status === "rejected" || req.status === "revoked" ? (
+                      <p className="text-[11px] text-muted">
+                        No authorization proof documents attached to this closed request.
+                      </p>
                     ) : (
                       <p className="text-[11px] text-amber-500">
                         {isModerator
