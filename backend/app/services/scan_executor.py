@@ -143,6 +143,7 @@ def append_scan_event(
     max_retries: int = 5,
 ) -> None:
     """Append a ScanEvent using MAX(sequence_number)+1 with conflict retry."""
+    logger.info("[SCAN %s] [%s/%s] %s", str(scan_id)[:8], event_type.upper(), severity.upper(), message)
     for _ in range(max_retries):
         max_seq = (
             db.query(func.coalesce(func.max(ScanEvent.sequence_number), 0))

@@ -49,7 +49,7 @@ async def _run_job(
     hb_task = asyncio.create_task(_heartbeat_loop(job_id, worker_id, stop_hb))
     try:
         logger.info("Worker %s starting scan %s (job %s)", worker_id, scan_id, job_id)
-        await execute_scan_job(scan_id)
+        await asyncio.to_thread(lambda: asyncio.run(execute_scan_job(scan_id)))
         db = SessionLocal()
         try:
             job_queue.complete(db, job_id, worker_id)
