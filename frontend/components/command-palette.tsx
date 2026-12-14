@@ -158,6 +158,7 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
       onOpenChange={onOpenChange}
       title={mode === "navigate" ? "Command Palette" : "Policy Engine Simulator"}
       size="md"
+      className="dark-card"
     >
       <div className="space-y-4">
         {/* Mode Switcher */}
@@ -166,6 +167,7 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
             variant={mode === "navigate" ? "primary" : "ghost"}
             size="sm"
             onClick={() => setMode("navigate")}
+            className={mode === "navigate" ? "" : "text-muted hover:text-ink"}
           >
             Navigation & Actions
           </Button>
@@ -176,6 +178,7 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
               setMode("simulator");
               if (!simResult) runSimulation();
             }}
+            className={mode === "simulator" ? "" : "text-muted hover:text-ink"}
           >
             <Sparkles className="w-3.5 h-3.5 mr-1" />
             <span>Policy Simulator</span>

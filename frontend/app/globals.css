@@ -931,6 +931,16 @@ html.light .dark-card:hover {
   box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.12), 0 0 18px -6px rgba(132, 204, 22, 0.2);
 }
 
+html.light .glass-card,
+html.light .glass-card-strong,
+html.light .glass-panel,
+html.light .glass-panel-strong {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a;
+  box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+}
+
 html.light .glass-pill {
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid #e2e8f0;
@@ -949,6 +959,7 @@ html.light .bg-\[\#0B0B0C\]\/80 {
   background-color: rgba(248, 250, 252, 0.94) !important;
 }
 
+html.light .bg-\[\#0F1012\],
 html.light .bg-\[\#101012\],
 html.light .bg-\[\#101012\]\/80,
 html.light .bg-\[\#101214\],
@@ -957,12 +968,30 @@ html.light .bg-\[\#121214\]\/90,
 html.light .bg-\[\#141416\],
 html.light .bg-\[\#141416\]\/90,
 html.light .bg-\[\#14161A\],
+html.light .bg-\[\#16181C\],
 html.light .bg-\[\#16181C\]\/95,
 html.light .bg-\[\#171A21\],
+html.light .bg-\[\#1A1A1E\],
+html.light .bg-zinc-900,
+html.light .bg-zinc-950,
+html.light .bg-slate-900,
+html.light .bg-slate-950,
 html.light .bg-surface,
+html.light .bg-surface\/40,
+html.light .bg-surface\/50,
+html.light .bg-surface\/60,
+html.light .bg-surface\/70,
+html.light .bg-surface\/80,
+html.light .bg-surface\/85,
 html.light .bg-canvas,
 html.light .bg-background {
   background-color: #ffffff !important;
+}
+
+html.light .bg-slate-800,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-950\/90 {
+  background-color: #f1f5f9 !important;
 }
 
 html.light .bg-\[\#181A20\],
@@ -1026,6 +1055,8 @@ html.light .hover\:bg-white\/10:hover {
 html.light .border-white\/5,
 html.light .border-white\/10,
 html.light .border-white\/15,
+html.light .border-slate-700,
+html.light .border-slate-800,
 html.light .border-border,
 html.light .border-line {
   border-color: #e2e8f0 !important;
@@ -1033,7 +1064,9 @@ html.light .border-line {
 
 html.light .text-white,
 html.light .text-ink,
-html.light .text-text {
+html.light .text-text,
+html.light .text-slate-100,
+html.light .text-slate-200 {
   color: #0f172a !important;
 }
 
@@ -1045,7 +1078,8 @@ html.light .bg-\[\#C6F432\].text-\[\#0B0B0C\] {
 
 html.light .text-zinc-100,
 html.light .text-zinc-200,
-html.light .text-zinc-300 {
+html.light .text-zinc-300,
+html.light .text-slate-300 {
   color: #334155 !important;
 }
 
@@ -1073,7 +1107,8 @@ html.light .hover\:text-\[\#0B0B0C\]:hover {
 
 /* Accessible badge text contrast on light surfaces */
 html.light .text-emerald-300,
-html.light .text-emerald-400 {
+html.light .text-emerald-400,
+html.light .text-success {
   color: #047857 !important;
 }
 
@@ -1094,7 +1129,8 @@ html.light .text-purple-400 {
 
 html.light .text-red-300,
 html.light .text-red-400,
-html.light .text-rose-300 {
+html.light .text-rose-300,
+html.light .text-danger {
   color: #b91c1c !important;
 }
 

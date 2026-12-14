@@ -42,6 +42,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.themeReady = "true";
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    fetch("/api/v1/health", {
+      method: "GET",
+      keepalive: true,
+      signal: controller.signal,
+    })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+
   const setTheme = (next: ThemeMode) => {
     setThemeState(next);
     applyThemeToDocument(next);

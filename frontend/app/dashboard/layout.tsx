@@ -28,7 +28,7 @@ import {
   ChevronRight,
   Terminal,
 } from "lucide-react";
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, prefetchApi } from "@/lib/api-client";
 import { User, Organization } from "@/types";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggleButton } from "@/components/theme-provider";
@@ -320,11 +320,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         : "bg-white/5 border border-white/10 text-zinc-200"
     }`;
 
+  const prefetchProps = (...endpoints: string[]) => ({
+    prefetch: true as const,
+    onMouseEnter: () => endpoints.forEach((ep) => prefetchApi(ep)),
+    onFocus: () => endpoints.forEach((ep) => prefetchApi(ep)),
+  });
+
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-[#121214] border-r border-white/10 select-none text-white">
       {/* 1. Header & Logo */}
       <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0">
-        <Link href="/dashboard" className="flex items-center space-x-2.5">
+        <Link
+          href="/dashboard"
+          className="flex items-center space-x-2.5"
+          {...prefetchProps(
+            ...(isSuperAdmin
+              ? ["/admin/users", "/admin/organizations"]
+              : isModerator
+                ? ["/moderation/authorizations"]
+                : ["/scans", "/scans/metrics/summary", "/assets?include_inactive=true"])
+          )}
+        >
           <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-white/15 flex items-center justify-center text-white shadow-sm shrink-0">
             <ShieldCheck className="w-5 h-5 text-[#C6F432] shrink-0" />
           </div>
@@ -428,6 +444,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="border-t border-white/10 pt-1.5 mt-1">
                 <Link
                   href="/dashboard/team"
+                  {...prefetchProps("/organizations")}
                   className="w-full block px-3 py-1.5 rounded-xl text-xs font-semibold text-[#C6F432] hover:bg-white/5 transition"
                 >
                   Manage Team Members →
@@ -449,6 +466,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
               <Link
                 href="/dashboard"
+                {...prefetchProps("/scans", "/scans/metrics/summary", "/assets?include_inactive=true")}
                 className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                   pathname === "/dashboard"
                     ? "nav-item-active"
@@ -462,6 +480,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
               <Link
                 href="/dashboard/assessments/new"
+                {...prefetchProps("/assets?include_inactive=true", "/authorizations")}
                 className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                   pathname === "/dashboard/assessments/new"
                     ? "nav-item-active"
@@ -481,6 +500,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
               <Link
                 href="/dashboard/authorizations"
+                {...prefetchProps("/authorizations", "/assets?include_inactive=true")}
                 className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                   pathname === "/dashboard/authorizations"
                     ? "nav-item-active"
@@ -494,6 +514,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
               <Link
                 href="/dashboard/reports"
+                {...prefetchProps("/scans")}
                 className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                   pathname === "/dashboard/reports"
                     ? "nav-item-active"
@@ -517,6 +538,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
             <Link
               href="/dashboard"
+              {...prefetchProps("/moderation/authorizations")}
               className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard" || pathname === "/dashboard/moderator"
                   ? "nav-item-active"
@@ -549,6 +571,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/dashboard/authorizations"
+              {...prefetchProps("/authorizations", "/assets?include_inactive=true")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/authorizations"
                   ? "nav-item-active"
@@ -562,6 +585,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/dashboard/reports"
+              {...prefetchProps("/scans")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/reports"
                   ? "nav-item-active"
@@ -584,6 +608,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
             <Link
               href="/dashboard"
+              {...prefetchProps("/admin/users", "/admin/organizations")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard" || pathname === "/dashboard/admin"
                   ? "nav-item-active"
@@ -597,6 +622,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/dashboard/admin/logs"
+              {...prefetchProps("/admin/execution-logs", "/admin/audit-events")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/admin/logs"
                   ? "nav-item-active"
@@ -610,6 +636,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/dashboard/admin/organizations"
+              {...prefetchProps("/admin/organizations")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/admin/organizations"
                   ? "nav-item-active"
@@ -623,6 +650,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/dashboard/admin/users"
+              {...prefetchProps("/admin/users")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/admin/users"
                   ? "nav-item-active"
@@ -645,6 +673,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
             <Link
               href="/dashboard/team"
+              {...prefetchProps("/organizations")}
               className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
                 pathname === "/dashboard/team"
                   ? "nav-item-active"
@@ -666,6 +695,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
           <Link
             href="/dashboard/profile"
+            {...prefetchProps("/auth/me")}
             className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
               pathname === "/dashboard/profile"
                 ? "nav-item-active"
@@ -684,6 +714,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="p-3 border-t border-white/10 bg-[#121214] shrink-0 space-y-2">
         <Link
           href="/dashboard/profile"
+          {...prefetchProps("/auth/me")}
           className="p-2.5 rounded-xl border border-white/15 bg-[#18181B] hover:border-white/30 flex items-center space-x-3 min-w-0 transition group"
           title="View personal profile & identity"
         >

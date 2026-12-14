@@ -122,7 +122,7 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
       {/* 1. Header with Emergency Controls & Purge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-sans font-bold text-white tracking-tight">
             Platform Infrastructure & Administration
           </h1>
           <p className="text-sm text-zinc-400 mt-1 max-w-2xl">

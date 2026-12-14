@@ -10,7 +10,8 @@ interface CacheEntry<T = any> {
   timestamp: number;
 }
 const requestCache = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 6000; // 6s fast SWR in-memory cache for ultra-fast navigation
+const inflightRequests = new Map<string, Promise<any>>();
+const CACHE_TTL_MS = 30000; // 30s SWR in-memory cache for instant back-and-forth navigation
 
 export function clearApiCache(endpointPrefix?: string): void {
   if (!endpointPrefix) {
@@ -128,7 +129,53 @@ export class ReconXApiError extends Error {
   }
 }
 
+/**
+ * Silently preloads a GET endpoint into the in-memory cache in the background.
+ * Skips if already freshly cached or currently in-flight.
+ */
+export function prefetchApi(endpoint: string): void {
+  if (typeof window === "undefined") return;
+  const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const cacheKey = `GET:${url}`;
+  const cached = requestCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return;
+  }
+  if (inflightRequests.has(cacheKey)) {
+    return;
+  }
+  apiRequest(endpoint).catch(() => {});
+}
+
 export async function apiRequest<T = any>(
+  endpoint: string,
+  options: RequestInit = {},
+  retryCount = 1
+): Promise<T> {
+  const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const method = (options.method || "GET").toUpperCase();
+  const cacheKey = `${method}:${url}`;
+
+  if (method === "GET" && options.cache !== "no-store") {
+    const cached = requestCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      return cached.data as T;
+    }
+    const inflight = inflightRequests.get(cacheKey);
+    if (inflight) {
+      return inflight as Promise<T>;
+    }
+    const promise = executeApiRequest<T>(endpoint, options, retryCount).finally(() => {
+      inflightRequests.delete(cacheKey);
+    });
+    inflightRequests.set(cacheKey, promise);
+    return promise;
+  }
+
+  return executeApiRequest<T>(endpoint, options, retryCount);
+}
+
+async function executeApiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {},
   retryCount = 1
@@ -148,15 +195,6 @@ export async function apiRequest<T = any>(
   }
 
   const cacheKey = `${method}:${url}`;
-  if (method === "GET" && options.cache !== "no-store") {
-    const cached = requestCache.get(cacheKey);
-    if (cached) {
-      const age = Date.now() - cached.timestamp;
-      if (age < CACHE_TTL_MS) {
-        return cached.data as T;
-      }
-    }
-  }
 
   const timeoutMs = 45000; // 45s allows for Render free-tier cold starts
   const controller = new AbortController();
@@ -177,7 +215,7 @@ export async function apiRequest<T = any>(
     // If server was waking up, retry once automatically
     if (retryCount > 0 && (fetchErr.name === "AbortError" || fetchErr.message?.includes("Failed to fetch"))) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      return apiRequest<T>(endpoint, options, retryCount - 1);
+      return executeApiRequest<T>(endpoint, options, retryCount - 1);
     }
 
     if (fetchErr.name === "AbortError") {
