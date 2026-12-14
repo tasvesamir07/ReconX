@@ -109,14 +109,34 @@ def find_tool(name: str, configured: Optional[str] = None) -> Optional[str]:
     return None
 
 
+COMMAND_LOGGER = None
+
+
 def run_tool(args: List[str], timeout: float, input_bytes: Optional[bytes] = None) -> Tuple[Optional[int], str, str, Optional[str]]:
+    t0 = time.monotonic()
+    cmd_str = " ".join(str(a) for a in args)
     try:
         p = subprocess.run(args, capture_output=True, timeout=max(1.0, timeout), input=input_bytes)
+        if COMMAND_LOGGER:
+            try:
+                COMMAND_LOGGER(cmd_str, p.returncode, time.monotonic() - t0)
+            except Exception:
+                pass
         return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace"), None
     except subprocess.TimeoutExpired as e:
+        if COMMAND_LOGGER:
+            try:
+                COMMAND_LOGGER(cmd_str, "timeout", time.monotonic() - t0)
+            except Exception:
+                pass
         out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         return None, out, "", "timeout"
     except (OSError, ValueError) as e:
+        if COMMAND_LOGGER:
+            try:
+                COMMAND_LOGGER(cmd_str, f"error:{e}", time.monotonic() - t0)
+            except Exception:
+                pass
         return None, "", "", str(e)
 
 

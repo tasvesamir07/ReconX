@@ -120,17 +120,30 @@ def parse_results(path: str, canonical_host: str) -> List[Dict[str, object]]:
 
 def run(binary: str, target_url: str, canonical_host: str, profile: str, out_path: str,
         timeout: float, rate_limit: int, user_agent: str) -> Tuple[Dict[str, object], str]:
+    import time as _time
+    from app.workers.engine import checks as _C
+
     cmd = build_command(binary, target_url, profile, out_path, rate_limit, user_agent)
+    t0 = _time.monotonic()
     timed_out = False
     error = None
+    rc = None
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=max(15.0, timeout))
+        rc = p.returncode
         if p.returncode not in (0, None):
             error = p.stderr.decode("utf-8", "replace").strip()[-300:] or f"exit code {p.returncode}"
     except subprocess.TimeoutExpired:
         timed_out = True
+        rc = "timeout"
     except OSError as e:
         error = str(e)
+        rc = f"error:{e}"
+    if _C.COMMAND_LOGGER:
+        try:
+            _C.COMMAND_LOGGER(" ".join(str(a) for a in cmd), rc, _time.monotonic() - t0)
+        except Exception:
+            pass
     results = parse_results(out_path, canonical_host.lower())
     data = {
         "profile": profile,

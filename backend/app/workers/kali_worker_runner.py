@@ -124,6 +124,9 @@ def main() -> None:
     with open(os.path.join(job_dir, "config.json"), "r", encoding="utf-8") as f:
         config = json.load(f)
     events = EventLog(os.path.join(job_dir, "events.jsonl"))
+    C.COMMAND_LOGGER = lambda cmd, rc, elapsed: events.write(
+        "command_exec", "info", f"$ {cmd}  [exit={rc}, {elapsed:.2f}s]"
+    )
     evidence_path = os.path.join(job_dir, "evidence.json")
     status_path = os.path.join(job_dir, "status.json")
     cancel_flag = os.path.join(job_dir, "cancel.flag")
