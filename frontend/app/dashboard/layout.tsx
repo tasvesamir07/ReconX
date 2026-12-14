@@ -425,25 +425,39 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       ) : (
         <div className="p-4 border-b border-white/10 relative shrink-0">
-          <button
-            onClick={() => setOrgDropdownOpen(!orgDropdownOpen)}
-            className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] hover:bg-[#202024] hover:border-white/20 flex items-center justify-between transition text-left"
-          >
-            <div className="flex items-center space-x-3 min-w-0">
+          {!isModerator || orgs.length > 1 ? (
+            <button
+              onClick={() => setOrgDropdownOpen(!orgDropdownOpen)}
+              className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] hover:bg-[#202024] hover:border-white/20 flex items-center justify-between transition text-left"
+            >
+              <div className="flex items-center space-x-3 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-[#0B0B0C] border border-white/15 text-[#C6F432] flex items-center justify-center text-xs font-bold font-mono shrink-0">
+                  {orgInitials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs sm:text-sm font-bold text-white truncate">{orgName}</div>
+                  <div className="text-[11px] text-zinc-400 font-mono font-medium capitalize mt-0.5">
+                    {currentOrg ? (currentOrg.role || "Active Tenant") : "Solo Practitioner"}
+                  </div>
+                </div>
+              </div>
+              <ChevronsUpDown size={20} className="w-[20px] h-[20px] text-zinc-400 shrink-0 ml-1.5" />
+            </button>
+          ) : (
+            <div className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] flex items-center space-x-3 min-w-0">
               <div className="w-7 h-7 rounded-lg bg-[#0B0B0C] border border-white/15 text-[#C6F432] flex items-center justify-center text-xs font-bold font-mono shrink-0">
                 {orgInitials}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs sm:text-sm font-bold text-white truncate">{orgName}</div>
                 <div className="text-[11px] text-zinc-400 font-mono font-medium capitalize mt-0.5">
-                  {currentOrg ? (currentOrg.role || "Active Tenant") : "Solo Practitioner"}
+                  {currentOrg ? (currentOrg.role || "Active Tenant") : "Organization Governance"}
                 </div>
               </div>
             </div>
-            <ChevronsUpDown size={20} className="w-[20px] h-[20px] text-zinc-400 shrink-0 ml-1.5" />
-          </button>
+          )}
 
-          {orgDropdownOpen && (
+          {orgDropdownOpen && (!isModerator || orgs.length > 1) && (
             <div className="absolute left-4 right-4 top-16 z-50 rounded-2xl bg-[#18181B] border border-white/10 shadow-2xl p-2 space-y-1 animate-in">
               <div className="text-[10px] uppercase font-bold text-zinc-400 px-3 py-1.5 tracking-wider font-mono">
                 Select Workspace Mode
@@ -773,16 +787,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           title="View personal profile & identity"
         >
           <div className="w-[40px] h-[40px] rounded-xl bg-[#27272A] border border-white/15 flex items-center justify-center text-sm font-bold text-white shadow-sm shrink-0 overflow-hidden group-hover:border-[#C6F432]/50">
-            {user?.avatar_url && !avatarLoadError ? (
-              <img
-                src={user.avatar_url}
-                alt={user.display_name || "User avatar"}
-                onError={() => setAvatarLoadError(true)}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              userInitials
-            )}
+            {userInitials}
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-bold text-white truncate">

@@ -26,15 +26,8 @@ import { User as UserType, Organization, Scan as ScanType } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CountryPhoneInput } from "@/components/ui/phone-input";
 import { useToast } from "@/components/ui/toast";
-
-const AVATAR_PRESETS = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-];
 
 export default function UserProfilePage() {
   const router = useRouter();
@@ -44,7 +37,6 @@ export default function UserProfilePage() {
   const [scans, setScans] = useState<ScanType[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
   const [bio, setBio] = useState("");
   const [updating, setUpdating] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -60,7 +52,6 @@ export default function UserProfilePage() {
         setUser(userData.user);
         setDisplayName(userData.user.display_name || "");
         setPhoneNumber(userData.user.phone_number || "");
-        setAvatarUrl(userData.user.avatar_url || "");
         setBio(userData.user.bio || "");
         setOrgs(orgList);
         setScans(scanList);
@@ -95,7 +86,6 @@ export default function UserProfilePage() {
         body: JSON.stringify({
           display_name: displayName.trim(),
           phone_number: phoneNumber.trim() || null,
-          avatar_url: avatarUrl.trim() || null,
           bio: bio.trim() || null,
         }),
       });
@@ -105,7 +95,7 @@ export default function UserProfilePage() {
       }
       toast({
         title: "Profile Saved",
-        description: "Your identity details, phone number, and avatar have been updated.",
+        description: "Your identity details and phone number have been updated.",
         variant: "success",
       });
     } catch (err: any) {
@@ -156,18 +146,8 @@ export default function UserProfilePage() {
       <div className="rounded-2xl border border-white/10 dark-card p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-white/10">
           <div className="flex items-center space-x-4">
-            <div className="relative">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={displayName}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C6F432]/40 shadow-md"
-                />
-              ) : (
-                <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#18181B] text-[#C6F432] border border-slate-200 dark:border-white/15 flex items-center justify-center font-bold text-xl shadow-md shrink-0">
-                  {initials}
-                </div>
-              )}
+            <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#18181B] text-[#C6F432] border border-slate-200 dark:border-white/15 flex items-center justify-center font-bold text-xl shadow-md shrink-0">
+              {initials}
             </div>
             <div>
               <div className="flex items-center space-x-2">
@@ -231,46 +211,12 @@ export default function UserProfilePage() {
               <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 Direct Phone Number (For Emergency Alerts)
               </label>
-              <div className="relative">
-                <Phone className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+1 (555) 234-5678"
-                  className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              Avatar Image URL
-            </label>
-            <input
-              type="url"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="https://example.com/avatar.jpg"
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition font-mono"
-            />
-            {/* Quick avatar presets */}
-            <div className="flex items-center space-x-2 mt-2">
-              <span className="text-[11px] text-zinc-500 font-mono">Quick avatars:</span>
-              <div className="flex items-center space-x-1.5">
-                {AVATAR_PRESETS.map((preset, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setAvatarUrl(preset)}
-                    className="w-6 h-6 rounded-full overflow-hidden border border-white/20 hover:border-[#C6F432] transition shrink-0"
-                    title={`Select preset ${idx + 1}`}
-                  >
-                    <img src={preset} alt="preset" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
+              <CountryPhoneInput
+                id="profilePhone"
+                value={phoneNumber}
+                onChange={setPhoneNumber}
+                placeholder="+880 1XXX-XXXXXX"
+              />
             </div>
           </div>
 

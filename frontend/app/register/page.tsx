@@ -22,6 +22,7 @@ import { apiRequest, ReconXApiError } from "@/lib/api-client";
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { AuthSplitShowcase } from "@/components/auth/auth-split-showcase";
 import { ThemeToggleButton } from "@/components/theme-provider";
+import { CountryPhoneInput } from "@/components/ui/phone-input";
 
 const CAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -259,17 +260,13 @@ export default function RegisterPage() {
             <label htmlFor="phone" className="block text-xs font-semibold text-zinc-300 mb-1">
               Phone Number <span className="text-zinc-400 font-normal">(Optional)</span>
             </label>
-            <div className="relative">
-              <Phone className="w-5 h-5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" size={20} aria-hidden="true" />
-              <input
-                id="phone"
-                type="tel"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="+1 (555) 019-2834"
-                className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
-              />
-            </div>
+            <CountryPhoneInput
+              id="phone"
+              value={phoneNumber}
+              onChange={setPhoneNumber}
+              placeholder="+880 1XXX-XXXXXX"
+              className="h-12"
+            />
           </div>
 
           {/* Password */}
