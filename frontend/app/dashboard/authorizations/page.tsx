@@ -789,7 +789,7 @@ export default function AuthorizationsPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div className="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-[18px] h-[18px] flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -937,7 +937,7 @@ export default function AuthorizationsPage() {
 
           {actionError && (
             <div className="p-3.5 rounded-lg bg-danger/10 border border-danger/30 text-danger text-xs flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-[18px] h-[18px] flex-shrink-0 mt-0.5" />
               <span>{actionError}</span>
             </div>
           )}

@@ -109,7 +109,7 @@ function ToastItem({
         aria-label="Dismiss notification"
         className="rounded p-1 text-text-subtle transition-colors hover:bg-surface/50 hover:text-text"
       >
-        <X className="h-3.5 w-3.5" aria-hidden="true" />
+        <X className="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
     </div>
   );
