@@ -123,10 +123,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const fetchPendingQueue = async () => {
     try {
       const pendingList = await apiRequest<any[]>("/moderation/authorizations");
-      const rawStored = typeof window !== "undefined" ? localStorage.getItem("reconx_moderated_scopes_v2") : null;
-      const stored = rawStored ? JSON.parse(rawStored) : {};
-      const actualPending = Array.isArray(pendingList) ? pendingList.filter((item) => !stored[item.id]) : [];
-      setPendingCount(actualPending.length);
+      setPendingCount(Array.isArray(pendingList) ? pendingList.length : 0);
     } catch {
       setPendingCount(0);
     }
@@ -176,6 +173,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
     loadSession();
   }, [router]);
+
+  useEffect(() => {
+    const onRefresh = () => {
+      fetchNotifications();
+      if (user?.platform_role === "MODERATOR" || user?.platform_role === "SUPER_ADMIN") {
+        fetchPendingQueue();
+      }
+    };
+    window.addEventListener("reconx_notifications_refresh", onRefresh);
+    return () => window.removeEventListener("reconx_notifications_refresh", onRefresh);
+  }, [user]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -315,6 +323,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (pathname === "/dashboard/reports") return "Reports & Evidence Archive";
     if (pathname === "/dashboard/profile") return "Operator Profile & Identity";
     if (pathname === "/dashboard/team") return "Team & Members";
+    if (pathname === "/dashboard/moderator/requests") return "Scan Deletion Requests";
     if (pathname === "/dashboard/moderator") return "Moderation Review Queue";
     if (pathname === "/dashboard/admin") return "System Infrastructure";
     if (pathname === "/dashboard/admin/logs") return "Platform Execution & Audit Logs";
@@ -589,40 +598,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </span>
                 <span className="truncate">Moderation Queue</span>
               </div>
-              {pendingCount > 0 ? (
-                <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                  pathname === "/dashboard" || pathname === "/dashboard/moderator"
-                    ? "bg-white/20 text-white"
-                    : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                }`}>
-                  {pendingCount} Pending
-                </span>
-              ) : (
-                <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
-                  pathname === "/dashboard" || pathname === "/dashboard/moderator"
-                    ? "bg-white/10 text-white/80"
-                    : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                }`}>
-                  Clear
-                </span>
-              )}
+              <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                pathname === "/dashboard" || pathname === "/dashboard/moderator"
+                  ? "bg-white/20 text-white"
+                  : pendingCount > 0
+                  ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  : "bg-white/10 text-zinc-300 border border-white/10"
+              }`}>
+                {pendingCount}
+              </span>
             </Link>
             <Link
-              href="/dashboard/moderator#requests"
+              href="/dashboard/moderator/requests"
               {...prefetchProps("/moderation/deletion-requests")}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item nav-item-idle"
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item ${
+                pathname === "/dashboard/moderator/requests"
+                  ? "nav-item-active"
+                  : "nav-item-idle"
+              }`}
             >
               <div className="flex items-center space-x-3 min-w-0">
-                <span className={navIconBadgeClass(false)} aria-hidden="true">
+                <span className={navIconBadgeClass(pathname === "/dashboard/moderator/requests")} aria-hidden="true">
                   <Inbox size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
                 </span>
                 <span className="truncate">Requests</span>
               </div>
-              {notifData.pending_deletion_requests > 0 && (
-                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                  {notifData.pending_deletion_requests}
-                </span>
-              )}
+              <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                pathname === "/dashboard/moderator/requests"
+                  ? "bg-white/20 text-white"
+                  : notifData.pending_deletion_requests > 0
+                  ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  : "bg-white/10 text-zinc-300 border border-white/10"
+              }`}>
+                {notifData.pending_deletion_requests}
+              </span>
             </Link>
             <Link
               href="/dashboard/authorizations"

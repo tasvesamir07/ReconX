@@ -233,7 +233,7 @@ def get_notifications(
                 "title": f"Scan deletion requested: {d.scan_target}",
                 "subtitle": "Awaiting moderator approval",
                 "created_at": d.created_at.isoformat() if d.created_at else None,
-                "href": "/dashboard/moderator#requests",
+                "href": "/dashboard/moderator/requests",
                 "status": d.status,
             })
         for a in pending_auths:

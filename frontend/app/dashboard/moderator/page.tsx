@@ -32,7 +32,6 @@ export default function ModeratorQueuePage() {
   const { toast } = useToast();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [requests, setRequests] = useState<AuthorizationRequest[]>([]);
-  const [deletionRequests, setDeletionRequests] = useState<any[]>([]);
   const [docsByAuth, setDocsByAuth] = useState<Record<string, any[]>>({});
   const [loading, setLoading] = useState(true);
   const [decisionModal, setDecisionModal] = useState<AuthorizationRequest | null>(null);
@@ -40,9 +39,6 @@ export default function ModeratorQueuePage() {
   const [modAllowSubdomains, setModAllowSubdomains] = useState(false);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [rejectModal, setRejectModal] = useState<any | null>(null);
-  const [rejectReason, setRejectReason] = useState("");
-  const [delSubmittingId, setDelSubmittingId] = useState<string | null>(null);
 
   async function loadData() {
     try {
@@ -52,12 +48,8 @@ export default function ModeratorQueuePage() {
         return;
       }
       setCurrentUser(sessionData.user);
-      const [pendingData, delReqData] = await Promise.all([
-        apiRequest<AuthorizationRequest[]>("/moderation/authorizations"),
-        apiRequest<any[]>("/moderation/deletion-requests").catch(() => []),
-      ]);
+      const pendingData = await apiRequest<AuthorizationRequest[]>("/moderation/authorizations");
       setRequests(pendingData);
-      setDeletionRequests(Array.isArray(delReqData) ? delReqData : []);
       const docEntries = await Promise.all(
         (pendingData || []).map(async (r) => {
           const docs = await apiRequest<any[]>(`/authorizations/${r.id}/documents`).catch(() => []);
@@ -84,38 +76,6 @@ export default function ModeratorQueuePage() {
     loadData();
   }, []);
 
-  const handleDeletionDecision = async (reqId: string, delDecision: "approved" | "rejected", delReason?: string) => {
-    setDelSubmittingId(reqId);
-    try {
-      await apiRequest(`/moderation/deletion-requests/${reqId}/decision`, {
-        method: "POST",
-        body: JSON.stringify({
-          decision: delDecision,
-          reason: delReason?.trim() || undefined,
-        }),
-      });
-      toast({
-        title: delDecision === "approved" ? "Assessment Deleted" : "Deletion Request Rejected",
-        description:
-          delDecision === "approved"
-            ? "The assessment has been permanently deleted."
-            : "The analyst has been notified of the rejection.",
-        variant: delDecision === "approved" ? "success" : "info",
-      });
-      setRejectModal(null);
-      setRejectReason("");
-      loadData();
-    } catch (err: any) {
-      toast({
-        title: "Action Failed",
-        description: err?.message || "Could not process deletion request.",
-        variant: "error",
-      });
-    } finally {
-      setDelSubmittingId(null);
-    }
-  };
-
   const handleDecision = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!decisionModal) return;
@@ -140,6 +100,7 @@ export default function ModeratorQueuePage() {
       setReason("");
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("reconx_scope_moderated"));
+        window.dispatchEvent(new Event("reconx_notifications_refresh"));
       }
       await loadData();
     } catch (err: any) {
@@ -345,138 +306,6 @@ export default function ModeratorQueuePage() {
           </div>
         )}
       </Card>
-
-      {/* Scan Deletion Requests (#requests) */}
-      <Card id="requests" className="p-0 overflow-hidden scroll-mt-20">
-        <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-ink">Scan Deletion Requests</h2>
-            <p className="text-xs text-muted mt-0.5">
-              Analysts must request moderator approval before deleting completed or recorded assessments.
-            </p>
-          </div>
-          <Badge variant={deletionRequests.some((d) => d.status === "pending") ? "warning" : "success"}>
-            {deletionRequests.filter((d) => d.status === "pending").length} Pending
-          </Badge>
-        </div>
-
-        {deletionRequests.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              icon={CheckCircle2}
-              title="No Deletion Requests"
-              description="No analysts have requested scan deletions."
-            />
-          </div>
-        ) : (
-          <div className="divide-y divide-line">
-            {deletionRequests.map((dr) => (
-              <div
-                key={dr.id}
-                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-white/[0.02] transition"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-ink">{dr.scan_target}</span>
-                    <Badge
-                      variant={
-                        dr.status === "pending"
-                          ? "warning"
-                          : dr.status === "approved"
-                          ? "success"
-                          : "danger"
-                      }
-                    >
-                      {dr.status.toUpperCase()}
-                    </Badge>
-                  </div>
-                  <div className="text-xs text-muted">
-                    Requested by <span className="text-ink font-medium">{dr.requester_name}</span>
-                    {dr.requester_email ? ` (${dr.requester_email})` : ""} • {formatDateTime(dr.created_at)}
-                  </div>
-                  {dr.reason && (
-                    <div className="text-xs text-muted italic mt-1">
-                      Reason: &ldquo;{dr.reason}&rdquo;
-                    </div>
-                  )}
-                </div>
-
-                {dr.status === "pending" && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      loading={delSubmittingId === dr.id}
-                      onClick={() => handleDeletionDecision(dr.id, "approved")}
-                      className="min-h-[38px] text-xs font-semibold"
-                    >
-                      Accept &amp; Delete
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={delSubmittingId === dr.id}
-                      onClick={() => {
-                        setRejectModal(dr);
-                        setRejectReason("");
-                      }}
-                      className="min-h-[38px] text-xs font-semibold text-red-400 hover:text-red-300"
-                    >
-                      Reject
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {/* Reject Deletion Request Dialog */}
-      <Dialog
-        open={!!rejectModal}
-        onOpenChange={(open) => !open && setRejectModal(null)}
-        title={`Reject Deletion: ${rejectModal?.scan_target || ""}`}
-        description="Optionally provide a reason explaining why this scan must be retained."
-        size="sm"
-      >
-        {rejectModal && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleDeletionDecision(rejectModal.id, "rejected", rejectReason);
-            }}
-            className="space-y-4"
-          >
-            <div>
-              <label htmlFor="rejectReasonInput" className="block text-xs font-semibold text-ink mb-1.5">
-                Rejection Reason (Optional)
-              </label>
-              <textarea
-                id="rejectReasonInput"
-                rows={3}
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="e.g., Audit evidence must be retained until compliance sign-off..."
-                className="w-full rounded-lg border border-line bg-elevated px-3 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-accent"
-              />
-            </div>
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-line">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setRejectModal(null)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                loading={delSubmittingId === rejectModal.id}
-              >
-                Confirm Rejection
-              </Button>
-            </div>
-          </form>
-        )}
-      </Dialog>
 
       {/* Decision Dialog */}
       <Dialog
