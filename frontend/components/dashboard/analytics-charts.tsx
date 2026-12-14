@@ -4,6 +4,7 @@ import { TrendPoint, TrendBars } from "@/components/charts/trend-bars";
 
 interface AnalyticsChartsProps {
   postureScore: number;
+  completedScansCount?: number;
   severityCounts: {
     critical: number;
     high: number;
@@ -14,7 +15,7 @@ interface AnalyticsChartsProps {
   trend: TrendPoint[];
 }
 
-export function AnalyticsCharts({ postureScore, severityCounts, trend }: AnalyticsChartsProps) {
+export function AnalyticsCharts({ postureScore, completedScansCount, severityCounts, trend }: AnalyticsChartsProps) {
   const critical = severityCounts?.critical || 0;
   const high = severityCounts?.high || 0;
   const medium = severityCounts?.medium || 0;
@@ -28,29 +29,35 @@ export function AnalyticsCharts({ postureScore, severityCounts, trend }: Analyti
   const midDate = trendList[Math.floor(trendList.length / 2)]?.date || "7d ago";
   const endDate = trendList[trendList.length - 1]?.date || "Today";
 
-  const score =
-    totalFindings === 0
-      ? 100
-      : postureScore > 0
-      ? postureScore
-      : Math.max(10, 100 - (critical * 25 + high * 15 + medium * 5 + low * 2));
+  const hasCompletedScans = (completedScansCount ?? totalTrendScans) > 0 || totalFindings > 0;
 
-  const grade =
-    totalFindings === 0
-      ? "Grade A+"
-      : score >= 90
-      ? "Grade A"
-      : score >= 80
-      ? "Grade B+"
-      : score >= 70
-      ? "Grade B"
-      : score >= 60
-      ? "Grade C"
-      : "Grade D";
+  const score = !hasCompletedScans
+    ? 0
+    : totalFindings === 0
+    ? 100
+    : postureScore > 0
+    ? postureScore
+    : Math.max(10, 100 - (critical * 25 + high * 15 + medium * 5 + low * 2));
+
+  const grade = !hasCompletedScans
+    ? "No Scans"
+    : totalFindings === 0
+    ? "Grade A+"
+    : score >= 90
+    ? "Grade A"
+    : score >= 80
+    ? "Grade B+"
+    : score >= 70
+    ? "Grade B"
+    : score >= 60
+    ? "Grade C"
+    : "Grade D";
 
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  const progressOffset = circumference - (score / 100) * circumference;
+  const progressOffset = hasCompletedScans
+    ? circumference - (score / 100) * circumference
+    : circumference;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -94,10 +101,10 @@ export function AnalyticsCharts({ postureScore, severityCounts, trend }: Analyti
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className="text-4xl font-bold font-mono text-white tracking-tight">
-                  {score}
+                  {hasCompletedScans ? score : "--"}
                 </span>
                 <span className="text-xs font-semibold uppercase text-zinc-500 font-mono mt-0.5">
-                  / 100
+                  {hasCompletedScans ? "/ 100" : "Awaiting Scan"}
                 </span>
               </div>
             </div>
@@ -108,7 +115,9 @@ export function AnalyticsCharts({ postureScore, severityCounts, trend }: Analyti
           <span className="text-zinc-400 font-mono">
             {totalFindings} confirmed {totalFindings === 1 ? "finding" : "findings"}
           </span>
-          {totalFindings === 0 ? (
+          {!hasCompletedScans ? (
+            <span className="text-zinc-400 font-semibold font-mono">Run a scan to score</span>
+          ) : totalFindings === 0 ? (
             <span className="text-[#C6F432] font-semibold font-mono">100% Secure</span>
           ) : (
             <span className="text-zinc-300 font-semibold font-mono">{score}/100 Rating</span>

@@ -139,7 +139,7 @@ export default function ModeratorQueuePage() {
       <Card className="p-5 space-y-2 transition-all duration-200">
         <div className="flex items-center space-x-2.5 text-accent text-xs font-semibold uppercase tracking-wider">
           <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-            <Shield className="w-5 h-5 text-accent" size={20} />
+            <Shield className="w-[20px] h-[20px] text-accent shrink-0" size={20} />
           </div>
           <span>Moderator Governance & Separation of Duties</span>
         </div>
@@ -157,7 +157,7 @@ export default function ModeratorQueuePage() {
       <Card className="overflow-hidden">
         <div className="p-5 border-b border-line flex items-center space-x-3">
           <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5 text-accent" size={20} />
+            <FileText className="w-[20px] h-[20px] text-accent shrink-0" size={20} />
           </div>
           <h3 className="font-semibold text-ink text-base">Pending Authorization Submissions</h3>
         </div>
@@ -215,7 +215,7 @@ export default function ModeratorQueuePage() {
                   <div className="p-4 rounded-xl bg-canvas border border-line space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-ink flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#C6F432]" size={18} />
+                        <FileText className="w-[18px] h-[18px] text-[#C6F432] shrink-0" size={18} />
                         <span>Submitted Authorization Documents ({(docsByAuth[req.id] || []).length})</span>
                       </span>
                       <span className="text-[11px] font-mono text-muted">
@@ -247,7 +247,7 @@ export default function ModeratorQueuePage() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs sm:text-sm hover:bg-[#B5E327] transition-all duration-200"
                               >
-                                <ExternalLink className="w-4 h-4" size={18} />
+                                <ExternalLink className="w-[18px] h-[18px] shrink-0" size={18} />
                                 <span>View Document</span>
                               </a>
                               <a
@@ -257,7 +257,7 @@ export default function ModeratorQueuePage() {
                                 className="inline-flex items-center justify-center gap-1 min-h-[40px] min-w-[40px] px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-ink font-semibold text-xs sm:text-sm transition-all duration-200"
                                 title="Download file"
                               >
-                                <Download className="w-4 h-4" size={18} />
+                                <Download className="w-[18px] h-[18px] shrink-0" size={18} />
                               </a>
                             </div>
                           </div>
@@ -268,7 +268,7 @@ export default function ModeratorQueuePage() {
 
                   {isSelfSubmitted && (
                     <div className="p-3 rounded-lg bg-danger/10 border border-danger/20 text-xs text-danger flex items-center space-x-2">
-                      <ShieldAlert className="w-5 h-5 flex-shrink-0" size={20} />
+                      <ShieldAlert className="w-[20px] h-[20px] flex-shrink-0" size={20} />
                       <span>
                         <strong>Conflict of Interest Guard:</strong> You submitted this request. Under ReconX policy, another Moderator or Super Admin must review it.
                       </span>

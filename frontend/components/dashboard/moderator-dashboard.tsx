@@ -147,7 +147,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
             }}
             className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] hover:bg-[#B5E327] text-sm font-bold transition shadow-[0_0_15px_rgba(198,244,50,0.25)]"
           >
-            <Check className="w-4 h-4 text-[#0B0B0C]" />
+            <Check className="w-[18px] h-[18px] text-[#0B0B0C] shrink-0" />
             <span>Approve Next Scope ({scopes.length})</span>
           </button>
         </div>
@@ -295,9 +295,9 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
                               rel="noopener noreferrer"
                               className="inline-flex items-center space-x-1.5 text-xs font-mono font-semibold text-[#C6F432] bg-[#C6F432]/10 px-2.5 py-1 rounded-md border border-[#C6F432]/25 hover:bg-[#C6F432]/20 transition"
                             >
-                              <FileText className="w-3.5 h-3.5 text-[#C6F432]" />
+                              <FileText className="w-[16px] h-[16px] text-[#C6F432] shrink-0" />
                               <span className="truncate max-w-[140px]">{doc.original_filename}</span>
-                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <ExternalLink className="w-[14px] h-[14px] shrink-0" />
                             </a>
                           ))}
                         </div>
@@ -306,7 +306,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
                           href="/dashboard/moderator"
                           className="inline-flex items-center space-x-1.5 text-xs font-mono text-zinc-400 hover:text-white bg-white/5 px-2.5 py-1 rounded-md border border-white/10 transition"
                         >
-                          <FileText className="w-3.5 h-3.5" />
+                          <FileText className="w-[16px] h-[16px] shrink-0" />
                           <span>No file / Open Queue</span>
                         </Link>
                       )}
@@ -319,7 +319,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
                           className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs font-bold transition shadow-sm active:scale-95"
                           title="Approve Target Scope"
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="w-[16px] h-[16px] shrink-0" />
                           <span>Approve</span>
                         </button>
                         <button
@@ -327,7 +327,7 @@ export function ModeratorDashboard({ initialRequests, assets }: ModeratorDashboa
                           className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold transition active:scale-95"
                           title="Reject Request"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-[16px] h-[16px] shrink-0" />
                           <span>Reject</span>
                         </button>
                       </div>

@@ -257,7 +257,7 @@ export default function UserProfilePage() {
               <div className="flex items-center space-x-2">
                 <h2 className="text-lg sm:text-xl font-bold text-white">{displayName || user?.display_name}</h2>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#C6F432]/10 text-[#C6F432] border border-[#C6F432]/30 flex items-center space-x-1 font-mono">
-                  <CheckCircle2 className="w-3 h-3 text-[#C6F432]" />
+                  <CheckCircle2 className="w-[14px] h-[14px] text-[#C6F432] shrink-0" />
                   <span>Active</span>
                 </span>
               </div>
@@ -372,7 +372,7 @@ export default function UserProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
-                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <Lock className="w-[16px] h-[16px] text-slate-400 dark:text-zinc-500 shrink-0" />
                 <span>Current Password</span>
               </label>
               <input
@@ -388,7 +388,7 @@ export default function UserProfilePage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
-                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <Lock className="w-[16px] h-[16px] text-slate-400 dark:text-zinc-500 shrink-0" />
                 <span>New Password</span>
               </label>
               <input
@@ -405,7 +405,7 @@ export default function UserProfilePage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
-                <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500" />
+                <Lock className="w-[16px] h-[16px] text-slate-400 dark:text-zinc-500 shrink-0" />
                 <span>Confirm New Password</span>
               </label>
               <input

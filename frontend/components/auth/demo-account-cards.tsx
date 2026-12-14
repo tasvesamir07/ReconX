@@ -144,7 +144,7 @@ export function DemoAccountCards({
                 aria-label={isThisLoggingIn ? `Signing in as ${demo.role}...` : `Sign in as ${demo.role}`}
               >
                 {isThisLoggingIn ? (
-                  <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-[18px] h-[18px] animate-spin" aria-hidden="true" />
                 ) : (
                   <>
                     <span>Sign In</span>

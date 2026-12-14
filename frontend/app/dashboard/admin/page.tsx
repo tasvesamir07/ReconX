@@ -131,7 +131,7 @@ export default function AdminConsolePage() {
       {/* Separation of Duties Banner */}
       <Card className="p-5 border-accent/20 bg-accent/5 space-y-2">
         <div className="flex items-center space-x-2 text-accent text-xs font-semibold uppercase tracking-wider">
-          <Activity className="w-4 h-4" />
+          <Activity className="w-[18px] h-[18px] shrink-0" />
           <span>Administrator Oversight & Live Monitoring Mode</span>
         </div>
         <p className="text-xs text-ink leading-relaxed">
@@ -168,7 +168,7 @@ export default function AdminConsolePage() {
       <Card className="overflow-hidden">
         <div className="p-5 border-b border-line flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Users className="w-4 h-4 text-[#C6F432]" />
+            <Users className="w-[20px] h-[20px] text-[#C6F432] shrink-0" />
             <h3 className="font-semibold text-ink text-sm sm:text-base">
               Active User Sessions ({sessions.length})
             </h3>
@@ -227,7 +227,7 @@ export default function AdminConsolePage() {
                         }}
                         className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-semibold transition disabled:opacity-50"
                       >
-                        <ShieldOff className="w-3.5 h-3.5" />
+                        <ShieldOff className="w-[16px] h-[16px] shrink-0" />
                         <span>{revokingSessionId === s.id ? "Revoking..." : "Revoke"}</span>
                       </button>
                     </td>

@@ -38,7 +38,8 @@ export function AnalystDashboard({ scans, assets, authorizations, metrics, onSca
 
         {/* 2. Real Persisted Data Analytics Charts */}
         <AnalyticsCharts
-          postureScore={metrics?.posture_score ?? 100}
+          postureScore={metrics?.posture_score ?? 0}
+          completedScansCount={completedScans}
           severityCounts={
             metrics?.severity_counts ?? {
               critical: 0,

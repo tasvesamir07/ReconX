@@ -277,7 +277,7 @@ export default function AdminOrganizationsDirectoryPage() {
                       </td>
                       <td className="px-5 py-4">
                         <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                          <Users className="w-3 h-3 text-cyan-400 shrink-0" />
+                          <Users className="w-[14px] h-[14px] text-cyan-400 shrink-0" />
                           <span>{org.member_count} Members</span>
                         </span>
                       </td>
@@ -287,12 +287,12 @@ export default function AdminOrganizationsDirectoryPage() {
                       <td className="px-5 py-4">
                         {org.status === "suspended" ? (
                           <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">
-                            <ShieldAlert className="w-3 h-3 text-red-400" />
+                            <ShieldAlert className="w-[14px] h-[14px] text-red-400 shrink-0" />
                             <span>Suspended</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            <CheckCircle2 className="w-[14px] h-[14px] text-emerald-400 shrink-0" />
                             <span>Active</span>
                           </span>
                         )}

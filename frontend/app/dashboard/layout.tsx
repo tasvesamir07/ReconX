@@ -426,8 +426,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </button>
       </div>
 
-      {/* 2. Tenant Context or Super Admin Banner */}
-      {isSuperAdmin ? (
+      {/* 2. Tenant Context or Platform Governance Banner */}
+      {isSuperAdmin || isModerator ? (
         <div className="p-4 border-b border-white/10 shrink-0">
           <div className="p-3 rounded-xl border border-white/10 bg-white/5 text-white flex items-center justify-between shadow-sm">
             <div className="flex items-center space-x-3 min-w-0">
@@ -435,14 +435,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Shield size={18} className="w-[18px] h-[18px]" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white tracking-tight">Platform Root</div>
+                <div className="text-xs font-bold text-white tracking-tight">
+                  {isSuperAdmin ? "Platform Root" : "ReconX Governance"}
+                </div>
                 <div className="text-[10px] font-mono text-emerald-400 font-semibold tracking-wider uppercase mt-0.5">
-                  Global Oversight
+                  {isSuperAdmin ? "Global Oversight" : "Compliance Moderator"}
                 </div>
               </div>
             </div>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">
-              Admin
+              {isSuperAdmin ? "Admin" : "Moderator"}
             </span>
           </div>
         </div>
@@ -812,8 +814,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         )}
 
-        {/* Team & Members Group (Only when operating inside an organization workspace) */}
-        {!isSuperAdmin && currentOrg !== null && (
+        {/* Team & Members Group (Only when a non-governance user operates inside an organization workspace) */}
+        {!isSuperAdmin && !isModerator && currentOrg !== null && (
           <div className="space-y-1">
             <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Workspace

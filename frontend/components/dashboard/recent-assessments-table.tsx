@@ -128,7 +128,7 @@ export function RecentAssessmentsTable({ scans, isOversightRole, onScanDeleted }
           className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white border border-white/15 bg-white/5 hover:bg-white/10 rounded-xl px-4 py-2 transition w-fit shadow-sm"
         >
           <span>View All</span>
-          <ArrowRight className="w-4 h-4 text-[#C6F432]" />
+          <ArrowRight className="w-[18px] h-[18px] text-[#C6F432] shrink-0" />
         </Link>
       </div>
 
@@ -144,7 +144,7 @@ export function RecentAssessmentsTable({ scans, isOversightRole, onScanDeleted }
               href="/dashboard/assessments/new"
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs font-bold transition shadow-[0_0_15px_rgba(198,244,50,0.25)]"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-[18px] h-[18px] shrink-0" />
               <span>Launch First Scan</span>
             </Link>
           </div>

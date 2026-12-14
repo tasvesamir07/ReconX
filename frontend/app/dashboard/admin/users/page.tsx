@@ -352,9 +352,9 @@ export default function AdminUsersDirectoryPage() {
                           }`}
                         >
                           {u.status === "active" ? (
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            <CheckCircle2 className="w-[14px] h-[14px] text-emerald-400 shrink-0" />
                           ) : (
-                            <XCircle className="w-3 h-3 text-red-400" />
+                            <XCircle className="w-[14px] h-[14px] text-red-400 shrink-0" />
                           )}
                           <span className="capitalize">{u.status}</span>
                         </span>

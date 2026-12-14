@@ -303,7 +303,7 @@ export default function TeamManagementPage() {
       {orgs.length === 0 && !fetching && (
         <div className="p-8 rounded-2xl border border-white/10 dark-card text-center space-y-3 shadow-2xl transition-all duration-200">
           <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
-            <Building className="w-5 h-5 text-zinc-400" size={20} />
+            <Building className="w-[20px] h-[20px] text-zinc-400 shrink-0" size={20} />
           </div>
           <h3 className="text-base font-bold text-white">Freelancer Mode Active</h3>
           <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
@@ -315,7 +315,7 @@ export default function TeamManagementPage() {
       {/* Role Notice for Analysts */}
       {orgs.length > 0 && !isOrgModerator && (
         <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-300 flex items-center space-x-2.5">
-          <Lock className="w-4 h-4 text-zinc-400 shrink-0" size={18} />
+          <Lock className="w-[18px] h-[18px] text-zinc-400 shrink-0" size={18} />
           <span>
             <strong>Analyst View (Read-Only):</strong> You are an authorized Security Analyst in <strong>{activeOrg?.name}</strong>. Only the Organization Manager can invite new members or revoke permissions.
           </span>
@@ -329,7 +329,7 @@ export default function TeamManagementPage() {
           <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
             <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
               <div className="w-9 h-9 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/20 flex items-center justify-center shrink-0">
-                <UserPlus className="w-5 h-5 text-[#C6F432]" size={20} />
+                <UserPlus className="w-[20px] h-[20px] text-[#C6F432] shrink-0" size={20} />
               </div>
               <span>Invite Security Analyst</span>
             </div>
@@ -429,7 +429,7 @@ export default function TeamManagementPage() {
             {lastInviteLink && (
               <div className="p-4 rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-xs space-y-2.5">
                 <div className="font-semibold text-[#C6F432] flex items-center gap-1.5">
-                  <Mail className="w-4 h-4" size={18} />
+                  <Mail className="w-[18px] h-[18px] shrink-0" size={18} />
                   <span>
                     {lastInviteLink.emailSent
                       ? `Invitation automatically sent via Resend to ${lastInviteLink.email}`
@@ -476,14 +476,14 @@ export default function TeamManagementPage() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-400 font-semibold text-xs transition"
                         >
-                          <Mail className="w-4 h-4" />
+                          <Mail className="w-[18px] h-[18px] shrink-0" />
                           <span>Fallback: Open in Outlook (Web)</span>
                         </a>
                         <a
                           href={`mailto:${encodeURIComponent(lastInviteLink.email)}?subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
                           className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-lime-500/10 border border-line text-ink font-semibold text-xs transition"
                         >
-                          <Mail className="w-4 h-4" />
+                          <Mail className="w-[18px] h-[18px] shrink-0" />
                           <span>Fallback: Desktop Mail</span>
                         </a>
                       </div>
@@ -501,7 +501,7 @@ export default function TeamManagementPage() {
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5 text-[#C6F432]" size={20} />
+              <Users className="w-[20px] h-[20px] text-[#C6F432] shrink-0" size={20} />
             </div>
             <div>
               <h3 className="font-bold text-white text-sm sm:text-base">

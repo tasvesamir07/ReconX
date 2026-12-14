@@ -54,7 +54,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         {...props}
       >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {loading ? <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" /> : null}
         {children}
       </button>
     );
