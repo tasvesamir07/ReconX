@@ -70,10 +70,11 @@ def make_moderator_decision(
 
         # Create approved assets for each domain
         for domain in approved_domains:
+            clean_host = domain.strip().lower().removeprefix("https://").removeprefix("http://").split("/")[0].split(":")[0]
             asset = ApprovedAsset(
                 organization_id=req.organization_id,
                 authorization_request_id=req.id,
-                canonical_host=domain.strip().lower(),
+                canonical_host=clean_host,
                 scope_type="wildcard_subdomains" if subdomains_allowed else "exact_host",
                 permitted_categories=data.permitted_categories or ["dns", "tls", "http", "headers"],
                 valid_from=now,

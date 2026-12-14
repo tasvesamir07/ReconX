@@ -63,7 +63,10 @@ def submit_authorization_request(
         contact_email=data.contact_email.strip().lower(),
         status="under_review",
         requested_scope={
-            "domains": [d.strip().lower() for d in data.requested_domains],
+            "domains": [
+                d.strip().lower().removeprefix("https://").removeprefix("http://").split("/")[0].split(":")[0]
+                for d in data.requested_domains
+            ],
             "allow_subdomains": data.allow_subdomains,
             "categories": ["dns", "tls", "http", "headers", "input_validation"]
         },

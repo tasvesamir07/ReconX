@@ -103,7 +103,7 @@ class PolicyEngine:
             raise PolicyViolationError("AUTHORIZATION_EXPIRED", "The authorization for this asset is not currently active.")
 
         canonical_target_host = canonicalize_host(target_url)
-        approved_host = asset.canonical_host.lower()
+        approved_host = canonicalize_host(asset.canonical_host)
 
         # Check domain scope matching
         matched = False

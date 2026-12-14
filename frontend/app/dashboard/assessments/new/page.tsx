@@ -66,7 +66,8 @@ export default function NewAssessmentPage() {
         setAssets(assetsData);
         if (assetsData.length > 0) {
           setSelectedAssetId(assetsData[0].id);
-          setTargetUrl(`https://${assetsData[0].canonical_host}`);
+          const cleanHost = assetsData[0].canonical_host.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+          setTargetUrl(`https://${cleanHost}`);
         }
       } catch (err: any) {
         if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
@@ -89,7 +90,8 @@ export default function NewAssessmentPage() {
     setSelectedAssetId(assetId);
     const asset = assets.find((a) => a.id === assetId);
     if (asset) {
-      setTargetUrl(`https://${asset.canonical_host}`);
+      const cleanHost = asset.canonical_host.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      setTargetUrl(`https://${cleanHost}`);
     }
   };
 
