@@ -174,10 +174,17 @@ class ReportGeneratorService:
                     facts.append(f"Component: {safe_text(f.component)}")
                 if f.cvss_score is not None:
                     facts.append(f"CVSS {f.cvss_score}" + (f" ({safe_text(f.cvss_vector)})" if f.cvss_vector else ""))
+                if getattr(f, "cve_ids", None):
+                    facts.append(f"CVE: {', '.join(safe_text(c) for c in f.cve_ids[:5])}")
+                if getattr(f, "cwe_ids", None):
+                    facts.append(f"CWE: {', '.join(safe_text(c) for c in f.cwe_ids[:5])}")
                 if f.epss_score is not None:
                     facts.append(f"EPSS {f.epss_score * 100:.1f}%")
                 if f.is_kev:
                     facts.append("<font color='#dc2626'><b>CISA KEV: known exploited</b></font>")
+                edb_refs = [r for r in (f.references or []) if "exploit-db.com" in r.lower()]
+                if edb_refs:
+                    facts.append(f"<font color='#dc2626'><b>ExploitDB:</b> {safe_text(edb_refs[0])}</font>")
                 block.append(Paragraph(" &bull; ".join(facts), small))
                 block.append(Paragraph(f"<b>Observation:</b> {safe_text(f.description)}", body))
                 block.append(Paragraph(f"<b>Impact:</b> {safe_text(f.impact)}", body))

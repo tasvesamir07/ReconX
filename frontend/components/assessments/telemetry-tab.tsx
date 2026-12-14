@@ -40,7 +40,7 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
           </div>
-          <Terminal className="w-4 h-4 text-emerald-400" />
+          <Terminal className="w-[18px] h-[18px] text-emerald-400 shrink-0" />
           <span className="font-semibold text-slate-200">Kali Linux Worker Telemetry & Execution Stream</span>
           {isLive && (
             <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold border border-emerald-500/40">
@@ -53,13 +53,13 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
         <div className="flex items-center space-x-2.5">
           {/* Quick Search */}
           <div className="relative">
-            <Search className="w-[16px] h-[16px] absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Search className="w-[16px] h-[16px] absolute left-[12px] top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Filter logs (e.g. cve, curl)..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="pl-8 pr-3 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 w-44 sm:w-56"
+              className="pl-[36px] pr-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 w-48 sm:w-64"
             />
           </div>
 

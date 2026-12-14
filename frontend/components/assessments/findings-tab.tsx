@@ -162,7 +162,7 @@ function FindingCard({
           <FindingMeta f={f} />
         </div>
         <ChevronDown
-          className={`mt-1 h-4 w-4 shrink-0 text-subtle transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          className={`mt-1 h-[18px] w-[18px] shrink-0 text-subtle transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>
@@ -184,7 +184,9 @@ function FindingCard({
             </div>
             <p className="rounded-lg border border-line bg-white/[0.03] p-3 leading-relaxed text-zinc-300">{f.remediation}</p>
           </div>
-          {((f.cve_ids && f.cve_ids.length > 0) || (f.cwe_ids && f.cwe_ids.length > 0)) && (
+          {((f.cve_ids && f.cve_ids.length > 0) ||
+            (f.cwe_ids && f.cwe_ids.length > 0) ||
+            (f.references && f.references.some((r) => r.includes("exploit-db.com")))) && (
             <div className="flex flex-wrap gap-1.5">
               {(f.cve_ids ?? []).map((c) => (
                 <a
@@ -192,17 +194,41 @@ function FindingCard({
                   href={`https://nvd.nist.gov/vuln/detail/${c}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-emerald-500/50"
+                  className="inline-flex items-center gap-1 rounded-md border border-line bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-ink hover:border-emerald-500/50"
                 >
-                  {c}
-                  <ExternalLink className="w-[16px] h-[16px]" aria-hidden="true" />
+                  NVD: {c}
+                  <ExternalLink className="w-[14px] h-[14px]" aria-hidden="true" />
                 </a>
               ))}
-              {(f.cwe_ids ?? []).map((c) => (
-                <span key={c} className="rounded-md border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-muted">
-                  {c}
-                </span>
-              ))}
+              {(f.cwe_ids ?? []).map((c) => {
+                const cweNum = c.replace(/^CWE-/i, "");
+                return (
+                  <a
+                    key={c}
+                    href={`https://cwe.mitre.org/data/definitions/${cweNum}.html`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-line bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-muted hover:text-ink hover:border-emerald-500/50"
+                  >
+                    {c}
+                    <ExternalLink className="w-[14px] h-[14px]" aria-hidden="true" />
+                  </a>
+                );
+              })}
+              {(f.references ?? [])
+                .filter((r) => r.includes("exploit-db.com"))
+                .map((r) => (
+                  <a
+                    key={r}
+                    href={r}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[11px] text-rose-300 hover:bg-rose-500/20"
+                  >
+                    ExploitDB
+                    <ExternalLink className="w-[14px] h-[14px]" aria-hidden="true" />
+                  </a>
+                ))}
             </div>
           )}
           {f.references && f.references.length > 0 && (

@@ -7,8 +7,10 @@
 #
 set -eo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKEND_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BIN_DIR="${HOME}/.local/bin"
-LOCAL_BIN="$(pwd)/bin"
+LOCAL_BIN="${BACKEND_DIR}/bin"
 mkdir -p "${BIN_DIR}" "${LOCAL_BIN}"
 
 case "$(uname -m)" in
@@ -38,14 +40,14 @@ echo "Installing Nuclei v${V} (${ARCH}) into ${BIN_DIR} and ${LOCAL_BIN} ..."
 TMP=$(mktemp -d)
 DOWNLOAD_URL="https://github.com/projectdiscovery/nuclei/releases/download/v${V}/nuclei_${V}_linux_${ARCH}.zip"
 
-if curl -fsSL --max-time 60 -o "${TMP}/nuclei.zip" "${DOWNLOAD_URL}" 2>/dev/null; then
+if curl -fsSL --retry 3 --max-time 120 -o "${TMP}/nuclei.zip" "${DOWNLOAD_URL}" 2>/dev/null; then
   python3 -c "import zipfile, sys; zipfile.ZipFile(sys.argv[1]).extract('nuclei', sys.argv[2])" "${TMP}/nuclei.zip" "${BIN_DIR}" 2>/dev/null || true
   chmod +x "${BIN_DIR}/nuclei" 2>/dev/null || true
   cp -f "${BIN_DIR}/nuclei" "${LOCAL_BIN}/nuclei" 2>/dev/null || true
   chmod +x "${LOCAL_BIN}/nuclei" 2>/dev/null || true
   echo "Nuclei binary installed successfully."
   echo "Downloading Nuclei templates..."
-  "${BIN_DIR}/nuclei" -update-templates -silent 2>/dev/null || "${LOCAL_BIN}/nuclei" -update-templates -silent 2>/dev/null || true
+  timeout 60 "${BIN_DIR}/nuclei" -update-templates -silent 2>/dev/null || timeout 60 "${LOCAL_BIN}/nuclei" -update-templates -silent 2>/dev/null || true
 else
   echo "Note: Could not download Nuclei directly (network or rate limit). Scan engine will continue with pure-Python active checks."
 fi

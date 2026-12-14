@@ -81,7 +81,7 @@ export function TraceabilityTab({
     <Card className="p-6 border border-line bg-surface space-y-6">
       <div>
         <div className="flex items-center space-x-2">
-          <Layers className="w-5 h-5 text-accent" />
+          <Layers className="w-[20px] h-[20px] text-accent shrink-0" />
           <h3 className="font-semibold text-ink text-base">Seven-Step Evidence Traceability Chain</h3>
         </div>
         <p className="text-xs text-muted mt-1 leading-relaxed">

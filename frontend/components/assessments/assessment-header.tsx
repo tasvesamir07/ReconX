@@ -110,13 +110,13 @@ export function AssessmentHeader({
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs transition shadow-[0_0_15px_rgba(198,244,50,0.25)]"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-[18px] h-[18px] shrink-0" />
               <span>Download PDF</span>
             </a>
           )}
           {!isTerminal && handleStop && (
             <Button variant="danger" size="sm" onClick={handleStop}>
-              <StopCircle className="w-4 h-4 mr-1.5" />
+              <StopCircle className="w-[18px] h-[18px] mr-1.5 shrink-0" />
               <span>Stop Assessment</span>
             </Button>
           )}
