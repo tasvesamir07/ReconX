@@ -170,6 +170,7 @@ class OrganizationService:
             text,
             body_html,
             from_email=settings.EMAIL_FROM_NOTIFICATIONS,
+            reply_to=inviter.email,
         )
         is_local_mail = isinstance(mail_provider, LocalMailProvider)
         email_error = getattr(mail_provider, "last_error", None)

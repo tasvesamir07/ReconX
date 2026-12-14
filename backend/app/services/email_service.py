@@ -20,6 +20,7 @@ class BaseMailProvider(ABC):
         body_text: str,
         body_html: Optional[str] = None,
         from_email: Optional[str] = None,
+        reply_to: Optional[str] = None,
     ) -> bool:
         pass
 
@@ -36,9 +37,11 @@ class LocalMailProvider(BaseMailProvider):
         body_text: str,
         body_html: Optional[str] = None,
         from_email: Optional[str] = None,
+        reply_to: Optional[str] = None,
     ) -> bool:
         email_record = {
             "from": from_email or settings.EMAIL_FROM,
+            "reply_to": reply_to or settings.EMAIL_REPLY_TO or None,
             "to": to_email,
             "subject": subject,
             "text": body_text,
@@ -65,6 +68,7 @@ class ResendMailProvider(BaseMailProvider):
         body_text: str,
         body_html: Optional[str] = None,
         from_email: Optional[str] = None,
+        reply_to: Optional[str] = None,
     ) -> bool:
         import httpx
 
@@ -82,8 +86,9 @@ class ResendMailProvider(BaseMailProvider):
             "text": body_text,
             "html": body_html or body_text,
         }
-        if settings.EMAIL_REPLY_TO:
-            payload["reply_to"] = settings.EMAIL_REPLY_TO
+        effective_reply_to = reply_to or settings.EMAIL_REPLY_TO
+        if effective_reply_to:
+            payload["reply_to"] = effective_reply_to
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 resp = await client.post(url, headers=headers, json=payload)
@@ -117,13 +122,15 @@ class SMTPMailProvider(BaseMailProvider):
         body_text: str,
         body_html: Optional[str] = None,
         from_email: Optional[str] = None,
+        reply_to: Optional[str] = None,
     ) -> bool:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
         msg["From"] = from_email or settings.EMAIL_FROM or settings.SMTP_USER
         msg["To"] = to_email
-        if settings.EMAIL_REPLY_TO:
-            msg["Reply-To"] = settings.EMAIL_REPLY_TO
+        effective_reply_to = reply_to or settings.EMAIL_REPLY_TO
+        if effective_reply_to:
+            msg["Reply-To"] = effective_reply_to
         msg.attach(MIMEText(body_text, "plain", "utf-8"))
         if body_html:
             msg.attach(MIMEText(body_html, "html", "utf-8"))
@@ -147,8 +154,9 @@ class SMTPMailProvider(BaseMailProvider):
         body_text: str,
         body_html: Optional[str] = None,
         from_email: Optional[str] = None,
+        reply_to: Optional[str] = None,
     ) -> bool:
-        return await asyncio.to_thread(self._send_sync, to_email, subject, body_text, body_html, from_email)
+        return await asyncio.to_thread(self._send_sync, to_email, subject, body_text, body_html, from_email, reply_to)
 
 
 def get_mail_provider() -> BaseMailProvider:
