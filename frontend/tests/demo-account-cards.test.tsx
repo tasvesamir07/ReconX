@@ -29,9 +29,14 @@ describe("DemoAccountCards", () => {
       />
     );
 
-    await user.click(screen.getByText("Security Analyst"));
+    await user.click(screen.getByText("Client / Security Analyst"));
     expect(onAutofill).toHaveBeenCalledWith(
       expect.objectContaining({ email: "analyst@reconx.local" })
+    );
+
+    await user.click(screen.getByRole("button", { name: "Sign in as Organization Manager" }));
+    expect(onQuickLogin).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "manager@reconx.local" })
     );
 
     await user.click(screen.getByRole("button", { name: "Sign in as Compliance Moderator" }));
@@ -42,11 +47,11 @@ describe("DemoAccountCards", () => {
 
   it("disables quick-login buttons and updates aria-label while signing in", () => {
     render(
-      <DemoAccountCards loggingInRole="Security Analyst" loading={true} />
+      <DemoAccountCards loggingInRole="Client / Security Analyst" loading={true} />
     );
 
     const activeBtn = screen.getByRole("button", {
-      name: "Signing in as Security Analyst...",
+      name: "Signing in as Client / Security Analyst...",
     });
     expect(activeBtn).toBeDisabled();
 

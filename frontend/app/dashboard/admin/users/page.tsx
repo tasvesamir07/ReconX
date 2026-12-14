@@ -311,21 +311,12 @@ export default function AdminUsersDirectoryPage() {
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                 {filteredUsers.map((u) => {
-                  const initials = u.display_name
-                    ? u.display_name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-                    : "RX";
-
                   return (
                     <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                       <td className="px-5 py-4">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 text-white flex items-center justify-center font-bold text-xs shrink-0 font-mono">
-                            {initials}
-                          </div>
-                          <div>
-                            <div className="font-bold text-white text-sm">{u.display_name}</div>
-                            <div className="text-xs font-mono text-zinc-400">{u.email}</div>
-                          </div>
+                        <div>
+                          <div className="font-bold text-slate-900 dark:text-white text-sm">{u.display_name}</div>
+                          <div className="text-xs font-mono text-slate-500 dark:text-zinc-400">{u.email}</div>
                         </div>
                       </td>
                       <td className="px-5 py-4">
@@ -413,27 +404,14 @@ export default function AdminUsersDirectoryPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in">
           <div className="bg-white dark:bg-[#121214] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl max-w-xl max-h-[90vh] overflow-y-auto w-full p-6 space-y-5 text-slate-900 dark:text-white">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
-              <div className="flex items-center space-x-3">
-                {inspectUser.avatar_url ? (
-                  <img
-                    src={inspectUser.avatar_url}
-                    alt={inspectUser.display_name}
-                    className="w-12 h-12 rounded-xl object-cover border border-white/15"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/15 text-white flex items-center justify-center font-bold text-sm font-mono">
-                    {inspectUser.display_name.slice(0, 2).toUpperCase()}
-                  </div>
+              <div>
+                <h3 className="font-bold text-base text-slate-900 dark:text-white">{inspectUser.display_name}</h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono">{inspectUser.email}</p>
+                {inspectUser.phone_number && (
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-500 font-mono mt-0.5">
+                    Phone: {inspectUser.phone_number}
+                  </p>
                 )}
-                <div>
-                  <h3 className="font-bold text-base text-white">{inspectUser.display_name}</h3>
-                  <p className="text-xs text-zinc-400 font-mono">{inspectUser.email}</p>
-                  {inspectUser.phone_number && (
-                    <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
-                      Phone: {inspectUser.phone_number}
-                    </p>
-                  )}
-                </div>
               </div>
               <button
                 onClick={() => setInspectUser(null)}

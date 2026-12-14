@@ -24,8 +24,14 @@ DEMO_ACCOUNTS = [
     },
     {
         "email": "moderator@reconx.local",
-        "display_name": "Organization Moderator",
+        "display_name": "Platform Compliance Moderator",
         "platform_role": "MODERATOR",
+        "org_role": None  # Platform Moderator does not belong to any tenant
+    },
+    {
+        "email": "manager@reconx.local",
+        "display_name": "Organization Manager",
+        "platform_role": "USER",
         "org_role": "OWNER"
     },
     {
@@ -62,12 +68,15 @@ def seed_demo_data():
             else:
                 # Never overwrite an existing password or role: a local demo
                 # account that an operator has changed must stay changed.
+                if acc["email"] == "moderator@reconx.local" and user.display_name == "Organization Moderator":
+                    user.display_name = "Platform Compliance Moderator"
                 if not user.email_verified_at:
                     user.email_verified_at = now
                 db.flush()
             users_map[acc["email"]] = user
 
-        # 2. Create Demo Organization owned by the Organization Moderator
+        # 2. Create Demo Organization owned by the Organization Manager
+        manager_user = users_map["manager@reconx.local"]
         moderator_user = users_map["moderator@reconx.local"]
         org = db.query(Organization).filter(Organization.slug == "acme-defense").first()
         if not org:
@@ -75,11 +84,19 @@ def seed_demo_data():
                 name="Acme Cyber Defense Corp",
                 slug="acme-defense",
                 status="active",
-                created_by=moderator_user.id
+                created_by=manager_user.id
             )
             db.add(org)
             db.flush()
             logger.info("Seeded organization: Acme Cyber Defense Corp (acme-defense)")
+        else:
+            if org.created_by == moderator_user.id:
+                org.created_by = manager_user.id
+            # Remove legacy org ownership from Platform Moderator
+            db.query(OrganizationMembership).filter(
+                OrganizationMembership.organization_id == org.id,
+                OrganizationMembership.user_id == moderator_user.id,
+            ).delete(synchronize_session=False)
 
         # 3. Create Organization Memberships (Super Admin is NEVER added to any org)
         for acc in DEMO_ACCOUNTS:

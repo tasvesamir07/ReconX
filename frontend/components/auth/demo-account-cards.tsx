@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, UserCheck, Shield, KeyRound, ArrowRight, Loader2, LucideIcon } from "lucide-react";
+import { Sparkles, UserCheck, Shield, KeyRound, Building2, ArrowRight, Loader2, LucideIcon } from "lucide-react";
 
 export interface DemoPreset {
   role: string;
@@ -12,7 +12,7 @@ export interface DemoPreset {
   badgeColor?: string;
 }
 
-// Demo shortcuts for seamless trial and review across all 3 platform roles.
+// Demo shortcuts for seamless trial and review across all 4 actors.
 export const DEMO_ACCOUNTS_ENABLED =
   process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== "false";
 
@@ -21,13 +21,22 @@ const DEMO_PASSWORD =
 
 export const DEMO_PRESETS: DemoPreset[] = [
   {
-    role: "Security Analyst",
+    role: "Client / Security Analyst",
     email: "analyst@reconx.local",
     password: DEMO_PASSWORD,
     description: "Launch scans & download reports",
     icon: UserCheck,
-    tag: "Execution Role",
+    tag: "Client Role",
     badgeColor: "bg-accent-soft text-accent border-accent/30",
+  },
+  {
+    role: "Organization Manager",
+    email: "manager@reconx.local",
+    password: DEMO_PASSWORD,
+    description: "Manage org members & view org reports",
+    icon: Building2,
+    tag: "Manager Role",
+    badgeColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
   },
   {
     role: "Compliance Moderator",
@@ -35,7 +44,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
     password: DEMO_PASSWORD,
     description: "Review & approve domain scopes",
     icon: Shield,
-    tag: "Governance Role",
+    tag: "Moderator Role",
     badgeColor: "bg-accentWarm-soft text-accentWarm border-accentWarm/30",
   },
   {
@@ -44,7 +53,7 @@ export const DEMO_PRESETS: DemoPreset[] = [
     password: DEMO_PASSWORD,
     description: "System health, workers & live logs",
     icon: KeyRound,
-    tag: "Oversight Role",
+    tag: "Admin Role",
     badgeColor: "bg-purple-500/10 text-purple-400 border-purple-500/30",
   },
 ];

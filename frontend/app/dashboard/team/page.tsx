@@ -539,11 +539,8 @@ export default function TeamManagementPage() {
               <tbody className="divide-y divide-white/5">
                 {members.map((member) => (
                   <tr key={member.id} className="hover:bg-white/5 transition-all duration-200">
-                    <td className="px-6 py-4 font-semibold text-white flex items-center space-x-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-[#18181B] text-[#C6F432] border border-white/15 flex items-center justify-center text-[10px] font-bold shrink-0">
-                        {member.display_name.slice(0, 2).toUpperCase()}
-                      </div>
-                      <span className="truncate max-w-[160px]">{member.display_name}</span>
+                    <td className="px-6 py-4 font-semibold text-white">
+                      <span className="truncate max-w-[200px] block">{member.display_name}</span>
                     </td>
                     <td className="px-6 py-4 font-mono text-xs text-zinc-400">{member.email}</td>
                     <td className="px-6 py-4">
