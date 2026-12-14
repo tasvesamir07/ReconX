@@ -428,6 +428,7 @@ class SecureWorkerRunner:
         enable_capability_drop: bool = True,
         enable_network_isolation: bool = True,
         enable_resource_limits: bool = True,
+        extra_env: Optional[Dict[str, str]] = None,
     ):
         self.job_dir = Path(job_dir).resolve()
         self.runner_script = Path(runner_script).resolve()
@@ -439,6 +440,7 @@ class SecureWorkerRunner:
         self.enable_capability_drop = enable_capability_drop
         self.enable_network_isolation = enable_network_isolation
         self.enable_resource_limits = enable_resource_limits
+        self.extra_env: Dict[str, str] = dict(extra_env or {})
         self.process: Optional[subprocess.Popen] = None
 
     def _build_command(self) -> List[str]:
@@ -486,6 +488,7 @@ class SecureWorkerRunner:
             env = os.environ.copy()
             env["PYTHONUNBUFFERED"] = "1"
             env["PYTHONDONTWRITEBYTECODE"] = "1"
+            env.update(self.extra_env)
 
             # Create process with preexec_fn for hardening
             stderr_path = str(self.job_dir / "worker_stderr.log")
@@ -548,11 +551,13 @@ async def execute_secure_scan(
     scan_id,
     log_event_fn,
     started_checks: Optional[Dict[str, Any]] = None,
+    extra_env: Optional[Dict[str, str]] = None,
 ) -> bool:
     """
     Executes a scan with resource-limit isolation and live telemetry streaming.
     """
     import json
+
     from app.models.base import utc_now
     from app.models.scan import CheckRun, Scan
 
@@ -568,6 +573,7 @@ async def execute_secure_scan(
         enable_capability_drop=False,
         enable_network_isolation=False,
         enable_resource_limits=True,
+        extra_env=extra_env,
     )
 
     log_event_fn(

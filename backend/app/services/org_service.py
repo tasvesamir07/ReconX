@@ -2,7 +2,7 @@ import html
 import re
 import uuid
 from datetime import timedelta
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -134,10 +134,7 @@ class OrganizationService:
         base_url = (frontend_origin or settings.FRONTEND_BASE_URL or "http://localhost:3000").rstrip("/")
         invite_url = f"{base_url}/accept-invite?token={raw_token}"
 
-        safe_org = html.escape(org.name)
-        safe_inviter = html.escape(inviter.display_name)
         safe_email = html.escape(normalized_email)
-        safe_role = html.escape(role)
         safe_url = html.escape(invite_url)
 
         subject = (custom_subject or "").strip() or f"Invitation to join {org.name} on ReconX"

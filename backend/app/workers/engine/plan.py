@@ -62,6 +62,71 @@ def resolve_options(spec: CheckSpec, preset: str) -> dict:
     return dict(chosen)
 
 
+# AI planners may propose per-check options, but only these keys are accepted.
+# Types, ranges and enumerations are enforced before any tool is invoked.
+OPTION_RULES: Dict[str, Dict[str, dict]] = {
+    "fingerprint.technology": {
+        "scripts": {"type": int, "min": 0, "max": 50},
+    },
+    "vuln.sensitive_files": {
+        "depth": {"type": str, "choices": ("core", "full")},
+    },
+    "network.service_scan": {
+        "top_ports": {"type": int, "min": 1, "max": 5000},
+        "timeout": {"type": int, "min": 10, "max": 300},
+    },
+    "vuln.nuclei": {
+        "profile": {"type": str, "choices": ("moderate", "ultimate")},
+    },
+}
+
+
+class AIOptionsError(ValueError):
+    """Raised when AI-proposed check options are not allowlisted or are invalid."""
+
+
+def validate_ai_options(
+    check_id: str,
+    base_options: Optional[Dict[str, object]] = None,
+    ai_options: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """Merge preset defaults with validated AI options.
+
+    Unknown keys, unsupported checks, wrong types and out-of-range values are
+    rejected so an AI response can never widen the execution surface.
+    """
+    merged: Dict[str, object] = dict(base_options or {})
+    if not ai_options:
+        return merged
+    if not isinstance(ai_options, dict):
+        raise AIOptionsError("AI options must be a JSON object.")
+
+    rules = OPTION_RULES.get(check_id)
+    if rules is None:
+        raise AIOptionsError(f"{check_id} does not accept AI-supplied options.")
+
+    unknown = sorted(set(ai_options) - set(rules))
+    if unknown:
+        raise AIOptionsError(f"Unknown option(s) for {check_id}: {', '.join(unknown)}.")
+
+    for key, value in ai_options.items():
+        rule = rules[key]
+        if rule["type"] is int:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise AIOptionsError(f"{check_id}.{key} must be an integer.")
+            if not rule["min"] <= value <= rule["max"]:
+                raise AIOptionsError(
+                    f"{check_id}.{key} must be between {rule['min']} and {rule['max']}."
+                )
+        elif rule["type"] is str:
+            if not isinstance(value, str) or value not in rule["choices"]:
+                raise AIOptionsError(
+                    f"{check_id}.{key} must be one of: {', '.join(rule['choices'])}."
+                )
+        merged[key] = value
+    return merged
+
+
 def build_plan(preset: str) -> List[Dict[str, object]]:
     preset = preset if preset in RANK else "normal"
     plan = []

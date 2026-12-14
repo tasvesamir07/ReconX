@@ -110,3 +110,21 @@ class CheckRun(Base):
 
     scan = relationship("Scan", back_populates="check_runs")
     evidence_items = relationship("Evidence", back_populates="check_run")
+
+
+class ScanDeletionRequest(Base):
+    """Pending or resolved request from an analyst to delete a scan."""
+
+    __tablename__ = "scan_deletion_requests"
+
+    id = Column(String, primary_key=True, default=lambda: f"delreq-{uuid.uuid4().hex[:8]}")
+    scan_id = Column(String, nullable=False, index=True)
+    scan_target = Column(String, nullable=False)
+    organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
+    requested_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    status = Column(String, default="pending", nullable=False, index=True)  # pending | approved | rejected
+    reason = Column(Text, nullable=True)
+    reviewed_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
+

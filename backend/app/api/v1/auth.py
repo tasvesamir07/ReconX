@@ -1,12 +1,14 @@
+import hmac
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_session_token
 from app.config import settings
 from app.core.csrf import clear_csrf_cookie, set_csrf_cookie
-from app.core.exceptions import PolicyViolationError
+from app.core.exceptions import PolicyViolationError, ReconXException
 from app.core.rate_limit import client_ip, limit_auth_requests, limit_login_attempts
 from app.database import get_db
 from app.models.user import User
@@ -21,12 +23,30 @@ from app.schemas.auth import (
     UserResponse,
     VerifyEmailRequest,
 )
+from app.services import oauth_service
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
 from app.services.captcha_service import CaptchaService
 from app.services.otp_service import OTPService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+def _establish_session(response: Response, session_token: str) -> None:
+    """Attach the HttpOnly session cookie and a readable CSRF token."""
+    response.set_cookie(
+        key=settings.SESSION_COOKIE_NAME,
+        value=session_token,
+        max_age=settings.SESSION_IDLE_TIMEOUT_MINUTES * 60,
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+        samesite=settings.cookie_samesite,
+        path="/"
+    )
+    csrf_token = set_csrf_cookie(response)
+    # Exposed for deployments where the API remains on a different origin and
+    # the cookie is not readable from the frontend's document.cookie.
+    response.headers[settings.CSRF_HEADER_NAME] = csrf_token
 
 @router.post(
     "/register",
@@ -81,21 +101,94 @@ def login(data: LoginRequest, request: Request, response: Response, db: Session 
     # Secure HTTP-only session cookie. SameSite=None is only used when the
     # deployment is genuinely cross-site (requires Secure); CSRF tokens are
     # enforced on every unsafe request regardless.
-    response.set_cookie(
-        key=settings.SESSION_COOKIE_NAME,
-        value=session_token,
-        max_age=settings.SESSION_IDLE_TIMEOUT_MINUTES * 60,
-        httponly=True,
-        secure=settings.SESSION_COOKIE_SECURE,
-        samesite=settings.cookie_samesite,
-        path="/"
-    )
-    csrf_token = set_csrf_cookie(response)
-    # Exposed for deployments where the API remains on a different origin and
-    # the cookie is not readable from the frontend's document.cookie.
-    response.headers[settings.CSRF_HEADER_NAME] = csrf_token
+    _establish_session(response, session_token)
     AuditService.log(db, "user.login", "user", str(user.id), actor_id=user.id, ip_address=request_ip)
     return user
+
+
+@router.get("/oauth/providers")
+def oauth_providers():
+    """List OAuth providers that have a complete server configuration."""
+    return {"providers": oauth_service.enabled_providers()}
+
+
+@router.get("/oauth/{provider}/start")
+def oauth_start(provider: str, redirect: str = "/dashboard"):
+    if not oauth_service.is_enabled(provider):
+        raise ReconXException(
+            404,
+            "OAUTH_NOT_CONFIGURED",
+            f"{provider.title()} sign-in is not configured on this deployment.",
+        )
+    state_value = oauth_service.encode_state(
+        provider, oauth_service.new_state_token(), redirect
+    )
+    location = oauth_service.authorize_url(provider, redirect, state=state_value)
+    response = RedirectResponse(location, status_code=status.HTTP_302_FOUND)
+    response.set_cookie(
+        key=oauth_service.OAUTH_STATE_COOKIE,
+        value=state_value,
+        max_age=oauth_service.OAUTH_STATE_TTL_SECONDS,
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+        samesite="lax",
+        path="/api/v1/auth/oauth",
+    )
+    return response
+
+
+@router.get("/oauth/{provider}/callback")
+async def oauth_callback(
+    provider: str,
+    request: Request,
+    code: Optional[str] = None,
+    state: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    frontend = settings.FRONTEND_BASE_URL.rstrip("/")
+    cookie_state = request.cookies.get(oauth_service.OAUTH_STATE_COOKIE)
+    decoded = oauth_service.decode_state(state)
+
+    def _fail(reason: str = "oauth_failed") -> RedirectResponse:
+        failure = RedirectResponse(f"{frontend}/login?error={reason}", status_code=status.HTTP_302_FOUND)
+        failure.delete_cookie(oauth_service.OAUTH_STATE_COOKIE, path="/api/v1/auth/oauth")
+        return failure
+
+    if not code or not state or not cookie_state or not hmac.compare_digest(state, cookie_state):
+        return _fail("oauth_state")
+    if not decoded or decoded.get("p") != provider:
+        return _fail("oauth_state")
+
+    try:
+        profile = await oauth_service.exchange_and_profile(provider, code)
+    except oauth_service.OAuthError:
+        return _fail()
+
+    try:
+        user, session_token = AuthService.login_with_oauth(
+            db,
+            provider=provider,
+            provider_subject=profile.subject,
+            provider_email=profile.email,
+            display_name=profile.display_name,
+            avatar_url=profile.avatar_url,
+            ip=client_ip(request),
+            user_agent=request.headers.get("User-Agent"),
+        )
+    except ReconXException:
+        return _fail("oauth_account")
+
+    AuditService.log(
+        db, "user.login_oauth", "user", str(user.id),
+        actor_id=user.id, ip_address=client_ip(request),
+        metadata_json={"provider": provider},
+    )
+
+    destination = frontend + oauth_service.safe_redirect(decoded.get("r"))
+    response = RedirectResponse(destination, status_code=status.HTTP_302_FOUND)
+    _establish_session(response, session_token)
+    response.delete_cookie(oauth_service.OAUTH_STATE_COOKIE, path="/api/v1/auth/oauth")
+    return response
 
 @router.post("/logout")
 def logout(response: Response, token: Optional[str] = Depends(get_session_token), db: Session = Depends(get_db)):

@@ -42,7 +42,17 @@ export default function ReportsArchivePage() {
     if (!deleteTargetId) return;
     setDeleting(true);
     try {
-      await apiRequest(`/scans/${deleteTargetId}`, { method: "DELETE" });
+      const res = await apiRequest<{ status?: string; message?: string }>(`/scans/${deleteTargetId}`, {
+        method: "DELETE",
+      });
+      if (res?.status === "deletion_requested") {
+        toast({
+          title: "Deletion Request Sent",
+          description: res.message || "Sent to your Compliance Moderator for approval.",
+          variant: "info",
+        });
+        return;
+      }
       setScans((prev) => prev.filter((s) => s.id !== deleteTargetId));
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("reconx_scan_deleted", { detail: { id: deleteTargetId } }));

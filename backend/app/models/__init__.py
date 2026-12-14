@@ -8,7 +8,7 @@ from app.models.intel import IntelCache
 from app.models.job import ScanJob
 from app.models.organization import Organization, OrganizationInvitation, OrganizationMembership
 from app.models.report import Report
-from app.models.scan import CheckRun, Scan, ScanEvent
+from app.models.scan import CheckRun, Scan, ScanDeletionRequest, ScanEvent
 from app.models.user import EmailOTP, OAuthAccount, Session, User
 
 __all__ = [
@@ -28,6 +28,7 @@ __all__ = [
     "Scan",
     "ScanEvent",
     "CheckRun",
+    "ScanDeletionRequest",
     "ScanJob",
     "Evidence",
     "Finding",

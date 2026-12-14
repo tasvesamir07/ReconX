@@ -1,0 +1,202 @@
+Phase refs: []OAuth mentioned 0 times
+job signing mentioned 0 times
+SSE mentioned 28 times
+secure runner mentioned 0 times
+worker mentioned 38 times
+coverage mentioned 0 times
+test mentioned 27 times
+admin mentioned 38 times
+deployment mentioned 5 times
+render mentioned 7 times
+env.example mentioned 0 times
+Alembic mentioned 0 times
+migration mentioned 0 times
+CI mentioned 26 times
+E2E mentioned 0 times
+\nPages 1-3:\n--- Page 1 ---\n 
+ 
+ 
+ 
+Lab Report 
+ 
+Topic: ReconX An Autonomous AI Web Security Assessment Platform 
+ 
+Semester: Fall 2026 
+Team Members: 
+Student Name 
+Student ID 
+Samia Malik 
+232-35-316 
+Md. Tasve Al Samir 
+232-35-315 
+ 
+Batch: 41   
+ 
+ 
+ 
+Section: CS (A) 
+Course Code: SE331  
+ 
+ 
+ 
+ 
+Course Name: Software Engineering Design Capstone Project 
+Course Teacher Name: Rittik Chandra Das Turjy 
+Designation: Lecturer
+\n\n--- Page 2 ---\n 
+ 
+1 
+ 
+ReconX: An Autonomous AI  
+Web Security Assessment Platform 
+1. Introduction 
+ReconX is a web platform for checking the security of websites that users own or have permission 
+to test. The user enters a website address and selects a scan level. An AI agent chooses suitable 
+Linux tools and checks their results. It decides whether another check is needed. The final report 
+explains the findings and gives repair steps. It may show software versions if there is enough 
+evidence. When reliable version information is available, ReconX can compare it with NVD 
+vulnerability records [1]. The report does not explain how to exploit vulnerabilities. 
+1.1 Background Overview 
+Websites can have weak HTTPS settings, missing security headers, unsafe cookies and outdated 
+software. Security tool\n\n--- Page 3 ---\n 
+ 
+2 
+ 
+1.4 Scope 
+ReconX will be a private website for invited users. During registration, a user will upload a 
+company authorization letter and list the domains they want to test. The AI will read the letter and 
+flag missing or inconsistent details. A Moderator will review the request and approve or reject the 
+domains and allowed test scope. Only approved domains and their expiry dates will be added to 
+the authorization list. When a user later submits a URL, the server will check it against this list 
+before allowing a scan. Users can follow progress and download the report when the scan is 
+complete. 
+The first version will focus on common website settings and security problems. It will use selected 
+Linux security tools on a separate worker service. The AI agent will study each re\n\n\nPages 4-8:\n--- Page 4 ---\n 
+ 
+3 
+ 
+Client 
+Registers an account, uploads the company authorization letter and requests access 
+to the listed domains. After approval, the user submits a URL, chooses Normal, 
+Moderate or Ultimate scanning, follows progress, downloads the report and decides 
+which fixes to apply. 
+AI Agent 
+Reads authorization letters and extracts relevant details, flags missing or 
+inconsistent information for the Moderator, chooses permitted security checks based 
+on results and prepares the report with evidence and repair steps. It cannot approve 
+letters, grant itself access or override server rules. 
+1.6 Proposed Solution 
+During registration, the user uploads a company authorization letter and lists the domains they 
+want to test. The AI checks the document for inconsistent information. The Moderator reviews the 
+letter and may verify it through an official company contact channel. If the request is approved, 
+the system records the allowed domains, test scope and expiry date. The user can then submit a 
+URL and choose Normal, Moderate or Ultimate scanning. The server checks the URL against the 
+active Moderator-approved scope. If it is not approved or falls outside the allowed scope, th\n\n--- Page 5 ---\n 
+ 
+4 
+ 
+ 
+Figure 2: ReconX security assessment workflow 
+ 
+Parallel workers can run separate checks during the same assessment. Each worker is a separate 
+process or container, not simply another terminal window. The workers share network and 
+resource limits. When the checks finish or the scan budget ends, ReconX prepares the report and 
+shows it to the same user/client who requested the scan. The client reviews the report and decides 
+what to do next. The Moderator handles authorization requests. The Administrator can view 
+command logs or cancel a scan, but does not need to review each client report. 
+1.7 Key Features 
+1. Registration and Login: To access ReconX, an invited user must register and provide the 
+required information. The system will provide secure login functionality and allow the 
+Administrator to manage user accounts and access permissions. Only approved users will 
+be able to access the platform according to their assigned roles. 
+2. User Profile and Role Management: The system will maintain user information and roles, 
+including Administrator, Moderator, Registered User/Client and Developer/Maintainer. 
+The Administrator can manage user accounts and assign app\n\n--- Page 6 ---\n 
+ 
+5 
+ 
+4. Website Security Scan Management: After receiving authorization, a registered user can 
+submit an approved website URL and select a scan level: Normal, Moderate or Ultimate. 
+The system will verify the submitted URL against the active authorization record before 
+starting the assessment. If the target is not approved, the authorization has expired or the 
+requested URL falls outside the permitted scope, the system will reject the scan request. 
+5. AI-Based Adaptive Security Assessment: This is the main feature of ReconX. Instead of 
+following only a fixed scanning sequence, the AI agent will analyze the results of previous 
+security checks and select the next suitable check. It will review the collected evidence, 
+decide whether further investigation is necessary and request permitted actions through the 
+Python Policy Controller. The AI agent cannot execute commands directly, approve 
+authorization or change its own permissions. 
+6. Execution Mode and Worker Management: The Administrator can configure Controlled 
+Mode or Unrestricted AI Mode and set the permitted tools, command rules, time budgets, 
+worker limits and resource limits. Every command requested by the AI m\n\n--- Page 7 ---\n 
+ 
+6 
+ 
+1.8 AI Features 
+The AI decides which check to perform next by looking at earlier results. This is the main feature 
+of ReconX. Without AI, the tools could still run, but the system would not adjust its investigation 
+on its own. 
+Table 2: Proposed AI features 
+AI feature 
+Input and output 
+Manual work reduced 
+Dynamic plan 
+Target scope and early results to next 
+permitted check 
+Choosing the next tool and order 
+Result review 
+Tool output to evidence summary and 
+uncertainty 
+Reading lengthy tool outputs 
+Follow-up decisions 
+Previous findings to request further checks 
+or finish 
+Deciding what to investigate next 
+Repair guidance 
+Verified findings and trusted guidance to 
+suggested fixes 
+Writing remediation notes 
+Report generation 
+Evidence and version clues to readable 
+report 
+Combining individual tool reports 
+ReconX will use a language model to request tool actions in a structured format. It will follow a 
+plan, run and review cycle and use trusted security references. The model cannot execute 
+commands by itself. A separate controller checks each request. The final report will keep tool 
+evidence separate from the AI explanation [4], [5]. 
+2. Project Timeline an\n\n--- Page 8 ---\n 
+ 
+7 
+ 
+Table 4: Team task distribution 
+ 
+Team member 
+Main responsibility 
+Samia Malik 
+Dashboard, user flow, tables, diagrams, report presentation and documentation. 
+Md. Tasve Al Samir 
+AI controller, Linux workers, tool integrations, parallel job management, 
+evidence processing. 
+Both members 
+Requirements, integration, security tests, AI evaluation, final report and 
+presentation. 
+ 
+3. Supporting Design and Considerations 
+3.1 Scan Levels and Time Display 
+Table 5 compares the three scan levels and their proposed time budgets. Each scan level has a 
+maximum time budget, which is a planned limit rather than a guaranteed completion time. To 
+preserve scan budgets and stay within free-tier API rate limits, ReconX uses a fast, low-latency 
+LLM for step-by-step check routing and reserves deeper reasoning for final report synthesis. When 
+a scan reaches its limit, ReconX stops requesting new checks and prepares a partial report if it has 
+collected enough evidence. Writing the report may take additional time.  
+ 
+Table 5: Scan level proposals 
+Level 
+Proposed time 
+Behavior 
+Normal 
+1–2 minutes 
+Quick checks and short AI review, with fewer concurrent jobs. 
+Moderate 
+5 minutes 
+\n\n

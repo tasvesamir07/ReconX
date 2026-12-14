@@ -1,14 +1,18 @@
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import text
+from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_platform_role
 from app.config import settings
-from app.core.constants import PRESET_BUDGETS, PRESET_MAX_CONCURRENCY
+from app.core.constants import PRESET_BUDGETS, PRESET_MAX_CONCURRENCY, ScanPreset
+from app.core.exceptions import PolicyViolationError
 from app.database import engine, get_db
 from app.models.audit import AuditEvent, WorkerInstance
+from app.models.base import utc_now
 from app.models.user import User
+from app.schemas.admin import PolicyUpdateRequest
 from app.services.audit_service import AuditService
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
@@ -87,6 +91,136 @@ def get_scan_policies(
         "max_worker_concurrency": settings.WORKER_MAX_CONCURRENCY,
         "default_timeout_seconds": settings.WORKER_DEFAULT_TIMEOUT_SECONDS
     }
+
+@router.put("/policies")
+def update_scan_policies(
+    payload: PolicyUpdateRequest,
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Apply runtime preset budget overrides (validated and audit-logged).
+
+    Overrides live in-process and reset to the compiled defaults on restart;
+    they exist for tuning during an incident, not as persistent configuration.
+    """
+    updated = {}
+    for name, policy in payload.presets.items():
+        try:
+            key = ScanPreset(name)
+        except ValueError as exc:
+            raise PolicyViolationError(
+                "UNKNOWN_PRESET", f"Unknown scan preset: {name}"
+            ) from exc
+        PRESET_BUDGETS[key] = policy.budget_seconds
+        PRESET_MAX_CONCURRENCY[key] = policy.max_concurrency
+        updated[name] = {
+            "budget_seconds": policy.budget_seconds,
+            "max_concurrency": policy.max_concurrency,
+        }
+
+    AuditService.log(
+        db,
+        "admin.policies_updated",
+        "platform",
+        "scan_policies",
+        actor_id=admin.id,
+        metadata_json={"presets": updated},
+    )
+    return get_scan_policies(admin)
+
+
+@router.get("/queue")
+def get_queue_metrics(
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Durable job-queue depth, lease health and worker configuration."""
+    from app.models.job import ScanJob
+
+    now = utc_now()
+    rows = (
+        db.query(ScanJob.status, func.count(ScanJob.id))
+        .group_by(ScanJob.status)
+        .all()
+    )
+    counts = {status: count for status, count in rows}
+    oldest_queued = (
+        db.query(func.min(ScanJob.available_at))
+        .filter(ScanJob.status == "queued")
+        .scalar()
+    )
+    stale_cutoff = now - timedelta(seconds=settings.WORKER_LEASE_SECONDS)
+    stale_leases = (
+        db.query(func.count(ScanJob.id))
+        .filter(
+            ScanJob.status == "running",
+            or_(ScanJob.heartbeat_at.is_(None), ScanJob.heartbeat_at < stale_cutoff),
+        )
+        .scalar()
+    )
+
+    oldest_queued_seconds = None
+    if oldest_queued is not None:
+        oldest_queued_seconds = max(0.0, (now - oldest_queued).total_seconds())
+
+    return {
+        "status": "healthy" if not stale_leases else "degraded",
+        "jobs": {
+            "queued": counts.get("queued", 0),
+            "running": counts.get("running", 0),
+            "completed": counts.get("completed", 0),
+            "failed": counts.get("failed", 0),
+            "cancelled": counts.get("cancelled", 0),
+            "total": sum(counts.values()),
+        },
+        "oldest_queued_seconds": round(oldest_queued_seconds, 1) if oldest_queued_seconds is not None else None,
+        "stale_leases": stale_leases,
+        "execution_mode": settings.SCAN_EXECUTION_MODE,
+        "worker_concurrency_limit": settings.WORKER_MAX_CONCURRENCY,
+        "lease_seconds": settings.WORKER_LEASE_SECONDS,
+        "heartbeat_seconds": settings.WORKER_HEARTBEAT_SECONDS,
+        "poll_interval_seconds": settings.WORKER_POLL_INTERVAL_SECONDS,
+    }
+
+
+def _mask_secret(secret: str) -> str:
+    if not secret:
+        return ""
+    if len(secret) <= 8:
+        return "configured"
+    return f"{secret[:4]}…{secret[-4:]}"
+
+
+@router.get("/ai-providers")
+def get_ai_provider_status(
+    admin: User = Depends(require_platform_role("SUPER_ADMIN")),
+):
+    """Masked AI planner configuration; raw API keys are never returned."""
+    groq_pool = [key for key in settings.GROQ_API_KEYS.split(",") if key.strip()]
+    gemini_pool = [key for key in settings.GEMINI_API_KEYS.split(",") if key.strip()]
+    return {
+        "primary_provider": settings.AI_PRIMARY_PROVIDER,
+        "fallback_provider": settings.AI_FALLBACK_PROVIDER,
+        "planner": {
+            "request_timeout_seconds": settings.AI_REQUEST_TIMEOUT_SECONDS,
+            "max_retries": settings.AI_MAX_RETRIES,
+        },
+        "providers": {
+            "groq": {
+                "configured": bool(settings.GROQ_API_KEY or groq_pool),
+                "model": settings.GROQ_MODEL,
+                "key_preview": _mask_secret(settings.GROQ_API_KEY),
+                "pool_size": len(groq_pool) + (1 if settings.GROQ_API_KEY else 0),
+            },
+            "gemini": {
+                "configured": bool(settings.GEMINI_API_KEY or gemini_pool),
+                "model": settings.GEMINI_MODEL,
+                "key_preview": _mask_secret(settings.GEMINI_API_KEY),
+                "pool_size": len(gemini_pool) + (1 if settings.GEMINI_API_KEY else 0),
+            },
+        },
+    }
+
 
 @router.post("/emergency-kill-all")
 def emergency_kill_all_scans(

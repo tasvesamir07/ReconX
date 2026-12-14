@@ -104,6 +104,9 @@ class Settings(BaseSettings):
     WORKER_HEARTBEAT_SECONDS: int = 15
     WORKER_LEASE_SECONDS: int = 60
     WORKER_POLL_INTERVAL_SECONDS: float = 1.0
+    # HMAC key for worker job envelopes. Falls back to APP_SECRET_KEY so local
+    # development works out of the box; set a distinct value in production.
+    WORKER_JOB_SIGNING_SECRET: str = ""
 
     # Execution mode:
     #   "inline" - execute in API BackgroundTasks (default for local dev/tests)
@@ -132,6 +135,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.APP_ENV.strip().lower() in ("production", "prod")
+
+    @property
+    def worker_job_signing_secret(self) -> str:
+        return self.WORKER_JOB_SIGNING_SECRET or self.APP_SECRET_KEY
 
     @property
     def cors_origins_list(self) -> List[str]:

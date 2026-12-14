@@ -214,6 +214,7 @@ class DocumentService:
         if mime_type.startswith("image/"):
             try:
                 import io
+
                 from PIL import Image
                 with Image.open(io.BytesIO(raw_bytes)) as img:
                     return f"[IMAGE_DOCUMENT format={img.format} size={img.width}x{img.height}]"

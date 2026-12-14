@@ -205,6 +205,7 @@ async def upload_authorization_document(
     # Notify Compliance Moderators via email if AI escalated for human review
     if req.status in ("under_review", "submitted", "info_requested"):
         import html as _html
+
         from app.config import settings
         from app.services.email_service import mail_provider
 

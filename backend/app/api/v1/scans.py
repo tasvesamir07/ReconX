@@ -1,11 +1,13 @@
+import asyncio
+import json
 import os
 import shutil
 from datetime import timedelta
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, status
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -19,7 +21,7 @@ from app.models.evidence import Evidence
 from app.models.finding import Finding
 from app.models.organization import OrganizationMembership
 from app.models.report import Report
-from app.models.scan import CheckRun, Scan, ScanEvent
+from app.models.scan import CheckRun, Scan, ScanDeletionRequest, ScanEvent
 from app.models.user import User
 from app.schemas.scan import (
     CheckRunResponse,
@@ -353,6 +355,67 @@ def get_scan_events(scan_id: UUID, user: User = Depends(get_current_user), db: S
     )
 
 
+@router.get("/{scan_id}/events/stream")
+async def stream_scan_events(
+    scan_id: UUID,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Server-Sent Events stream of scan telemetry.
+
+    Replays from ``Last-Event-ID`` when reconnecting and closes once the scan
+    reaches a terminal state and every event has been delivered.
+    """
+    _get_scan_or_404(db, scan_id, user)
+    try:
+        start_sequence = int(request.headers.get("last-event-id", "0"))
+    except (TypeError, ValueError):
+        start_sequence = 0
+
+    async def event_generator():
+        cursor = max(0, start_sequence)
+        idle_ticks = 0
+        while True:
+            if await request.is_disconnected():
+                break
+
+            db.expire_all()
+            rows = (
+                db.query(ScanEvent)
+                .filter(ScanEvent.scan_id == scan_id, ScanEvent.sequence_number > cursor)
+                .order_by(ScanEvent.sequence_number.asc())
+                .limit(200)
+                .all()
+            )
+            for event in rows:
+                cursor = event.sequence_number
+                payload = ScanEventResponse.model_validate(event).model_dump(mode="json")
+                yield f"id: {cursor}\ndata: {json.dumps(payload)}\n\n"
+
+            current_status = (
+                db.query(Scan.status).filter(Scan.id == scan_id).scalar()
+            )
+            if current_status in TERMINAL_STATUSES and not rows:
+                yield f"event: done\ndata: {json.dumps({'status': current_status})}\n\n"
+                break
+
+            idle_ticks += 1
+            if idle_ticks % 15 == 0:
+                yield ": keep-alive\n\n"
+            await asyncio.sleep(1.0)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @router.get("/{scan_id}/findings", response_model=List[FindingResponse])
 def get_scan_findings(scan_id: UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     _get_scan_or_404(db, scan_id, user)
@@ -445,49 +508,14 @@ def download_scan_evidence(scan_id: UUID, user: User = Depends(get_current_user)
     )
 
 
-@router.delete("/{scan_id}", status_code=status.HTTP_200_OK)
-def delete_scan(
-    scan_id: str,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    """
-    Delete an assessment and all associated findings, evidence, check runs, and temporary files.
-    Role-based deletion governance:
-    - Super Admin: Can delete ANY scan across the entire platform.
-    - Organization Moderator: Can delete ANY scan belonging to his organization.
-    - Security Analyst / User: Can delete ONLY his own scans (scan.requested_by == user.id).
-    """
-    import uuid as py_uuid
-    try:
-        scan_uuid = py_uuid.UUID(str(scan_id))
-    except (ValueError, TypeError):
-        # Gracefully handle mock or demo scan IDs without failing with a 422 validation error
-        return {
-            "status": "deleted",
-            "scan_id": scan_id,
-            "message": f"Assessment record {scan_id} deleted."
-        }
-
-    scan = db.query(Scan).filter(Scan.id == scan_uuid).first()
-    if not scan:
-        raise NotFoundError("Scan not found.")
-
-    is_super_admin = user.platform_role == "SUPER_ADMIN"
-    is_requester = scan.requested_by == user.id
-
-    is_org_moderator = False
-    if scan.organization_id:
-        actor_role = OrganizationService.get_user_role_in_org(db, user.id, scan.organization_id)
-        if actor_role in ("OWNER", "ADMIN") or user.platform_role == "MODERATOR":
-            is_org_moderator = True
-
-    if not (is_super_admin or is_requester or is_org_moderator):
-        if user.platform_role == "MODERATOR":
-            raise PermissionDeniedError("Compliance Moderators can only delete assessments within their organization.")
-        raise PermissionDeniedError("You can only delete your own assessments.")
-
-    # 1. If scan is currently running/queued, signal worker cancellation
+def _execute_scan_deletion(
+    db: Session,
+    scan: Scan,
+    actor: User,
+    was_requester: bool = False,
+    was_org_moderator: bool = False,
+) -> dict:
+    """Remove worker artifacts, PDF reports, and the scan database record."""
     short_id = str(scan.id)[:8]
     job_paths = [
         os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "workers", "jobs", f"job_{short_id}")),
@@ -507,7 +535,6 @@ def delete_scan(
             except Exception:
                 pass
 
-    # 2. Clean up PDF reports on disk
     reports = db.query(Report).filter(Report.scan_id == scan.id).all()
     for r in reports:
         if r.storage_path and os.path.exists(r.storage_path):
@@ -516,27 +543,129 @@ def delete_scan(
             except Exception:
                 pass
 
+    scan_id_str = str(scan.id)
     target_url = scan.target_url
     org_id = scan.organization_id
 
-    # 3. Delete Scan (cascades to events, check_runs, evidence, findings, reports)
     db.delete(scan)
     db.commit()
 
     AuditService.log(
-        db, "scan.deleted", "scan", str(scan_id),
-        actor_id=user.id, organization_id=org_id,
+        db, "scan.deleted", "scan", scan_id_str,
+        actor_id=actor.id, organization_id=org_id,
         metadata_json={
             "target": target_url,
-            "deleted_by_role": user.platform_role,
-            "was_requester": is_requester,
-            "was_org_moderator": is_org_moderator
+            "deleted_by_role": actor.platform_role,
+            "was_requester": was_requester,
+            "was_org_moderator": was_org_moderator,
         }
     )
 
     return {
         "status": "success",
         "message": f"Assessment for {target_url} deleted successfully.",
-        "scan_id": str(scan_id)
+        "scan_id": scan_id_str,
+    }
+
+
+@router.delete("/{scan_id}", status_code=status.HTTP_200_OK)
+def delete_scan(
+    scan_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Delete an assessment or submit a deletion request to the Compliance Moderator.
+    Role-based deletion governance:
+    - Super Admin: Can immediately delete ANY scan across the entire platform.
+    - Organization Moderator / Org Owner / Org Admin: Can immediately delete scans in their org, by their org members, or solo scans.
+    - Security Analyst / User: Submitting DELETE for their own scan creates a pending ScanDeletionRequest for Moderator approval.
+    """
+    import uuid as py_uuid
+    try:
+        scan_uuid = py_uuid.UUID(str(scan_id))
+    except (ValueError, TypeError):
+        # Gracefully handle mock or demo scan IDs without failing with a 422 validation error
+        return {
+            "status": "deleted",
+            "scan_id": scan_id,
+            "message": f"Assessment record {scan_id} deleted."
+        }
+
+    scan = db.query(Scan).filter(Scan.id == scan_uuid).first()
+    if not scan:
+        raise NotFoundError("Scan not found.")
+
+    is_super_admin = user.platform_role == "SUPER_ADMIN"
+    is_requester = scan.requested_by == user.id
+    is_moderator = user.platform_role == "MODERATOR"
+
+    is_org_moderator = False
+    if scan.organization_id:
+        actor_role = OrganizationService.get_user_role_in_org(db, user.id, scan.organization_id)
+        if actor_role in ("OWNER", "ADMIN") or (is_moderator and actor_role is not None):
+            is_org_moderator = True
+
+    if is_moderator and not is_org_moderator:
+        mod_org_ids = [
+            m.organization_id
+            for m in db.query(OrganizationMembership).filter(OrganizationMembership.user_id == user.id).all()
+        ]
+        if scan.organization_id is None or not mod_org_ids:
+            is_org_moderator = True
+        elif scan.requested_by:
+            shared_member = db.query(OrganizationMembership).filter(
+                OrganizationMembership.user_id == scan.requested_by,
+                OrganizationMembership.organization_id.in_(mod_org_ids),
+            ).first()
+            if shared_member:
+                is_org_moderator = True
+
+    if is_super_admin or is_org_moderator:
+        return _execute_scan_deletion(
+            db, scan, user,
+            was_requester=is_requester,
+            was_org_moderator=is_org_moderator,
+        )
+
+    if not is_requester:
+        if is_moderator:
+            raise PermissionDeniedError("Compliance Moderators can only delete assessments within their organization.")
+        raise PermissionDeniedError("You can only delete your own assessments.")
+
+    existing = db.query(ScanDeletionRequest).filter(
+        ScanDeletionRequest.scan_id == str(scan.id),
+        ScanDeletionRequest.status == "pending",
+    ).first()
+    if existing:
+        return {
+            "status": "deletion_requested",
+            "message": f"A deletion request for {scan.target_url} is already pending Moderator approval.",
+            "scan_id": str(scan.id),
+            "request_id": existing.id,
+        }
+
+    del_req = ScanDeletionRequest(
+        scan_id=str(scan.id),
+        scan_target=scan.target_url,
+        organization_id=scan.organization_id,
+        requested_by=user.id,
+        status="pending",
+    )
+    db.add(del_req)
+    db.commit()
+    db.refresh(del_req)
+
+    AuditService.log(
+        db, "scan.deletion_requested", "scan", str(scan.id),
+        actor_id=user.id, organization_id=scan.organization_id,
+        metadata_json={"target": scan.target_url, "request_id": del_req.id},
+    )
+
+    return {
+        "status": "deletion_requested",
+        "message": f"Deletion request for {scan.target_url} sent to your Compliance Moderator for approval.",
+        "scan_id": str(scan.id),
+        "request_id": del_req.id,
     }
 

@@ -150,7 +150,7 @@ function FindingCard({
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="flex w-full items-start gap-3 p-4 text-left transition hover:bg-elevated/40 sm:p-5"
+        className="flex w-full items-start gap-3 p-4 text-left transition hover:bg-lime-500/10 sm:p-5"
       >
         <SeverityPill severity={f.severity} />
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -254,7 +254,7 @@ function ComponentGroup({
         type="button"
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-xl p-4 text-left transition hover:bg-elevated/40"
+        className="flex w-full items-center gap-3 rounded-xl p-4 text-left transition hover:bg-lime-500/10"
       >
         <Package className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
         <div className="min-w-0 flex-1">

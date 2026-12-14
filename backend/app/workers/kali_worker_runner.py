@@ -22,6 +22,9 @@ import traceback
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# The engine runs from app/workers; put the backend root on sys.path so the
+# shared job-envelope verifier can be imported.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from engine import ENGINE_VERSION  # noqa: E402
 from engine import checks as C  # noqa: E402
@@ -29,7 +32,9 @@ from engine import nuclei as N  # noqa: E402
 from engine.ai_planner import AIPentestPlanner  # noqa: E402
 from engine.http import USER_AGENT, HttpClient  # noqa: E402
 from engine.plan import CHECKS as PLAN_CHECKS
-from engine.plan import resolve_options  # noqa: E402
+from engine.plan import AIOptionsError, resolve_options, validate_ai_options  # noqa: E402
+
+from app.core.job_signing import verify_job_config  # noqa: E402
 
 if os.name == "nt":
     os.system("")  # enable ANSI colours in the Windows console
@@ -123,6 +128,24 @@ def main() -> None:
     status_path = os.path.join(job_dir, "status.json")
     cancel_flag = os.path.join(job_dir, "cancel.flag")
 
+    # Verify the signed job envelope before touching the target. The
+    # orchestrator always provides a key; manual runs without one are allowed
+    # but clearly warned.
+    signing_secret = (
+        os.environ.get("RECONX_JOB_SIGNING_SECRET")
+        or os.environ.get("APP_SECRET_KEY")
+        or ""
+    )
+    if signing_secret and not verify_job_config(config, signing_secret):
+        message = "Rejected unsigned or tampered job envelope."
+        events.write("lifecycle", "critical", message)
+        print(f"{RED}[!] {message}{RESET}")
+        with open(status_path, "w", encoding="utf-8") as f:
+            json.dump({"status": "failed", "error": message}, f)
+        sys.exit(2)
+    if not signing_secret:
+        print(f"{YELLOW}[!] No job signing secret configured; running unsigned (development only).{RESET}")
+
     target_url = config["target_url"]
     host = config["canonical_host"]
     preset = (config.get("preset") or "normal").lower()
@@ -195,7 +218,15 @@ def main() -> None:
         # Resolve check metadata (title, category, min_seconds, preset options)
         spec_match = next((s for s in PLAN_CHECKS if s.check_id == check_id), None)
         base_options = resolve_options(spec_match, preset) if spec_match else {}
-        options = {**base_options, **(ai_options or {})}
+        try:
+            options = validate_ai_options(check_id, base_options, ai_options)
+        except AIOptionsError as exc:
+            events.write(
+                "ai_decision",
+                "warning",
+                f"Rejected AI-supplied options for {check_id}: {exc}. Using preset defaults.",
+            )
+            options = base_options
         check_meta = next((c for c in planner.available if c["check_id"] == check_id), None)
         title    = check_meta["title"]    if check_meta else check_id
         category = check_meta["category"] if check_meta else "vuln"

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.constants import PRESET_BUDGETS, ScanPreset
+from app.core.job_signing import sign_job_config
 from app.models.authorization import ApprovedAsset
 from app.models.base import utc_now
 from app.models.evidence import Evidence
@@ -119,8 +120,10 @@ class KaliWorkerOrchestrator:
             "nuclei_path": settings.NUCLEI_PATH or None,
             "nuclei_rate_limit": settings.NUCLEI_RATE_LIMIT,
         }
+        # Sign the envelope so the engine can reject tampered job files.
+        signed_job_config = sign_job_config(job_config, settings.worker_job_signing_secret)
         with open(config_path, "w", encoding="utf-8") as f:
-            json.dump(job_config, f, indent=2)
+            json.dump(signed_job_config, f, indent=2)
 
         backend = (settings.SCAN_EXECUTION_BACKEND or "auto").strip().lower()
         use_wsl = backend != "native" and cls.is_wsl_kali_available()
@@ -137,7 +140,14 @@ class KaliWorkerOrchestrator:
             logger.info(f"Launching scan engine for scan {short_id} ({canonical_host}) via WSL Kali")
             
             try:
-                proc = subprocess.Popen(cmd)
+                env = os.environ.copy()
+                env["RECONX_JOB_SIGNING_SECRET"] = settings.worker_job_signing_secret
+                # WSL only forwards the Windows variables listed in WSLENV.
+                wsl_env = [v for v in env.get("WSLENV", "").split(":") if v]
+                if "RECONX_JOB_SIGNING_SECRET" not in wsl_env:
+                    wsl_env.append("RECONX_JOB_SIGNING_SECRET")
+                env["WSLENV"] = ":".join(wsl_env)
+                proc = subprocess.Popen(cmd, env=env)
             except Exception as e:
                 logger.error(f"Failed to start scan engine: {e}")
                 cls._log_event(db, scan.id, "error", "critical", f"Failed to start scan engine: {e}")
@@ -167,6 +177,7 @@ class KaliWorkerOrchestrator:
                 scan_id=scan.id,
                 log_event_fn=log_event_fn,
                 started_checks=started_checks,
+                extra_env={"RECONX_JOB_SIGNING_SECRET": settings.worker_job_signing_secret},
             )
 
             if not success:

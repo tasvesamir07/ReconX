@@ -27,6 +27,8 @@ import {
   User as UserIcon,
   ChevronRight,
   Terminal,
+  Bell,
+  Inbox,
 } from "lucide-react";
 import { apiRequest, prefetchApi } from "@/lib/api-client";
 import { User, Organization } from "@/types";
@@ -83,9 +85,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Shell UI states
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifData, setNotifData] = useState<{
+    unread_count: number;
+    pending_deletion_requests: number;
+    pending_authorizations: number;
+    items: Array<{
+      id: string;
+      type: string;
+      title: string;
+      subtitle: string;
+      created_at: string | null;
+      href: string;
+      status: string;
+    }>;
+  }>({
+    unread_count: 0,
+    pending_deletion_requests: 0,
+    pending_authorizations: 0,
+    items: [],
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+
+  const fetchNotifications = async () => {
+    try {
+      const data = await apiRequest<typeof notifData>("/moderation/notifications");
+      if (data && typeof data.unread_count === "number") {
+        setNotifData(data);
+      }
+    } catch {
+      // Ignore transient notification fetch errors
+    }
+  };
 
   const fetchPendingQueue = async () => {
     try {
@@ -125,6 +158,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (sessionData.user.platform_role === "MODERATOR" || sessionData.user.platform_role === "SUPER_ADMIN") {
           fetchPendingQueue();
         }
+        fetchNotifications();
       } catch (err: any) {
         const status = err?.status ?? err?.statusCode;
         // Only force-redirect on explicit 401/403 auth failures; transient
@@ -146,6 +180,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     setMobileMenuOpen(false);
     setOrgDropdownOpen(false);
+    setNotifOpen(false);
   }, [pathname]);
 
   // Mobile drawer: lock background scroll and close on Escape
@@ -292,12 +327,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     ? "Platform Root"
     : currentOrg
     ? currentOrg.name
+    : isModerator
+    ? "Organization Governance"
     : "Freelancer / Personal Workspace";
 
   const orgInitials = isSuperAdmin
     ? "RX"
     : currentOrg
     ? currentOrg.name.slice(0, 2).toUpperCase()
+    : isModerator
+    ? "OG"
     : "PW";
 
   const userInitials = user?.display_name
@@ -400,24 +439,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="text-[10px] uppercase font-bold text-zinc-400 px-3 py-1.5 tracking-wider font-mono">
                 Select Workspace Mode
               </div>
-              {/* Personal / Freelancer Mode */}
-              <button
-                onClick={() => {
-                  setCurrentOrg(null);
-                  setOrgDropdownOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
-                  currentOrg === null
-                    ? "bg-white/10 text-white font-semibold"
-                    : "text-zinc-400 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                <div className="flex items-center space-x-2 truncate">
-                  <span className="w-2 h-2 rounded-full bg-[#C6F432] shrink-0" />
-                  <span className="truncate">Personal Workspace (Freelancer)</span>
-                </div>
-                {currentOrg === null && <Check size={18} className="w-[18px] h-[18px] shrink-0 ml-2 text-[#C6F432]" />}
-              </button>
+              {/* Personal / Freelancer Mode (analysts/users only, never organization moderators) */}
+              {!isModerator && (
+                <button
+                  onClick={() => {
+                    setCurrentOrg(null);
+                    setOrgDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
+                    currentOrg === null
+                      ? "bg-white/10 text-white font-semibold"
+                      : "text-zinc-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <div className="flex items-center space-x-2 truncate">
+                    <span className="w-2 h-2 rounded-full bg-[#C6F432] shrink-0" />
+                    <span className="truncate">Personal Workspace (Freelancer)</span>
+                  </div>
+                  {currentOrg === null && <Check size={18} className="w-[18px] h-[18px] shrink-0 ml-2 text-[#C6F432]" />}
+                </button>
+              )}
 
               {/* Organization list */}
               {orgs.map((org) => (
@@ -563,6 +604,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                 }`}>
                   Clear
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/dashboard/moderator#requests"
+              {...prefetchProps("/moderation/deletion-requests")}
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm nav-item nav-item-idle"
+            >
+              <div className="flex items-center space-x-3 min-w-0">
+                <span className={navIconBadgeClass(false)} aria-hidden="true">
+                  <Inbox size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
+                </span>
+                <span className="truncate">Requests</span>
+              </div>
+              {notifData.pending_deletion_requests > 0 && (
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  {notifData.pending_deletion_requests}
                 </span>
               )}
             </Link>
@@ -852,6 +910,63 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 ⌘K
               </kbd>
             </button>
+
+            {/* Notifications Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((prev) => !prev);
+                  fetchNotifications();
+                }}
+                aria-label="Notifications"
+                title="Notifications"
+                className="relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-white/15 bg-[#171A21] hover:bg-[#1E222B] text-zinc-200 transition"
+              >
+                <Bell size={20} className="w-[20px] h-[20px] shrink-0" />
+                {notifData.unread_count > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C6F432] text-[#0B0B0C] text-[10px] font-mono font-bold flex items-center justify-center shadow">
+                    {notifData.unread_count > 99 ? "99+" : notifData.unread_count}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-12 w-80 sm:w-96 z-50 rounded-2xl bg-[#18181B] border border-white/10 shadow-2xl p-3 space-y-2 animate-in">
+                  <div className="flex items-center justify-between px-1 pb-2 border-b border-white/10">
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-300 font-mono">
+                      Notifications
+                    </span>
+                    <span className="text-[11px] font-mono text-[#C6F432]">
+                      {notifData.unread_count} active
+                    </span>
+                  </div>
+                  {notifData.items.length === 0 ? (
+                    <div className="py-6 text-center text-xs text-zinc-400">
+                      All clear — no pending notifications.
+                    </div>
+                  ) : (
+                    <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                      {notifData.items.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={item.href}
+                          onClick={() => setNotifOpen(false)}
+                          className="block p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 transition"
+                        >
+                          <div className="text-xs font-semibold text-white truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-zinc-400 mt-0.5 line-clamp-2">
+                            {item.subtitle}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <ThemeToggleButton />
 

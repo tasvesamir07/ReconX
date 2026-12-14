@@ -148,3 +148,80 @@ def test_authorization_and_scan_lifecycle(client, db):
     del_mock = client.delete("/api/v1/scans/scan-8841", cookies={"reconx_session": analyst_cookie})
     assert del_mock.status_code == 200, del_mock.text
     assert del_mock.json()["status"] == "deleted"
+
+    # 8. Analyst Scan Deletion Request & Moderator Approval / Rejection Workflow
+    # Create a new scan by analyst
+    scan2_resp = client.post(
+        "/api/v1/scans",
+        json={
+            "approved_asset_id": asset_id,
+            "target_url": "https://example.com",
+            "preset": "moderate",
+        },
+        cookies={"reconx_session": analyst_cookie},
+    )
+    assert scan2_resp.status_code == 201, scan2_resp.text
+    scan2_id = scan2_resp.json()["id"]
+
+    # 8a. Analyst requests deletion -> pending ScanDeletionRequest created
+    req_resp = client.delete(f"/api/v1/scans/{scan2_id}", cookies={"reconx_session": analyst_cookie})
+    assert req_resp.status_code == 200, req_resp.text
+    assert req_resp.json()["status"] == "deletion_requested"
+    req_id = req_resp.json()["request_id"]
+
+    # 8b. Moderator sees notification & deletion request
+    notif_resp = client.get("/api/v1/moderation/notifications", cookies={"reconx_session": mod_cookie})
+    assert notif_resp.status_code == 200
+    assert notif_resp.json()["pending_deletion_requests"] >= 1
+
+    reqs_resp = client.get("/api/v1/moderation/deletion-requests", cookies={"reconx_session": mod_cookie})
+    assert reqs_resp.status_code == 200
+    assert any(r["id"] == req_id and r["status"] == "pending" for r in reqs_resp.json())
+
+    # 8c. Moderator rejects with reason
+    rej_resp = client.post(
+        f"/api/v1/moderation/deletion-requests/{req_id}/decision",
+        json={"decision": "rejected", "reason": "Evidence still needed for audit"},
+        cookies={"reconx_session": mod_cookie},
+    )
+    assert rej_resp.status_code == 200, rej_resp.text
+    assert rej_resp.json()["status"] == "rejected"
+    assert rej_resp.json()["reason"] == "Evidence still needed for audit"
+
+    # Scan still exists after rejection
+    still_there = client.get(f"/api/v1/scans/{scan2_id}", cookies={"reconx_session": analyst_cookie})
+    assert still_there.status_code == 200
+
+    # 8d. Analyst requests deletion again, Moderator approves -> scan is deleted
+    req2_resp = client.delete(f"/api/v1/scans/{scan2_id}", cookies={"reconx_session": analyst_cookie})
+    assert req2_resp.status_code == 200
+    req2_id = req2_resp.json()["request_id"]
+
+    app_resp = client.post(
+        f"/api/v1/moderation/deletion-requests/{req2_id}/decision",
+        json={"decision": "approved"},
+        cookies={"reconx_session": mod_cookie},
+    )
+    assert app_resp.status_code == 200, app_resp.text
+    assert app_resp.json()["status"] == "approved"
+
+    gone = client.get(f"/api/v1/scans/{scan2_id}", cookies={"reconx_session": analyst_cookie})
+    assert gone.status_code == 404
+
+    # 8e. Moderator can also directly delete a user's scan
+    scan3_resp = client.post(
+        "/api/v1/scans",
+        json={
+            "approved_asset_id": asset_id,
+            "target_url": "https://example.com",
+            "preset": "moderate",
+        },
+        cookies={"reconx_session": analyst_cookie},
+    )
+    assert scan3_resp.status_code == 201
+    scan3_id = scan3_resp.json()["id"]
+
+    mod_del = client.delete(f"/api/v1/scans/{scan3_id}", cookies={"reconx_session": mod_cookie})
+    assert mod_del.status_code == 200, mod_del.text
+    assert mod_del.json()["status"] == "success"
+    assert client.get(f"/api/v1/scans/{scan3_id}", cookies={"reconx_session": analyst_cookie}).status_code == 404

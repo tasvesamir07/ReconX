@@ -1,6 +1,6 @@
 # ==============================================================================
 # ReconX Render Blueprint (Infrastructure-as-Code)
-# Deploys Web Plane (apps/api) + Vite SPA (apps/web) + Managed PostgreSQL
+# Deploys Backend API (FastAPI + Alembic) + Frontend SPA (Next.js + Vite)
 # ==============================================================================
 databases:
   - name: reconx-db
@@ -9,51 +9,52 @@ databases:
     databaseName: reconx
     user: reconx
 
-services:
-  # ----------------------------------------------------------------------------
-  # 1. ReconX Web Plane API (FastAPI + Alembic + PostgreSQL)
-  # ----------------------------------------------------------------------------
-  - type: web
-    name: reconx-backend
-    runtime: python
-    region: oregon
-    plan: free
-    autoDeploy: true
-    rootDir: apps/api
-    buildCommand: pip install -e .
-    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/v1/health
-    envVars:
-      - key: APP_ENV
-        value: production
-      - key: SECRET_KEY
-        generateValue: true
-      - key: TOTP_ENCRYPTION_KEY
-        sync: false
-      - key: DATABASE_URL
-        fromDatabase:
-          name: reconx-db
-          property: connectionString
-      - key: COOKIE_SECURE
-        value: "true"
-      - key: CORS_ORIGINS
-        value: '["https://reconx-frontend.onrender.com","https://reconx-frontend-wyrk.onrender.com"]'
+# ----------------------------------------------------------------------------
+# 1. ReconX Backend API (FastAPI + Alembic + PostgreSQL)
+# ----------------------------------------------------------------------------
+- type: web
+  name: reconx-backend
+  runtime: python
+  region: oregon
+  plan: free
+  autoDeploy: true
+  rootDir: backend
+  buildCommand: pip install -e .
+  startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+  healthCheckPath: /api/v1/health
+  envVars:
+    - key: APP_ENV
+      value: production
+    - key: SECRET_KEY
+      generateValue: true
+    - key: TOTP_ENCRYPTION_KEY
+      sync: false
+    - key: DATABASE_URL
+      fromDatabase:
+        name: reconx-db
+        property: connectionString
+    - key: COOKIE_SECURE
+      value: "true"
+    - key: CORS_ORIGINS
+      value: '["https://reconx-frontend.onrender.com"]'
+    - key: APPLICATION_SETTINGS
+      value: "config.ProductionConfig"
 
-  # ----------------------------------------------------------------------------
-  # 2. ReconX Web SPA (React + TypeScript + Vite Static Site)
-  # ----------------------------------------------------------------------------
-  - type: web
-    name: reconx-frontend
-    runtime: static
-    autoDeploy: true
-    region: oregon
-    rootDir: apps/web
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    routes:
-      - type: rewrite
-        source: /api/*
-        destination: https://reconx-backend-ljsn.onrender.com/api/*
-      - type: rewrite
-        source: /*
-        destination: /index.html
+# ----------------------------------------------------------------------------
+# 2. ReconX Frontend SPA (Next.js + TypeScript + Vite Static Site)
+# ----------------------------------------------------------------------------
+- type: web
+  name: reconx-frontend
+  runtime: static
+  autoDeploy: true
+  region: oregon
+  rootDir: frontend
+  buildCommand: npm install && npm run build
+  staticPublishPath: dist
+  routes:
+    - type: rewrite
+      source: /api/*
+      destination: https://reconx-backend.onrender.com/api/*
+    - type: rewrite
+      source: /*
+      destination: /index.html

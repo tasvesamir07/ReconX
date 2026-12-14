@@ -7,8 +7,8 @@ from app.config import settings
 from app.core.exceptions import AuthenticationError, ConflictError, ReconXException
 from app.core.security import generate_secure_token, hash_password, hash_token, verify_password
 from app.models.base import utc_now
+from app.models.user import OAuthAccount, User
 from app.models.user import Session as UserSession
-from app.models.user import User
 from app.services.otp_service import OTPService
 
 
@@ -110,10 +110,16 @@ class AuthService:
         if user.status == "suspended":
             raise ReconXException(403, "ACCOUNT_SUSPENDED", "Your account has been suspended.")
 
-        if not user.email_verified_at:
+        if user.email_verified_at is None:
             raise ReconXException(403, "EMAIL_NOT_VERIFIED", "Please verify your email address before logging in.")
 
-        # Create session record with opaque token
+        raw_session_token = AuthService.create_session(db, user, ip, user_agent)
+        return user, raw_session_token
+
+    @staticmethod
+    def create_session(db: Session, user: User, ip: str = None, user_agent: str = None) -> str:
+        """Create a durable session record and return the opaque raw token."""
+        now = utc_now()
         raw_session_token = generate_secure_token(32)
         token_hash = hash_token(raw_session_token)
         expires_at = now + timedelta(minutes=settings.SESSION_IDLE_TIMEOUT_MINUTES)
@@ -131,7 +137,64 @@ class AuthService:
         user.failed_login_attempts = 0
         user.locked_until = None
         db.commit()
+        return raw_session_token
 
+    @staticmethod
+    def login_with_oauth(
+        db: Session,
+        provider: str,
+        provider_subject: str,
+        provider_email: str,
+        display_name: str,
+        avatar_url: Optional[str] = None,
+        ip: str = None,
+        user_agent: str = None,
+    ) -> Tuple[User, str]:
+        """Resolve or provision an account for a verified OAuth identity.
+
+        The provider must already have confirmed ownership of the email
+        address; callers are responsible for checking that before calling.
+        """
+        normalized_email = provider_email.strip().lower()
+        account = db.query(OAuthAccount).filter(
+            OAuthAccount.provider == provider,
+            OAuthAccount.provider_subject == provider_subject,
+        ).first()
+
+        if account is not None:
+            user = account.user
+        else:
+            user = db.query(User).filter(User.email == normalized_email).first()
+            if user is None:
+                user = User(
+                    email=normalized_email,
+                    display_name=(display_name or normalized_email.split("@")[0])[:100],
+                    avatar_url=avatar_url,
+                    status="active",
+                    platform_role="USER",
+                    email_verified_at=utc_now(),
+                )
+                db.add(user)
+                db.flush()
+            elif user.email_verified_at is None:
+                # The identity provider has verified this address.
+                user.email_verified_at = utc_now()
+                if user.status == "pending":
+                    user.status = "active"
+
+            db.add(OAuthAccount(
+                user_id=user.id,
+                provider=provider,
+                provider_subject=provider_subject,
+                provider_email=normalized_email,
+            ))
+            db.commit()
+            db.refresh(user)
+
+        if user.status == "suspended":
+            raise ReconXException(403, "ACCOUNT_SUSPENDED", "Your account has been suspended.")
+
+        raw_session_token = AuthService.create_session(db, user, ip, user_agent)
         return user, raw_session_token
 
     @staticmethod
