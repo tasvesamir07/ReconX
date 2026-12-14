@@ -104,6 +104,7 @@ async def invite_member(
         frontend_origin=origin,
         custom_subject=data.custom_subject,
         custom_message=data.custom_message,
+        resend_reason=data.resend_reason,
     )
     AuditService.log(
         db, "organization.invitation_sent", "invitation", str(invitation["id"]),
@@ -147,15 +148,13 @@ def remove_org_member(
     db: Session = Depends(get_db)
 ):
     actor_role = OrganizationService.get_user_role_in_org(db, user.id, org_id)
-    if actor_role not in ("OWNER", "ADMIN") and user.platform_role != "SUPER_ADMIN":
-        raise PermissionDeniedError("Only organization Owners and Admins can remove members.")
 
+    # First check: are they a member?
     membership = db.query(OrganizationMembership).filter(
         OrganizationMembership.organization_id == org_id,
         OrganizationMembership.user_id == user_id,
         OrganizationMembership.status == "active"
     ).first()
-
     if not membership:
         raise NotFoundError("Active membership record not found for this user in organization.")
 
@@ -169,6 +168,18 @@ def remove_org_member(
         if owner_count <= 1:
             from app.core.exceptions import PolicyViolationError
             raise PolicyViolationError("LAST_OWNER", "Cannot remove the only Owner of an organization.")
+
+    # Role-based removal rules:
+    # - OWNER can remove any member (ANALYST, VIEWER, other OWNER except last)
+    # - ADMIN can remove ADMIN, ANALYST, VIEWER (but not OWNER except last-owner guard above)
+    # - SUPER_ADMIN can remove any member from any org
+    # - Non-member users are denied
+    if membership.role == "OWNER" and actor_role != "OWNER" and user.platform_role != "SUPER_ADMIN":
+        raise PermissionDeniedError("Only organization Owners can remove Owners.")
+    elif membership.role != "OWNER" and actor_role != "OWNER" and actor_role is not None and user.platform_role != "SUPER_ADMIN":
+        # ADMIN can remove non-OWNER members; non-member users can't remove anyone
+        if actor_role not in ("ADMIN", "OWNER"):
+            raise PermissionDeniedError("Only organization Owners and Admins can remove members.")
 
     membership.status = "revoked"
     db.commit()

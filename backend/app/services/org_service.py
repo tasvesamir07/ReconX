@@ -88,6 +88,7 @@ class OrganizationService:
         frontend_origin: Optional[str] = None,
         custom_subject: Optional[str] = None,
         custom_message: Optional[str] = None,
+        resend_reason: Optional[str] = None,
     ) -> dict:
         inviter_role = OrganizationService.get_user_role_in_org(db, inviter.id, org_id)
         if inviter_role not in ("OWNER", "ADMIN") and inviter.platform_role != "SUPER_ADMIN":
@@ -106,13 +107,23 @@ class OrganizationService:
             if existing_member:
                 raise ConflictError("User is already an active member of this organization.")
 
-        # Revoke previous pending invitations for this email in this org
-        db.query(OrganizationInvitation).filter(
+        # Require an explicit reason before replacing an existing active pending invitation
+        existing_pending = db.query(OrganizationInvitation).filter(
             OrganizationInvitation.organization_id == org_id,
             OrganizationInvitation.email == normalized_email,
             OrganizationInvitation.accepted_at.is_(None),
-            OrganizationInvitation.revoked_at.is_(None)
-        ).update({"revoked_at": utc_now()})
+            OrganizationInvitation.revoked_at.is_(None),
+            OrganizationInvitation.expires_at > utc_now(),
+        ).all()
+        if existing_pending:
+            if not resend_reason or len(resend_reason.strip()) < 5:
+                raise ReconXException(
+                    400,
+                    "DUPLICATE_INVITE_REASON_REQUIRED",
+                    "An active invitation already exists for this email. Please provide a reason (at least 5 characters) to resend it.",
+                )
+            for old_inv in existing_pending:
+                old_inv.revoked_at = utc_now()
 
         raw_token = generate_secure_token(32)
         token_hash = hash_token(raw_token)

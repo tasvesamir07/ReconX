@@ -38,6 +38,7 @@ class InviteRequest(BaseModel):
     role: str = Field("ANALYST", pattern="^(ADMIN|ANALYST|VIEWER)$")
     custom_subject: Optional[str] = Field(None, max_length=200)
     custom_message: Optional[str] = Field(None, max_length=3000)
+    resend_reason: Optional[str] = Field(None, max_length=500)
 
 class InvitationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

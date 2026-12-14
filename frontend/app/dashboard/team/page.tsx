@@ -46,6 +46,8 @@ export default function TeamManagementPage() {
     body: string;
   } | null>(null);
   const [inviteSubject, setInviteSubject] = useState("");
+  const [resendReason, setResendReason] = useState("");
+  const [needsResendReason, setNeedsResendReason] = useState(false);
   const [inviteTemplate, setInviteTemplate] = useState(
     "Hello,\n\nYou have been invited to join our organization workspace on ReconX.\n\nClick this one-time verification link to accept and activate your access:\n{{INVITE_LINK}}\n\nNote: This link is restricted to your invited email address and can only be used once.\n\nBest regards,\nSecurity Operations Team"
   );
@@ -134,8 +136,11 @@ export default function TeamManagementPage() {
           role: roleToInvite,
           custom_subject: effectiveSubject,
           custom_message: inviteTemplate,
+          resend_reason: resendReason.trim() || undefined,
         }),
       });
+      setNeedsResendReason(false);
+      setResendReason("");
       const finalUrl = res.invite_url || "";
       const renderedBody =
         res.rendered_message ||
@@ -161,6 +166,9 @@ export default function TeamManagementPage() {
       });
       setEmailToInvite("");
     } catch (err: any) {
+      if (err instanceof ReconXApiError && err.code === "DUPLICATE_INVITE_REASON_REQUIRED") {
+        setNeedsResendReason(true);
+      }
       toast({
         title: "Invitation Failed",
         description: err instanceof ReconXApiError ? err.message : "Failed to send invitation.",
@@ -392,6 +400,23 @@ export default function TeamManagementPage() {
                   className="w-full rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 transition"
                 />
               </div>
+              {needsResendReason && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                  <label htmlFor="resendReason" className="block text-xs font-semibold text-amber-400">
+                    Active Invite Exists — Reason Required to Re-Invite *
+                  </label>
+                  <input
+                    id="resendReason"
+                    type="text"
+                    required
+                    minLength={5}
+                    value={resendReason}
+                    onChange={(e) => setResendReason(e.target.value)}
+                    placeholder="e.g., Previous email went to spam or invitee requested a fresh link"
+                    className="w-full rounded-xl border border-amber-500/30 bg-[#18181B] px-3.5 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#C6F432]/50 focus:outline-none"
+                  />
+                </div>
+              )}
               <button
                 type="submit"
                 disabled={loading}

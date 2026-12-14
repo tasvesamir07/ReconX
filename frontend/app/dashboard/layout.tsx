@@ -85,6 +85,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // Shell UI states
   const [orgDropdownOpen, setOrgDropdownOpen] = useState(false);
+  const [workspaceSwitching, setWorkspaceSwitching] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifData, setNotifData] = useState<{
     unread_count: number;
@@ -149,6 +150,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               typeof window !== "undefined" ? localStorage.getItem("reconx_active_org_id") : null;
             if (savedOrgId === "solo" && sessionData.user.platform_role !== "MODERATOR") {
               setCurrentOrg(null);
+              if (pathname === "/dashboard/team") {
+                router.replace("/dashboard");
+              }
             } else {
               const matched = orgList.find((o) => o.id === savedOrgId) || orgList[0];
               setCurrentOrg(matched);
@@ -286,7 +290,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   };
 
-  if (loading) {
+  if (loading || workspaceSwitching) {
     // Skeleton shell mirrors the real Northline dark layout
     return (
       <div className="min-h-screen flex bg-[#0B0B0C] text-white" aria-busy="true" aria-label="Loading workspace">
@@ -474,9 +478,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onClick={() => {
                     setCurrentOrg(null);
                     setOrgDropdownOpen(false);
+                    setWorkspaceSwitching(true);
                     if (typeof window !== "undefined") {
                       localStorage.setItem("reconx_active_org_id", "solo");
                       window.dispatchEvent(new Event("reconx_workspace_changed"));
+                      const targetPath = pathname === "/dashboard/team" ? "/dashboard" : pathname;
+                      window.location.assign(targetPath);
                     }
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
@@ -500,9 +507,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onClick={() => {
                     setCurrentOrg(org);
                     setOrgDropdownOpen(false);
+                    setWorkspaceSwitching(true);
                     if (typeof window !== "undefined") {
                       localStorage.setItem("reconx_active_org_id", org.id);
                       window.dispatchEvent(new Event("reconx_workspace_changed"));
+                      window.location.assign(pathname);
                     }
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
