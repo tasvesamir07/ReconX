@@ -301,7 +301,7 @@ export default function TeamManagementPage() {
 
       {/* Moderation Controls: Only visible to Organization Moderator / Admin */}
       {isOrgModerator ? (
-        <div className="max-w-2xl">
+        <div className="w-full">
           {/* Invite Member */}
           <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
             <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
@@ -405,7 +405,7 @@ export default function TeamManagementPage() {
                         readOnly
                         value={lastInviteLink.url}
                         aria-label="Invitation URL"
-                        className="flex-1 font-mono text-[11px] rounded-lg bg-[#0B0B0C]/70 border border-white/15 px-2.5 py-1.5 text-zinc-200"
+                        className="flex-1 font-mono text-xs rounded-lg bg-canvas border border-line px-3 py-2 text-ink select-all"
                       />
                       <button
                         type="button"
@@ -423,14 +423,14 @@ export default function TeamManagementPage() {
                         href={`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(lastInviteLink.email)}&subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 font-semibold text-xs transition"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-400 font-semibold text-xs transition"
                       >
                         <Mail className="w-4 h-4" />
                         <span>Open in Outlook (Web)</span>
                       </a>
                       <a
                         href={`mailto:${encodeURIComponent(lastInviteLink.email)}?subject=${encodeURIComponent(lastInviteLink.subject)}&body=${encodeURIComponent(lastInviteLink.body)}`}
-                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-lime-500/10 border border-line text-ink font-semibold text-xs transition"
                       >
                         <Mail className="w-4 h-4" />
                         <span>Open Desktop Mail / Outlook</span>

@@ -955,7 +955,8 @@ html.light .bg-\[\#070708\]\/60 {
 
 html.light .bg-\[\#0B0B0C\],
 html.light .bg-\[\#0B0B0C\]\/95,
-html.light .bg-\[\#0B0B0C\]\/80 {
+html.light .bg-\[\#0B0B0C\]\/80,
+html.light .bg-\[\#0B0B0C\]\/70 {
   background-color: rgba(248, 250, 252, 0.94) !important;
 }
 
