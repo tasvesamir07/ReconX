@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import os
+import platform
 import subprocess
 import time
 from typing import Any, Dict
@@ -129,6 +130,7 @@ class KaliWorkerOrchestrator:
         with open(config_path, "w", encoding="utf-8") as f:
             json.dump(signed_job_config, f, indent=2)
 
+        cls._print_scan_banner(scan, canonical_host, resolved_ip, time_budget)
         backend = (settings.SCAN_EXECUTION_BACKEND or "auto").strip().lower()
         use_wsl = backend != "native" and cls.is_wsl_kali_available()
         if use_wsl:
@@ -317,6 +319,40 @@ class KaliWorkerOrchestrator:
         db.commit()
         logger.info(f"Ingested {len(evidence_list)} evidence records from scan engine.")
         return True
+
+    @staticmethod
+    def _print_scan_banner(scan: Scan, canonical_host: str, resolved_ip: str, time_budget: int) -> None:
+        red = "\033[38;2;244;63;94m"
+        cyan = "\033[36m"
+        green = "\033[32m"
+        magenta = "\033[35m"
+        dim = "\033[2m"
+        bold = "\033[1m"
+        reset = "\033[0m"
+        uname = platform.uname()
+        kernel_arch = f"{uname.system} {uname.machine} ({uname.release})"
+        groq_count = len(settings.groq_keys_list)
+        gemini_count = len(settings.gemini_keys_list)
+        banner = f"""
+{red}{bold}██████╗ ███████╗ ██████╗ ██████╗ ███╗   ██╗██╗  ██╗
+██╔══██╗██╔════╝██╔════╝██╔═══██╗████╗  ██║╚██╗██╔╝
+██████╔╝█████╗  ██║     ██║   ██║██╔██╗ ██║ ╚███╔╝
+██╔══██╗██╔══╝  ██║     ██║   ██║██║╚██╗██║ ██╔██╗
+██║  ██║███████╗╚██████╗╚██████╔╝██║ ╚████║██╔╝ ██╗
+╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝{reset}
+{dim}- AUTONOMOUS VULNERABILITY ASSESSMENT ENGINE v4.0 (CVE / NVD / OSV / Nuclei / ExploitDB) -{reset}
+
+[+] KALI WORKER PID  : {green}{os.getpid()}{reset}
+[+] KERNEL / ARCH    : {kernel_arch}
+[+] TARGET URL       : {cyan}{scan.target_url}{reset}
+[+] CANONICAL HOST   : {canonical_host} [{resolved_ip}]
+[+] PRESET PROFILE   : {magenta}{scan.preset.upper()}{reset} ({time_budget}s Time Budget)
+[+] PRIMARY AI POOL  : {cyan}{settings.GROQ_MODEL}{reset} ({groq_count} active key{'s' if groq_count != 1 else ''})
+[+] FAILOVER AI POOL : {cyan}{settings.GEMINI_MODEL}{reset} ({gemini_count} active key{'s' if gemini_count != 1 else ''})
+[+] SECURITY POLICY  : {green}ACTIVE (Least-Privilege, Non-Destructive Vulnerability Audit){reset}
+================================================================================
+"""
+        print(banner, flush=True)
 
     @staticmethod
     def _log_event(db: Session, scan_id, event_type: str, severity: str, message: str):
