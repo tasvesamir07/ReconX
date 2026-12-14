@@ -61,19 +61,36 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setTheme = (next: ThemeMode) => {
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.add("theme-transitioning");
-      window.setTimeout(() => {
-        document.documentElement.classList.remove("theme-transitioning");
-      }, 360);
-    }
-    setThemeState(next);
-    applyThemeToDocument(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Ignore storage failures in restricted contexts
     }
+
+    if (typeof document !== "undefined") {
+      const docAny = document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      };
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+      if (typeof docAny.startViewTransition === "function" && !prefersReducedMotion) {
+        docAny.startViewTransition(() => {
+          setThemeState(next);
+          applyThemeToDocument(next);
+        });
+        return;
+      }
+
+      document.documentElement.classList.add("theme-transitioning");
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+      }, 360);
+    }
+
+    setThemeState(next);
+    applyThemeToDocument(next);
   };
 
   const toggleTheme = () => {
