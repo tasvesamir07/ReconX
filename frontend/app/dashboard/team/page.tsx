@@ -354,7 +354,7 @@ export default function TeamManagementPage() {
                 <div className="text-zinc-400">
                   <span className="font-semibold text-zinc-200">From (Resend Sender):</span>{" "}
                   <span className="font-mono text-white">
-                    {lastInviteLink?.senderEmail || "ReconX <onboarding@resend.dev>"}
+                    {lastInviteLink?.senderEmail || "ReconX Notifications <notifications@hepttech.com>"}
                   </span>
                 </div>
                 <div className="text-zinc-400">
