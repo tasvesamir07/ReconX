@@ -95,7 +95,7 @@ export function TraceabilityTab({
           return (
             <div
               key={s.step}
-              className="p-4 rounded-xl bg-[#121214] border border-white/10 flex items-start space-x-4 transition hover:border-[#C6F432]/30 hover:bg-[#18181B]"
+              className="p-4 rounded-xl bg-[#121214] border border-white/10 flex items-start space-x-4 transition hover:border-[#C6F432]/30 hover:bg-white/5"
             >
               <div className="w-8 h-8 rounded-lg bg-[#C6F432]/10 border border-[#C6F432]/30 text-[#C6F432] flex items-center justify-center font-bold text-xs flex-shrink-0 font-mono">
                 {s.step}
@@ -105,7 +105,7 @@ export function TraceabilityTab({
                   <div className="text-xs font-semibold text-white">
                     {s.title}
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-400">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                     {s.status}
                   </span>
                 </div>

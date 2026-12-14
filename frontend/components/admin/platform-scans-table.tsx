@@ -74,7 +74,7 @@ export function PlatformScansTable({
                       href={`/dashboard/assessments/${scan.id}`}
                       className="inline-flex items-center space-x-1 px-3 py-1 rounded-md bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 font-semibold transition"
                     >
-                      <Terminal className="w-3.5 h-3.5" />
+                      <Terminal className="w-[16px] h-[16px]" />
                       <span>Inspect Live Logs</span>
                     </Link>
                     {(scan.status === "running" || scan.status === "queued") && (
@@ -83,7 +83,7 @@ export function PlatformScansTable({
                         className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-danger/10 border border-danger/30 text-danger hover:bg-danger/20 font-semibold transition"
                         title="Emergency stop active scan"
                       >
-                        <StopCircle className="w-3.5 h-3.5" />
+                        <StopCircle className="w-[16px] h-[16px]" />
                         <span>Stop</span>
                       </button>
                     )}

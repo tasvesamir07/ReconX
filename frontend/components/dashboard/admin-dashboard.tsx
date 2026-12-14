@@ -331,7 +331,7 @@ export function AdminDashboard({ scans, auditEvents }: AdminDashboardProps) {
                           disabled={terminatingId === scan.id}
                           className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition disabled:opacity-50"
                         >
-                          <StopCircle className="w-3.5 h-3.5" />
+                          <StopCircle className="w-[16px] h-[16px]" />
                           <span>{terminatingId === scan.id ? "Stopping..." : "Terminate"}</span>
                         </button>
                       </td>

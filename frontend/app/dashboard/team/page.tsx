@@ -50,11 +50,13 @@ export default function TeamManagementPage() {
 
   async function loadData() {
     try {
-      const [sessionData, orgList] = await Promise.all([
-        apiRequest<{ user: User }>("/auth/me"),
-        apiRequest<Organization[]>("/organizations").catch(() => []),
-      ]);
+      const sessionData = await apiRequest<{ user: User }>("/auth/me");
+      if (sessionData.user.platform_role === "SUPER_ADMIN") {
+        router.replace("/dashboard");
+        return;
+      }
       setCurrentUser(sessionData.user);
+      const orgList = await apiRequest<Organization[]>("/organizations").catch(() => []);
       setOrgs(orgList);
       if (orgList.length > 0) {
         const activeId = currentOrgId || orgList[0].id;
@@ -229,6 +231,18 @@ export default function TeamManagementPage() {
       setRevokingId(null);
     }
   };
+
+  if (fetching) {
+    return (
+      <div className="space-y-6 max-w-5xl mx-auto">
+        <SkeletonTable rows={4} />
+      </div>
+    );
+  }
+
+  if (!currentUser || currentUser.platform_role === "SUPER_ADMIN") {
+    return null;
+  }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto animate-fade-in">

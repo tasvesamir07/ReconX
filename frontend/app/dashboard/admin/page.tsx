@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, ShieldOff, Users } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
-import { Scan } from "@/types";
+import { Scan, User } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -14,6 +14,8 @@ import { SystemHealthGrid } from "@/components/admin/system-health-grid";
 import { PlatformScansTable } from "@/components/admin/platform-scans-table";
 import { PresetBudgetsGrid } from "@/components/admin/preset-budgets-grid";
 import { AuditEventsTable } from "@/components/admin/audit-events-table";
+import { QueueMetricsGrid, QueueMetrics } from "@/components/admin/queue-metrics-grid";
+import { AIProvidersGrid, AIProviderStatus } from "@/components/admin/ai-providers-grid";
 
 export default function AdminConsolePage() {
   const router = useRouter();
@@ -24,27 +26,44 @@ export default function AdminConsolePage() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
   const [scans, setScans] = useState<Scan[]>([]);
+  const [queue, setQueue] = useState<QueueMetrics | null>(null);
+  const [aiProviders, setAiProviders] = useState<AIProviderStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [stopScanTargetId, setStopScanTargetId] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
 
   async function loadAdminData() {
     try {
-      const [healthData, policiesData, auditData, scansData, sessionsData] = await Promise.all([
+      const sessionData = await apiRequest<{ user: User }>("/auth/me");
+      if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+        router.replace("/dashboard");
+        return;
+      }
+      setAuthorized(true);
+      const [healthData, policiesData, auditData, scansData, sessionsData, queueData, aiData] = await Promise.all([
         apiRequest("/admin/health"),
         apiRequest("/admin/policies"),
         apiRequest("/admin/audit-events"),
         apiRequest<Scan[]>("/scans"),
         apiRequest<any[]>("/admin/sessions").catch(() => []),
+        apiRequest<QueueMetrics>("/admin/queue").catch(() => null),
+        apiRequest<AIProviderStatus>("/admin/ai-providers").catch(() => null),
       ]);
       setHealth(healthData);
       setPolicies(policiesData);
       setAuditEvents(auditData);
       setScans(scansData);
       setSessions(sessionsData || []);
+      setQueue(queueData);
+      setAiProviders(aiData);
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
+        return;
+      }
+      if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+        router.replace("/dashboard");
         return;
       }
       console.error(err);
@@ -94,6 +113,10 @@ export default function AdminConsolePage() {
     );
   }
 
+  if (!authorized) {
+    return null;
+  }
+
   const activeScans = scans.filter((s) => ["queued", "running", "provisioning"].includes(s.status));
 
   return (
@@ -125,15 +148,21 @@ export default function AdminConsolePage() {
       {/* 1. System Health Cards */}
       <SystemHealthGrid health={health} activeScansCount={activeScans.length} />
 
-      {/* 2. Live Platform Scans Table */}
+      {/* 2. Durable Job Queue Telemetry */}
+      <QueueMetricsGrid queue={queue} />
+
+      {/* 3. Live Platform Scans Table */}
       <PlatformScansTable
         scans={scans}
         activeScansCount={activeScans.length}
         onStopScan={(id) => setStopScanTargetId(id)}
       />
 
-      {/* 3. Preset Budgets */}
-      <PresetBudgetsGrid policies={policies} />
+      {/* 4. Preset Budgets */}
+      <PresetBudgetsGrid policies={policies} onSaved={loadAdminData} />
+
+      {/* 5. AI Planner Provider Health */}
+      <AIProvidersGrid status={aiProviders} />
 
       {/* 4. Active User Sessions */}
       <Card className="overflow-hidden">

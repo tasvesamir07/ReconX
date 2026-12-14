@@ -54,7 +54,7 @@ export function SimulationBanner({ onDataRefresh }: { onDataRefresh?: () => void
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#C6F432]/30 bg-gradient-to-r from-[#121214] via-[#151710] to-[#121214] p-3.5 sm:p-4 text-white shadow-[0_4px_24px_rgba(198,244,50,0.06)]">
+    <div className="relative overflow-hidden rounded-2xl border border-[#C6F432]/30 bg-[#121214] p-3.5 sm:p-4 text-white shadow-[0_4px_24px_rgba(198,244,50,0.06)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#C6F432]/10 border border-[#C6F432]/30 text-[#C6F432]">
@@ -85,7 +85,7 @@ export function SimulationBanner({ onDataRefresh }: { onDataRefresh?: () => void
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition"
               title="Reset simulation data to default baseline"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#C6F432]" />
+              <RotateCcw className="w-[16px] h-[16px] text-[#C6F432]" />
               <span className="hidden md:inline">Reset Baseline</span>
             </button>
           )}
@@ -99,7 +99,7 @@ export function SimulationBanner({ onDataRefresh }: { onDataRefresh?: () => void
                 : "bg-white/10 text-white hover:bg-white/15 border border-white/15"
             }`}
           >
-            <Database className="w-3.5 h-3.5" />
+            <Database className="w-[16px] h-[16px]" />
             <span>{active ? "Simulation Mode" : "Switch to Simulation"}</span>
           </button>
         </div>

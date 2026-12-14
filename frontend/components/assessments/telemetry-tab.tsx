@@ -53,7 +53,7 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
         <div className="flex items-center space-x-2.5">
           {/* Quick Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Search className="w-[16px] h-[16px] absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Filter logs (e.g. cve, curl)..."
@@ -67,12 +67,12 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
             onClick={() => setAutoScroll(!autoScroll)}
             className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg border text-[11px] transition font-medium ${
               autoScroll
-                ? "bg-emerald-950/70 border-emerald-600/60 text-emerald-300"
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                 : "bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200"
             }`}
             title="Auto-scroll terminal to newest logs"
           >
-            <ArrowDownCircle className="w-3.5 h-3.5" />
+            <ArrowDownCircle className="w-[16px] h-[16px]" />
             <span>Auto-scroll: {autoScroll ? "ON" : "OFF"}</span>
           </button>
 
@@ -103,13 +103,13 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
                 key={ev.id || index}
                 className={`p-2.5 rounded-lg border flex items-start space-x-3 transition font-mono ${
                   isDecision
-                    ? "bg-rose-950/30 border-rose-800/50 text-rose-100"
+                    ? "bg-rose-500/10 border-rose-500/30 text-slate-100"
                     : isTriage
-                    ? "bg-cyan-950/30 border-cyan-800/50 text-cyan-100"
+                    ? "bg-cyan-500/10 border-cyan-500/30 text-slate-100"
                     : isCheckStart
-                    ? "bg-amber-950/20 border-amber-800/40 text-amber-100"
+                    ? "bg-amber-500/10 border-amber-500/30 text-slate-100"
                     : isCheckDone
-                    ? "bg-emerald-950/20 border-emerald-800/40 text-emerald-100"
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-slate-100"
                     : "bg-slate-900/60 border-slate-800 text-slate-300"
                 }`}
               >
@@ -122,15 +122,15 @@ export function TelemetryTab({ events, isLive = true }: TelemetryTabProps) {
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider flex-shrink-0 border ${
                     isDecision
-                      ? "bg-rose-900/70 text-rose-200 border-rose-700/80"
+                      ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
                       : isTriage
-                      ? "bg-cyan-900/70 text-cyan-200 border-cyan-700/80"
+                      ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
                       : isCheckDone
-                      ? "bg-emerald-900/70 text-emerald-200 border-emerald-700/80"
+                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                       : isCheckStart
-                      ? "bg-amber-900/70 text-amber-200 border-amber-700/80"
+                      ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
                       : isCritical
-                      ? "bg-red-900 text-red-100 border-red-700"
+                      ? "bg-red-500/15 text-red-300 border-red-500/30"
                       : "bg-slate-800 text-slate-300 border-slate-700"
                   }`}
                 >

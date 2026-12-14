@@ -16,6 +16,7 @@ import {
   Layers,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
+import type { User as AuthUser } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -47,6 +48,7 @@ export default function AdminOrganizationsDirectoryPage() {
   const [orgs, setOrgs] = useState<AdminOrg[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
 
   // Members modal
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
@@ -56,11 +58,21 @@ export default function AdminOrganizationsDirectoryPage() {
   useEffect(() => {
     async function loadOrganizations() {
       try {
+        const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
+        if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+          router.replace("/dashboard");
+          return;
+        }
+        setAuthorized(true);
         const data = await apiRequest<AdminOrg[]>("/admin/organizations");
         setOrgs(data);
       } catch (err: any) {
-        if (err?.status === 401 || err?.statusCode === 401) {
+        if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
           router.replace("/login");
+          return;
+        }
+        if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+          router.replace("/dashboard");
           return;
         }
         console.error("Failed to load organizations:", err);
@@ -98,6 +110,19 @@ export default function AdminOrganizationsDirectoryPage() {
   const totalMembers = orgs.reduce((acc, curr) => acc + (curr.member_count || 0), 0);
   const totalScans = orgs.reduce((acc, curr) => acc + (curr.scan_count || 0), 0);
 
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-6xl mx-auto">
+        <Skeleton className="h-10 w-64 rounded-lg" />
+        <SkeletonTable rows={4} />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    return null;
+  }
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-in">
       {/* Header */}
@@ -122,7 +147,7 @@ export default function AdminOrganizationsDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Registered Organizations</span>
-            <Building className="w-4 h-4 text-[#C6F432]" />
+            <Building className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {orgs.length} Tenants
@@ -133,7 +158,7 @@ export default function AdminOrganizationsDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Total Organization Members</span>
-            <Users className="w-4 h-4 text-cyan-400" />
+            <Users className="w-[18px] h-[18px] text-cyan-400" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {totalMembers} Operators
@@ -144,7 +169,7 @@ export default function AdminOrganizationsDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Assessments Dispatched</span>
-            <Scan className="w-4 h-4 text-[#C6F432]" />
+            <Scan className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {totalScans} Scans
@@ -156,13 +181,13 @@ export default function AdminOrganizationsDirectoryPage() {
       {/* Search Bar */}
       <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/10 dark-card shadow-sm">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-[18px] h-[18px] text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" size={18} />
           <input
             type="text"
             placeholder="Search organizations by name or slug..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-transparent focus:outline-none placeholder:text-zinc-500 text-white font-sans"
+            className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-transparent focus:outline-none placeholder:text-zinc-500 text-white font-sans"
           />
         </div>
       </div>
@@ -193,7 +218,7 @@ export default function AdminOrganizationsDirectoryPage() {
                   <th className="px-5 py-3.5 text-right">Oversight Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                 {filteredOrgs.map((org) => {
                   const createdDate = org.created_at
                     ? new Date(org.created_at).toLocaleDateString("en-US", {
@@ -204,10 +229,10 @@ export default function AdminOrganizationsDirectoryPage() {
                     : "N/A";
 
                   return (
-                    <tr key={org.id} className="hover:bg-white/[0.04] transition">
+                    <tr key={org.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                       <td className="px-5 py-4">
                         <div className="font-bold text-white text-sm flex items-center space-x-2">
-                          <Building className="w-4 h-4 text-[#C6F432] shrink-0" />
+                          <Building className="w-[18px] h-[18px] text-[#C6F432] shrink-0" size={18} />
                           <span>{org.name}</span>
                         </div>
                       </td>
@@ -237,7 +262,7 @@ export default function AdminOrganizationsDirectoryPage() {
                           onClick={() => handleInspectMembers(org)}
                           className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-200 text-xs font-semibold transition shadow-sm"
                         >
-                          <Users className="w-3.5 h-3.5 text-zinc-400" />
+                          <Users className="w-[18px] h-[18px] text-zinc-400" size={18} />
                           <span>View Members ({org.member_count})</span>
                         </button>
                       </td>
@@ -253,11 +278,11 @@ export default function AdminOrganizationsDirectoryPage() {
       {/* Inspect Members Modal */}
       {selectedOrg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in">
-          <div className="bg-[#121214] rounded-2xl border border-white/10 shadow-2xl max-w-2xl w-full p-6 space-y-5 text-white">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl max-w-2xl w-full p-6 space-y-5 text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center space-x-3">
                 <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#C6F432]">
-                  <Building className="w-5 h-5 text-[#C6F432]" />
+                  <Building className="w-[20px] h-[20px] text-[#C6F432]" size={20} />
                 </div>
                 <div>
                   <h3 className="font-bold text-base text-white">{selectedOrg.name}</h3>
@@ -266,9 +291,9 @@ export default function AdminOrganizationsDirectoryPage() {
               </div>
               <button
                 onClick={() => setSelectedOrg(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[20px] h-[20px]" size={20} />
               </button>
             </div>
 
@@ -281,7 +306,7 @@ export default function AdminOrganizationsDirectoryPage() {
                 No active members found for this organization.
               </div>
             ) : (
-              <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-200 dark:divide-white/5">
                 {orgMembers.map((member) => (
                   <div key={member.id} className="py-3 flex items-center justify-between">
                     <div>
@@ -304,7 +329,7 @@ export default function AdminOrganizationsDirectoryPage() {
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setSelectedOrg(null)}
-                className="px-4 py-2 rounded-xl border border-white/10 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-xs font-semibold transition"
               >
                 Close Directory
               </button>

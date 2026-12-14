@@ -42,11 +42,13 @@ export default function ModeratorQueuePage() {
 
   async function loadData() {
     try {
-      const [sessionData, pendingData] = await Promise.all([
-        apiRequest<{ user: User }>("/auth/me"),
-        apiRequest<AuthorizationRequest[]>("/moderation/authorizations"),
-      ]);
+      const sessionData = await apiRequest<{ user: User }>("/auth/me");
+      if (sessionData.user.platform_role !== "MODERATOR") {
+        router.replace("/dashboard");
+        return;
+      }
       setCurrentUser(sessionData.user);
+      const pendingData = await apiRequest<AuthorizationRequest[]>("/moderation/authorizations");
       setRequests(pendingData);
       const docEntries = await Promise.all(
         (pendingData || []).map(async (r) => {
@@ -58,6 +60,10 @@ export default function ModeratorQueuePage() {
     } catch (err: any) {
       if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
+        return;
+      }
+      if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+        router.replace("/dashboard");
         return;
       }
       console.error(err);
@@ -106,6 +112,18 @@ export default function ModeratorQueuePage() {
       setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-5xl mx-auto">
+        <SkeletonTable rows={3} />
+      </div>
+    );
+  }
+
+  if (currentUser?.platform_role !== "MODERATOR") {
+    return null;
+  }
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto animate-fade-in">

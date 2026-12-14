@@ -164,7 +164,7 @@ export default function UserProfilePage() {
                   className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C6F432]/40 shadow-md"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-[#18181B] text-[#C6F432] border border-white/15 flex items-center justify-center font-bold text-xl shadow-md shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#18181B] text-[#C6F432] border border-slate-200 dark:border-white/15 flex items-center justify-center font-bold text-xl shadow-md shrink-0">
                   {initials}
                 </div>
               )}
@@ -222,7 +222,7 @@ export default function UserProfilePage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Alex Vance"
-                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-white transition"
+                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition"
                 required
               />
             </div>
@@ -232,13 +232,13 @@ export default function UserProfilePage() {
                 Direct Phone Number (For Emergency Alerts)
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <Phone className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
                 <input
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="+1 (555) 234-5678"
-                  className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-white transition"
+                  className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition"
                 />
               </div>
             </div>
@@ -253,7 +253,7 @@ export default function UserProfilePage() {
               value={avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
               placeholder="https://example.com/avatar.jpg"
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-white transition font-mono"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition font-mono"
             />
             {/* Quick avatar presets */}
             <div className="flex items-center space-x-2 mt-2">
@@ -283,7 +283,7 @@ export default function UserProfilePage() {
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="e.g. Lead Penetration Tester specialized in OWASP Top 10, Cloud Infrastructure, and TLS Security Audits."
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-white/10 bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-white transition"
+              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition"
             />
           </div>
 
@@ -293,7 +293,7 @@ export default function UserProfilePage() {
               disabled={updating}
               className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] text-xs sm:text-sm font-bold transition disabled:opacity-50 shadow-[0_0_15px_rgba(198,244,50,0.25)]"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-[18px] h-[18px]" size={18} />
               <span>{updating ? "Saving Details..." : "Save Profile Details"}</span>
             </button>
           </div>
@@ -303,7 +303,7 @@ export default function UserProfilePage() {
       {/* Organization Memberships & Mode */}
       <div className="rounded-2xl border border-white/10 dark-card p-6 shadow-2xl space-y-4">
         <div className="flex items-center space-x-2">
-          <Building className="w-5 h-5 text-zinc-300" />
+          <Building className="w-[20px] h-[20px] text-zinc-300" size={20} />
           <h3 className="font-bold text-base text-white">Workspace & Tenant Affiliations</h3>
         </div>
 
@@ -332,7 +332,7 @@ export default function UserProfilePage() {
             </span>
           </div>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-slate-200 dark:divide-white/5">
             {orgs.map((org) => (
               <div key={org.id} className="py-3 flex items-center justify-between">
                 <div>
@@ -352,7 +352,7 @@ export default function UserProfilePage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm">
           <div className="flex items-center space-x-2 text-zinc-400 text-xs font-semibold">
-            <Scan className="w-4 h-4 text-[#C6F432]" />
+            <Scan className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
             <span>Assessments Executed</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
@@ -363,7 +363,7 @@ export default function UserProfilePage() {
 
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm">
           <div className="flex items-center space-x-2 text-zinc-400 text-xs font-semibold">
-            <FileCheck2 className="w-4 h-4 text-cyan-400" />
+            <FileCheck2 className="w-[18px] h-[18px] text-cyan-400" size={18} />
             <span>Reports Generated</span>
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
@@ -374,7 +374,7 @@ export default function UserProfilePage() {
 
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm">
           <div className="flex items-center space-x-2 text-zinc-400 text-xs font-semibold">
-            <ShieldCheck className="w-4 h-4 text-[#C6F432]" />
+            <ShieldCheck className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
             <span>Security Standing</span>
           </div>
           <div className="text-2xl font-bold font-mono text-[#C6F432] mt-3">

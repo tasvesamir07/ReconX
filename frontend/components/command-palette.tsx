@@ -7,21 +7,27 @@ import {
   LayoutDashboard,
   Scan,
   FileCheck2,
+  FileText,
   Users,
+  User as UserIcon,
   Shield,
-  Settings,
+  HardDrive,
+  Terminal,
+  Building,
   ShieldCheck,
   ShieldAlert,
   ArrowRight,
-  ExternalLink,
   Sparkles,
-  Command,
-  X
 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
+  category: string;
+}
 
 interface CommandPaletteProps {
   open: boolean;
@@ -33,6 +39,8 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const [mode, setMode] = React.useState<"navigate" | "simulator">("navigate");
+  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const showSimulator = userRole !== "SUPER_ADMIN";
 
   // Policy Simulator state
   const [simUrl, setSimUrl] = React.useState("https://example.com");
@@ -56,28 +64,71 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
-  const navItems = [
-    { label: "Dashboard Overview & Scans", href: "/dashboard", icon: LayoutDashboard, category: "Navigation" },
-    ...(userRole !== "MODERATOR" && userRole !== "SUPER_ADMIN"
-      ? [{ label: "Launch Assessment", href: "/dashboard/assessments/new", icon: Scan, category: "Actions" }]
-      : []),
-    { label: "Authorizations & Scope", href: "/dashboard/authorizations", icon: FileCheck2, category: "Navigation" },
-    { label: "Team & Organization Members", href: "/dashboard/team", icon: Users, category: "Navigation" },
-    ...(userRole === "MODERATOR" || userRole === "SUPER_ADMIN"
-      ? [{ label: "Moderator Review Queue", href: "/dashboard/moderator", icon: Shield, category: "Compliance" }]
-      : []),
-    ...(userRole === "SUPER_ADMIN"
-      ? [{ label: "Super Admin Console & Live Logs", href: "/dashboard/admin", icon: Settings, category: "Administration" }]
-      : []),
-  ];
+  // Reset mode to navigate if SUPER_ADMIN opens palette
+  React.useEffect(() => {
+    if (!showSimulator && mode === "simulator") {
+      setMode("navigate");
+    }
+  }, [showSimulator, mode]);
+
+  const navItems: NavItem[] = React.useMemo(() => {
+    if (userRole === "SUPER_ADMIN") {
+      return [
+        { label: "System Infrastructure", href: "/dashboard/admin", icon: HardDrive, category: "Administration" },
+        { label: "Platform Execution Logs", href: "/dashboard/admin/logs", icon: Terminal, category: "Administration" },
+        { label: "Organizations Directory", href: "/dashboard/admin/organizations", icon: Building, category: "Administration" },
+        { label: "Platform User Profiles", href: "/dashboard/admin/users", icon: Users, category: "Administration" },
+        { label: "My Profile & Security", href: "/dashboard/profile", icon: UserIcon, category: "Account" },
+      ];
+    }
+
+    if (userRole === "MODERATOR") {
+      return [
+        { label: "Moderation Queue", href: "/dashboard/moderator", icon: Shield, category: "Compliance" },
+        { label: "Authorized Assets Ledger", href: "/dashboard/authorizations", icon: FileCheck2, category: "Compliance" },
+        { label: "Reports & Evidence", href: "/dashboard/reports", icon: FileText, category: "Navigation" },
+        { label: "Team & Members", href: "/dashboard/team", icon: Users, category: "Workspace" },
+        { label: "My Profile & Security", href: "/dashboard/profile", icon: UserIcon, category: "Account" },
+      ];
+    }
+
+    // Default: USER (Analyst)
+    return [
+      { label: "Dashboard Overview & Scans", href: "/dashboard", icon: LayoutDashboard, category: "Navigation" },
+      { label: "Launch New Assessment", href: "/dashboard/assessments/new", icon: Scan, category: "Actions" },
+      { label: "Authorizations & Scope", href: "/dashboard/authorizations", icon: FileCheck2, category: "Navigation" },
+      { label: "Reports & Evidence", href: "/dashboard/reports", icon: FileText, category: "Navigation" },
+      { label: "Team & Members", href: "/dashboard/team", icon: Users, category: "Workspace" },
+      { label: "My Profile & Security", href: "/dashboard/profile", icon: UserIcon, category: "Account" },
+    ];
+  }, [userRole]);
 
   const filteredNav = navItems.filter((item) =>
     item.label.toLowerCase().includes(query.toLowerCase())
   );
 
+  React.useEffect(() => {
+    setSelectedIndex(0);
+  }, [query, open, userRole]);
+
   const handleSelectNav = (href: string) => {
     onOpenChange(false);
     router.push(href);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filteredNav.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % filteredNav.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev - 1 + filteredNav.length) % filteredNav.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const target = filteredNav[selectedIndex];
+      if (target) handleSelectNav(target.href);
+    }
   };
 
   const runSimulation = () => {
@@ -171,56 +222,75 @@ export function CommandPalette({ open, onOpenChange, userRole }: CommandPaletteP
           >
             Navigation & Actions
           </Button>
-          <Button
-            variant={mode === "simulator" ? "primary" : "ghost"}
-            size="sm"
-            onClick={() => {
-              setMode("simulator");
-              if (!simResult) runSimulation();
-            }}
-            className={mode === "simulator" ? "" : "text-muted hover:text-ink"}
-          >
-            <Sparkles className="w-3.5 h-3.5 mr-1" />
-            <span>Policy Simulator</span>
-          </Button>
+          {showSimulator && (
+            <Button
+              variant={mode === "simulator" ? "primary" : "ghost"}
+              size="sm"
+              onClick={() => {
+                setMode("simulator");
+                if (!simResult) runSimulation();
+              }}
+              className={mode === "simulator" ? "" : "text-muted hover:text-ink"}
+            >
+              <Sparkles className="w-[18px] h-[18px] mr-1.5" />
+              <span>Policy Simulator</span>
+            </Button>
+          )}
         </div>
 
-        {mode === "navigate" ? (
+        {mode === "navigate" || !showSimulator ? (
           <div className="space-y-3">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-subtle" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-subtle" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleInputKeyDown}
                 placeholder="Type a page name or action..."
-                className="w-full rounded-lg border border-line bg-elevated pl-9 pr-3 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-accent"
+                className="w-full rounded-lg border border-line bg-elevated pl-10 pr-3 py-2 text-sm text-ink placeholder:text-subtle focus:outline-none focus:border-accent"
               />
             </div>
 
-            <div className="max-h-60 overflow-y-auto space-y-1 scrollbar-thin pt-1">
+            <div className="max-h-72 overflow-y-auto space-y-1 scrollbar-thin pt-1">
               {filteredNav.length === 0 ? (
                 <div className="py-6 text-center text-xs text-subtle">No matching commands or pages found.</div>
               ) : (
-                filteredNav.map((item) => {
+                filteredNav.map((item, index) => {
                   const Icon = item.icon;
+                  const isSelected = index === selectedIndex;
                   return (
                     <button
                       key={item.href}
                       onClick={() => handleSelectNav(item.href)}
-                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-ink hover:bg-elevated transition text-left group"
+                      onMouseEnter={() => setSelectedIndex(index)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm transition text-left group border ${
+                        isSelected
+                          ? "bg-[#C6F432]/15 border-[#C6F432]/40 text-ink"
+                          : "border-transparent text-ink hover:bg-[#C6F432]/15 hover:border-[#C6F432]/40"
+                      }`}
                     >
-                      <div className="flex items-center space-x-3">
-                        <span className="p-1.5 rounded-md bg-canvas border border-line text-accent">
-                          <Icon className="w-4 h-4" />
+                      <div className="flex items-center space-x-3 min-w-0">
+                        <span
+                          className={`w-[38px] h-[38px] rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                            isSelected
+                              ? "bg-[#C6F432]/15 border-[#C6F432]/35 text-accent"
+                              : "bg-canvas border-line text-accent group-hover:bg-[#C6F432]/15 group-hover:border-[#C6F432]/35"
+                          }`}
+                        >
+                          <Icon size={20} className="w-[20px] h-[20px] shrink-0" strokeWidth={2.2} />
                         </span>
-                        <div>
-                          <div className="font-medium text-ink">{item.label}</div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-ink truncate">{item.label}</div>
                           <div className="text-[10px] text-muted">{item.category}</div>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-subtle group-hover:text-ink transition" />
+                      <ArrowRight
+                        className={`w-[18px] h-[18px] shrink-0 transition ${
+                          isSelected ? "text-ink" : "text-subtle group-hover:text-ink"
+                        }`}
+                      />
                     </button>
                   );
                 })

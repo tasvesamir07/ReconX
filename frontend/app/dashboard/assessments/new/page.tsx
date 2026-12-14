@@ -39,11 +39,13 @@ export default function NewAssessmentPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [userData, assetsData] = await Promise.all([
-          apiRequest<{ user: User }>("/auth/me"),
-          apiRequest<ApprovedAsset[]>("/assets"),
-        ]);
+        const userData = await apiRequest<{ user: User }>("/auth/me");
+        if (userData.user.platform_role === "MODERATOR" || userData.user.platform_role === "SUPER_ADMIN") {
+          router.replace("/dashboard");
+          return;
+        }
         setUser(userData.user);
+        const assetsData = await apiRequest<ApprovedAsset[]>("/assets");
         setAssets(assetsData);
         if (assetsData.length > 0) {
           setSelectedAssetId(assetsData[0].id);
@@ -52,6 +54,10 @@ export default function NewAssessmentPage() {
       } catch (err: any) {
         if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
           router.replace("/login");
+          return;
+        }
+        if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+          router.replace("/dashboard");
           return;
         }
         console.error("Failed to fetch initial data:", err);
@@ -105,6 +111,19 @@ export default function NewAssessmentPage() {
   };
 
   const isOversightRole = user?.platform_role === "MODERATOR" || user?.platform_role === "SUPER_ADMIN";
+
+  if (fetchingAssets) {
+    return (
+      <div className="max-w-4xl mx-auto grid grid-cols-2 gap-4">
+        <SkeletonCard />
+        <SkeletonCard />
+      </div>
+    );
+  }
+
+  if (!user || isOversightRole) {
+    return null;
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">

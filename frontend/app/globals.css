@@ -1007,7 +1007,8 @@ html.light .bg-surface-elevated {
 
 html.light .hover\:bg-\[\#1E222B\]:hover,
 html.light .hover\:bg-\[\#202024\]:hover,
-html.light .hover\:bg-\[\#22252E\]:hover {
+html.light .hover\:bg-\[\#22252E\]:hover,
+html.light .hover\:bg-\[\#18181B\]:hover {
   background-color: #e2e8f0 !important;
 }
 
@@ -1048,7 +1049,8 @@ html.light .bg-\[\#27272A\] {
 }
 
 html.light .hover\:bg-white\/5:hover,
-html.light .hover\:bg-white\/10:hover {
+html.light .hover\:bg-white\/10:hover,
+html.light .hover\:bg-white\/15:hover {
   background-color: #e2e8f0 !important;
 }
 
@@ -1066,8 +1068,15 @@ html.light .text-white,
 html.light .text-ink,
 html.light .text-text,
 html.light .text-slate-100,
-html.light .text-slate-200 {
+html.light .text-slate-200,
+html.light .hover\:text-white:hover {
   color: #0f172a !important;
+}
+
+/* Keep explicit white text on solid danger buttons */
+html.light .bg-red-600.text-white,
+html.light .bg-rose-600.text-white {
+  color: #ffffff !important;
 }
 
 /* Keep explicit dark text on bright lime primary buttons */
@@ -1091,6 +1100,8 @@ html.light .text-text-muted {
 
 html.light .text-zinc-500,
 html.light .text-zinc-600,
+html.light .text-slate-400,
+html.light .text-slate-500,
 html.light .text-subtle,
 html.light .text-text-subtle {
   color: #475569 !important;
@@ -1106,6 +1117,7 @@ html.light .hover\:text-\[\#0B0B0C\]:hover {
 }
 
 /* Accessible badge text contrast on light surfaces */
+html.light .text-emerald-200,
 html.light .text-emerald-300,
 html.light .text-emerald-400,
 html.light .text-success {
@@ -1115,6 +1127,16 @@ html.light .text-success {
 html.light .text-amber-300,
 html.light .text-amber-400 {
   color: #92400e !important;
+}
+
+html.light .text-orange-300,
+html.light .text-orange-400 {
+  color: #c2410c !important;
+}
+
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #0369a1 !important;
 }
 
 html.light .text-cyan-300,

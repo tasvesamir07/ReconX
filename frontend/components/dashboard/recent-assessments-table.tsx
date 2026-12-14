@@ -174,14 +174,14 @@ export function RecentAssessmentsTable({ scans, isOversightRole, onScanDeleted }
                         className="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-semibold text-zinc-300 hover:text-[#C6F432] hover:underline"
                       >
                         <span>Telemetry</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-[16px] h-[16px]" />
                       </Link>
                       <button
                         onClick={() => setDeleteTargetId(row.id)}
                         className="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-white/5 transition"
                         title="Delete assessment"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-[16px] h-[16px]" />
                       </button>
                     </div>
                   </td>

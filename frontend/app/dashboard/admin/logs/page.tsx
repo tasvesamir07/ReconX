@@ -27,6 +27,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
+import type { User as AuthUser } from "@/types";
 import { formatDateTime } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -94,6 +95,7 @@ export default function AdminLogsPage() {
   const [executions, setExecutions] = useState<ExecutionLogItem[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEventItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [inspectScan, setInspectScan] = useState<ExecutionLogItem | null>(null);
@@ -134,6 +136,12 @@ export default function AdminLogsPage() {
   async function loadLogs() {
     setLoading(true);
     try {
+      const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
+      if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+        router.replace("/dashboard");
+        return;
+      }
+      setAuthorized(true);
       const [execData, auditData] = await Promise.all([
         apiRequest<ExecutionLogItem[]>("/admin/execution-logs"),
         apiRequest<AuditEventItem[]>("/admin/audit-events"),
@@ -141,8 +149,12 @@ export default function AdminLogsPage() {
       setExecutions(execData);
       setAuditEvents(auditData);
     } catch (err: any) {
-      if (err?.status === 401 || err?.statusCode === 401) {
+      if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
+        return;
+      }
+      if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+        router.replace("/dashboard");
         return;
       }
       console.error("Failed to load platform logs:", err);
@@ -208,6 +220,19 @@ export default function AdminLogsPage() {
     );
   });
 
+  if (loading && !authorized) {
+    return (
+      <div className="space-y-6 max-w-6xl mx-auto">
+        <Skeleton className="h-10 w-64 rounded-lg" />
+        <SkeletonTable rows={5} />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    return null;
+  }
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-in pb-12">
       {/* 1. Header Banner */}
@@ -227,7 +252,7 @@ export default function AdminLogsPage() {
             className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-200 transition shadow-sm disabled:opacity-50"
             title="Refresh logs from server"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-[18px] h-[18px] ${loading ? "animate-spin" : ""}`} size={18} />
             <span>Refresh</span>
           </button>
         </div>
@@ -238,7 +263,7 @@ export default function AdminLogsPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Total Assessments Executed</span>
-            <Terminal className="w-4 h-4 text-[#C6F432]" />
+            <Terminal className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {executions.length} Scans
@@ -249,7 +274,7 @@ export default function AdminLogsPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Currently Active Workers</span>
-            <Activity className="w-4 h-4 text-cyan-400" />
+            <Activity className="w-[18px] h-[18px] text-cyan-400" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-[#C6F432] mt-3">
             {executions.filter((e) => ["running", "queued", "provisioning"].includes(e.status)).length} Active
@@ -260,7 +285,7 @@ export default function AdminLogsPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Security Audit Events</span>
-            <Shield className="w-4 h-4 text-purple-400" />
+            <Shield className="w-[18px] h-[18px] text-purple-400" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {auditEvents.length} Events
@@ -271,7 +296,7 @@ export default function AdminLogsPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Active Operators Tracked</span>
-            <User className="w-4 h-4 text-amber-400" />
+            <User className="w-[18px] h-[18px] text-amber-400" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {new Set(executions.map((e) => e.operator.email).filter(Boolean)).size} Operators
@@ -287,10 +312,10 @@ export default function AdminLogsPage() {
           className={`flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "executions"
               ? "border-[#C6F432] text-[#C6F432]"
-              : "border-transparent text-zinc-400 hover:text-white hover:border-white/20"
+              : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20"
           }`}
         >
-          <Terminal className="w-4 h-4" />
+          <Terminal className="w-[18px] h-[18px]" size={18} />
           <span>Platform Execution Logs ({executions.length})</span>
         </button>
         <button
@@ -298,10 +323,10 @@ export default function AdminLogsPage() {
           className={`flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition ${
             activeTab === "audit"
               ? "border-[#C6F432] text-[#C6F432]"
-              : "border-transparent text-zinc-400 hover:text-white hover:border-white/20"
+              : "border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20"
           }`}
         >
-          <Shield className="w-4 h-4" />
+          <Shield className="w-[18px] h-[18px]" size={18} />
           <span>Security Audit Trail ({auditEvents.length})</span>
         </button>
       </div>
@@ -309,7 +334,7 @@ export default function AdminLogsPage() {
       {/* 4. Search and Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <Search className="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
           <input
             type="text"
             placeholder={
@@ -319,7 +344,7 @@ export default function AdminLogsPage() {
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-white/10 bg-[#18181B] text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40 transition"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40 transition"
           />
         </div>
 
@@ -329,7 +354,7 @@ export default function AdminLogsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-xs rounded-xl border border-white/10 bg-white/5 font-semibold text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40"
+              className="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18181B] font-semibold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/40"
             >
               <option value="ALL">All Statuses</option>
               <option value="RUNNING">Running</option>
@@ -368,12 +393,12 @@ export default function AdminLogsPage() {
                     <th className="px-5 py-3.5 text-right">Operational Telemetry</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                   {filteredExecutions.map((item) => {
                     const isRunning = ["running", "queued", "provisioning"].includes(item.status);
 
                     return (
-                      <tr key={item.id} className="hover:bg-white/[0.04] transition">
+                      <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                         <td className="px-5 py-4">
                           <div className="font-mono font-bold text-white truncate max-w-[200px]">
                             {item.target_url}
@@ -453,25 +478,25 @@ export default function AdminLogsPage() {
                               onClick={() => setInspectScan(item)}
                               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-200 text-xs font-semibold transition"
                             >
-                              <Terminal className="w-3.5 h-3.5 text-[#C6F432]" />
+                              <Terminal className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
                               <span>View Logs ({item.events_count})</span>
                             </button>
                             {isRunning && (
                               <button
                                 onClick={() => setStopTargetId(item.id)}
-                                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold transition"
+                                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs font-semibold transition"
                                 title="Emergency Stop Scan"
                               >
-                                <StopCircle className="w-3.5 h-3.5" />
+                                <StopCircle className="w-[18px] h-[18px]" size={18} />
                                 <span>Halt</span>
                               </button>
                             )}
                             <button
                               onClick={() => setDeleteScanTargetId(item.id)}
-                              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold transition"
+                              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-semibold transition"
                               title="Permanently Delete Assessment Record"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-[18px] h-[18px]" size={18} />
                               <span>Delete</span>
                             </button>
                           </div>
@@ -506,9 +531,9 @@ export default function AdminLogsPage() {
                     <th className="px-5 py-3.5">Client IP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                   {filteredAuditEvents.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-white/[0.04] transition">
+                    <tr key={ev.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                       <td className="px-5 py-3.5 font-mono text-xs text-zinc-400 whitespace-nowrap">
                         {formatDateTime(ev.created_at)}
                       </td>
@@ -544,12 +569,12 @@ export default function AdminLogsPage() {
       {/* 6. Execution Telemetry Drawer / Modal */}
       {inspectScan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in">
-          <div className="bg-[#121214] rounded-2xl border border-white/15 shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden text-white">
+          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-slate-200 dark:border-white/15 shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden text-slate-900 dark:text-white">
             {/* Modal Header */}
-            <div className="p-5 border-b border-white/10 flex items-center justify-between bg-[#18181B]">
+            <div className="p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-[#18181B]">
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-lg bg-black border border-white/15 flex items-center justify-center">
-                  <Terminal className="w-4 h-4 text-[#C6F432]" />
+                <div className="w-8 h-8 rounded-lg bg-slate-900/5 dark:bg-black border border-slate-200 dark:border-white/15 flex items-center justify-center">
+                  <Terminal className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-white font-mono">
@@ -562,9 +587,9 @@ export default function AdminLogsPage() {
               </div>
               <button
                 onClick={() => setInspectScan(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[20px] h-[20px]" size={20} />
               </button>
             </div>
 
@@ -620,13 +645,13 @@ export default function AdminLogsPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-white/10 bg-[#18181B] flex items-center justify-between">
+            <div className="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#18181B] flex items-center justify-between">
               <span className="text-xs text-zinc-400">
                 Admin Oversight Mode: Execution logs are retained permanently for auditing.
               </span>
               <button
                 onClick={() => setInspectScan(null)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
+                className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-xs font-semibold transition"
               >
                 Close Log Inspector
               </button>

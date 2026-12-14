@@ -83,7 +83,7 @@ export function AssessmentHeader({
 
           {!isTerminal && (
             <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shadow-sm animate-pulse">
-              <Activity className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+              <Activity className="w-[16px] h-[16px] text-emerald-400 animate-spin" />
               <span className="font-mono">
                 ⏱️ {elapsed}s elapsed · {remaining}s left ({Math.round(((elapsed) / Math.max(1, budgetSeconds)) * 100)}%)
               </span>
@@ -126,7 +126,7 @@ export function AssessmentHeader({
               className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold text-xs transition shadow-sm"
               title="Permanently delete this assessment and all telemetry"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-[16px] h-[16px]" />
               <span>Delete</span>
             </button>
           )}
@@ -150,9 +150,9 @@ export function AssessmentHeader({
 
         {!isTerminal ? (
           <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-medium text-emerald-300 whitespace-nowrap shrink-0">
-            <Clock className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+            <Clock className="w-[16px] h-[16px] text-emerald-400 animate-spin" />
             <span className="text-emerald-400">Live Timer:</span>
-            <strong className="text-emerald-200 font-mono font-bold">{elapsed}s / {budgetSeconds}s</strong>
+            <strong className="text-emerald-300 font-mono font-bold">{elapsed}s / {budgetSeconds}s</strong>
           </span>
         ) : (
           <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 font-medium text-zinc-400 whitespace-nowrap shrink-0">

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, useCallback, use } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, Terminal, Fingerprint, Layers, AlertCircle } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
+import { useScanEventStream } from "@/lib/use-scan-stream";
 import { Scan as ScanType, ScanEvent, Finding, Evidence } from "@/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,6 +27,14 @@ const TABS = [
   { id: "traceability", label: "Traceability Pipeline", icon: Layers },
 ] as const;
 
+function mergeEvents(current: ScanEvent[], incoming: ScanEvent[]): ScanEvent[] {
+  if (incoming.length === 0) return current;
+  const bySequence = new Map<number, ScanEvent>();
+  for (const event of current) bySequence.set(event.sequence_number, event);
+  for (const event of incoming) bySequence.set(event.sequence_number, event);
+  return Array.from(bySequence.values()).sort((a, b) => a.sequence_number - b.sequence_number);
+}
+
 export default function AssessmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: scanId } = use(params);
   const router = useRouter();
@@ -43,44 +52,56 @@ export default function AssessmentDetailPage({ params }: { params: Promise<{ id:
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]["id"]>("findings");
   const [userSelectedTab, setUserSelectedTab] = useState(false);
 
-  useEffect(() => {
-    async function fetchScanData() {
-      try {
-        const [scanData, eventsData, findingsData, evidenceData] = await Promise.all([
-          apiRequest<ScanType>(`/scans/${scanId}`),
-          apiRequest<ScanEvent[]>(`/scans/${scanId}/events`),
-          apiRequest<Finding[]>(`/scans/${scanId}/findings`),
-          apiRequest<Evidence[]>(`/scans/${scanId}/evidence`),
-        ]);
-        setScan(scanData);
-        setEvents(eventsData);
-        setFindings(findingsData);
-        setEvidenceList(evidenceData);
+  const isTerminalStatus = scan ? ["completed", "cancelled", "failed", "partial"].includes(scan.status) : false;
 
-        // Auto-switch tab based on execution state if user hasn't manually pinned a tab
-        if (!userSelectedTab) {
-          if (scanData.status === "running" || scanData.status === "queued") {
-            setActiveTab("activity");
-          } else if (scanData.status === "completed") {
-            setActiveTab("findings");
-          }
+  const fetchScanData = useCallback(async () => {
+    try {
+      const [scanData, eventsData, findingsData, evidenceData] = await Promise.all([
+        apiRequest<ScanType>(`/scans/${scanId}`),
+        apiRequest<ScanEvent[]>(`/scans/${scanId}/events`),
+        apiRequest<Finding[]>(`/scans/${scanId}/findings`),
+        apiRequest<Evidence[]>(`/scans/${scanId}/evidence`),
+      ]);
+      setScan(scanData);
+      setEvents((current) => mergeEvents(current, eventsData));
+      setFindings(findingsData);
+      setEvidenceList(evidenceData);
+
+      // Auto-switch tab based on execution state if user hasn't manually pinned a tab
+      if (!userSelectedTab) {
+        if (scanData.status === "running" || scanData.status === "queued") {
+          setActiveTab("activity");
+        } else if (scanData.status === "completed") {
+          setActiveTab("findings");
         }
-      } catch (err: any) {
-        if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
-          router.replace("/login");
-          return;
-        }
-        console.error("Failed to load scan details:", err);
-      } finally {
-        setLoading(false);
       }
+    } catch (err: any) {
+      if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
+        router.replace("/login");
+        return;
+      }
+      console.error("Failed to load scan details:", err);
+    } finally {
+      setLoading(false);
     }
-    fetchScanData();
-    const interval = setInterval(() => {
-      if (scan && !["completed", "cancelled", "failed", "partial"].includes(scan.status)) fetchScanData();
-    }, 1000);
+  }, [scanId, router, userSelectedTab]);
+
+  useEffect(() => {
+    void fetchScanData();
+  }, [fetchScanData]);
+
+  // Live streaming telemetry with polling as a degraded fallback.
+  const streamStatus = useScanEventStream(scanId, {
+    enabled: !isTerminalStatus,
+    onEvent: (event) => setEvents((current) => mergeEvents(current, [event])),
+    onDone: () => void fetchScanData(),
+  });
+
+  useEffect(() => {
+    if (isTerminalStatus || streamStatus !== "fallback") return;
+    const interval = setInterval(() => void fetchScanData(), 1500);
     return () => clearInterval(interval);
-  }, [scanId, scan?.status, userSelectedTab]);
+  }, [fetchScanData, isTerminalStatus, streamStatus]);
 
   const handleCancel = async () => {
     setCancelling(true);
@@ -134,7 +155,7 @@ export default function AssessmentDetailPage({ params }: { params: Promise<{ id:
     return <EmptyState icon={AlertCircle} title="Assessment Not Found" description="The requested assessment record does not exist or has been removed." action={<Button variant="secondary" onClick={() => router.push("/dashboard")}>Return to Dashboard</Button>} />;
   }
 
-  const isTerminal = ["completed", "cancelled", "failed", "partial"].includes(scan.status);
+  const isTerminal = isTerminalStatus;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-24 animate-fade-in">

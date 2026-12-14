@@ -342,19 +342,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         >
           <div className="w-8 h-8 rounded-xl bg-[#18181B] border border-white/15 flex items-center justify-center text-white shadow-sm shrink-0">
-            <ShieldCheck className="w-5 h-5 text-[#C6F432] shrink-0" />
+            <ShieldCheck size={20} className="w-[20px] h-[20px] text-[#C6F432] shrink-0" />
           </div>
           <span className="font-bold text-lg tracking-tight text-white">ReconX</span>
-          <span className="text-xs font-mono font-medium text-zinc-400 bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
-            v2.4
-          </span>
         </Link>
         <button
           onClick={() => setMobileMenuOpen(false)}
           className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white"
           aria-label="Close menu"
         >
-          <X size={20} className="w-5 h-5" />
+          <X size={20} className="w-[20px] h-[20px]" />
         </button>
       </div>
 
@@ -364,7 +361,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="p-3 rounded-xl border border-white/10 bg-white/5 text-white flex items-center justify-between shadow-sm">
             <div className="flex items-center space-x-3 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
-                <Shield className="w-4 h-4" />
+                <Shield size={18} className="w-[18px] h-[18px]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-white tracking-tight">Platform Root</div>
@@ -395,7 +392,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
               </div>
             </div>
-            <ChevronsUpDown size={20} className="w-5 h-5 text-zinc-400 shrink-0 ml-1.5" />
+            <ChevronsUpDown size={20} className="w-[20px] h-[20px] text-zinc-400 shrink-0 ml-1.5" />
           </button>
 
           {orgDropdownOpen && (
@@ -419,7 +416,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <span className="w-2 h-2 rounded-full bg-[#C6F432] shrink-0" />
                   <span className="truncate">Personal Workspace (Freelancer)</span>
                 </div>
-                {currentOrg === null && <Check className="w-4 h-4 shrink-0 ml-2 text-[#C6F432]" />}
+                {currentOrg === null && <Check size={18} className="w-[18px] h-[18px] shrink-0 ml-2 text-[#C6F432]" />}
               </button>
 
               {/* Organization list */}
@@ -437,7 +434,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   }`}
                 >
                   <span className="truncate">{org.name}</span>
-                  {currentOrg?.id === org.id && <Check className="w-4 h-4 shrink-0 ml-2 text-[#C6F432]" />}
+                  {currentOrg?.id === org.id && <Check size={18} className="w-[18px] h-[18px] shrink-0 ml-2 text-[#C6F432]" />}
                 </button>
               ))}
 
@@ -745,7 +742,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           aria-label="Sign Out"
           className="w-full min-h-[40px] px-3 py-2 flex items-center justify-center gap-2 text-xs font-semibold text-zinc-200 hover:text-red-300 rounded-xl bg-white/5 hover:bg-red-500/15 border border-white/15 hover:border-red-500/30 transition cursor-pointer"
         >
-          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <LogOut size={18} className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
           <span>Sign Out</span>
         </button>
       </div>
@@ -800,7 +797,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
             >
-              <Menu size={20} className="w-5 h-5" />
+              <Menu size={20} className="w-[20px] h-[20px]" />
             </button>
 
             {/* Breadcrumb Trail */}
@@ -848,7 +845,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={() => setCommandPaletteOpen(true)}
               className="flex items-center space-x-2.5 sm:space-x-3 min-h-[44px] px-4 py-2 rounded-xl border border-white/15 bg-[#171A21] hover:bg-[#1E222B] hover:border-white/25 text-sm text-zinc-200 transition"
             >
-              <Search className="w-4 h-4 text-zinc-300 shrink-0" />
+              <Search size={18} className="w-[18px] h-[18px] text-zinc-300 shrink-0" />
               <span className="hidden sm:inline">Search domains, scans, LOAs</span>
               <span className="sm:hidden">Search</span>
               <kbd className="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-xs font-mono text-zinc-200">
@@ -864,7 +861,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href="/dashboard/assessments/new"
                 className="inline-flex items-center space-x-2 min-h-[44px] bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-sm px-4 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
               >
-                <Plus className="w-4 h-4 shrink-0" />
+                <Plus size={18} className="w-[18px] h-[18px] shrink-0" />
                 <span>Launch Scan</span>
               </Link>
             )}
@@ -874,7 +871,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href="/dashboard/moderator"
                 className="inline-flex items-center space-x-2 min-h-[44px] bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-bold text-sm px-4 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
               >
-                <Shield className="w-4 h-4 text-[#0B0B0C] shrink-0" />
+                <Shield size={18} className="w-[18px] h-[18px] text-[#0B0B0C] shrink-0" />
                 <span>Review Scope{pendingCount > 0 ? ` (${pendingCount})` : ""}</span>
               </Link>
             )}
@@ -884,7 +881,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href="/dashboard/admin"
                 className="inline-flex items-center space-x-1.5 bg-[#C6F432] hover:bg-[#B5E327] text-[#0B0B0C] font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition shadow-[0_0_15px_rgba(198,244,50,0.25)] active:scale-95"
               >
-                <Activity className="w-4 h-4 text-[#0B0B0C] shrink-0" />
+                <Activity size={18} className="w-[18px] h-[18px] text-[#0B0B0C] shrink-0" />
                 <span>Fleet Telemetry</span>
               </Link>
             )}

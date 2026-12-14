@@ -19,6 +19,7 @@ import {
   Lock,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api-client";
+import type { User as AuthUser } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,6 +46,7 @@ export default function AdminUsersDirectoryPage() {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   // Profile modal
@@ -52,11 +54,21 @@ export default function AdminUsersDirectoryPage() {
 
   async function loadUsers() {
     try {
+      const sessionData = await apiRequest<{ user: AuthUser }>("/auth/me");
+      if (sessionData.user.platform_role !== "SUPER_ADMIN") {
+        router.replace("/dashboard");
+        return;
+      }
+      setAuthorized(true);
       const data = await apiRequest<AdminUserItem[]>("/admin/users");
       setUsers(data);
     } catch (err: any) {
-      if (err?.status === 401 || err?.statusCode === 401) {
+      if (err?.status === 401 || err?.statusCode === 401 || err?.code === "UNAUTHORIZED") {
         router.replace("/login");
+        return;
+      }
+      if (err?.status === 403 || err?.statusCode === 403 || err?.code === "FORBIDDEN") {
+        router.replace("/dashboard");
         return;
       }
       console.error("Failed to load user directory:", err);
@@ -113,6 +125,19 @@ export default function AdminUsersDirectoryPage() {
   const activeUsersCount = users.filter((u) => u.status === "active").length;
   const suspendedUsersCount = users.filter((u) => u.status === "suspended").length;
 
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-6xl mx-auto">
+        <Skeleton className="h-10 w-64 rounded-lg" />
+        <SkeletonTable rows={4} />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    return null;
+  }
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-in">
       {/* Header */}
@@ -137,7 +162,7 @@ export default function AdminUsersDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Total Platform Users</span>
-            <Users className="w-4 h-4 text-[#C6F432]" />
+            <Users className="w-[18px] h-[18px] text-[#C6F432]" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-white mt-3">
             {users.length} Users
@@ -148,7 +173,7 @@ export default function AdminUsersDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Active Operators</span>
-            <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+            <CheckCircle2 className="w-[18px] h-[18px] text-cyan-400" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-[#C6F432] mt-3">
             {activeUsersCount} Active
@@ -159,7 +184,7 @@ export default function AdminUsersDirectoryPage() {
         <div className="p-5 rounded-2xl border border-white/10 dark-card shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold">Suspended / Flagged</span>
-            <ShieldAlert className="w-4 h-4 text-red-500" />
+            <ShieldAlert className="w-[18px] h-[18px] text-red-500" size={18} />
           </div>
           <div className="text-2xl font-bold font-mono text-red-500 mt-3">
             {suspendedUsersCount} Suspended
@@ -171,13 +196,13 @@ export default function AdminUsersDirectoryPage() {
       {/* Search Bar */}
       <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/10 dark-card shadow-sm">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-[18px] h-[18px] text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" size={18} />
           <input
             type="text"
             placeholder="Search users by name, email, or role..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-transparent focus:outline-none placeholder:text-zinc-500 text-white font-sans"
+            className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-transparent focus:outline-none placeholder:text-zinc-500 text-white font-sans"
           />
         </div>
       </div>
@@ -207,14 +232,14 @@ export default function AdminUsersDirectoryPage() {
                   <th className="px-5 py-3.5 text-right">Security Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-200 dark:divide-white/5">
                 {filteredUsers.map((u) => {
                   const initials = u.display_name
                     ? u.display_name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
                     : "RX";
 
                   return (
-                    <tr key={u.id} className="hover:bg-white/[0.04] transition">
+                    <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                       <td className="px-5 py-4">
                         <div className="flex items-center space-x-3">
                           <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 text-white flex items-center justify-center font-bold text-xs shrink-0 font-mono">
@@ -272,7 +297,7 @@ export default function AdminUsersDirectoryPage() {
                             onClick={() => setInspectUser(u)}
                             className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-zinc-200 text-xs font-semibold transition shadow-sm"
                           >
-                            <User className="w-3.5 h-3.5" />
+                            <User className="w-[18px] h-[18px]" size={18} />
                             <span>Profile</span>
                           </button>
                           {u.platform_role !== "SUPER_ADMIN" && (
@@ -281,11 +306,11 @@ export default function AdminUsersDirectoryPage() {
                               disabled={togglingId === u.id}
                               className={`inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition shadow-sm disabled:opacity-50 ${
                                 u.status === "active"
-                                  ? "border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300"
-                                  : "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300"
+                                  ? "border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300"
+                                  : "border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                               }`}
                             >
-                              <ShieldAlert className="w-3.5 h-3.5" />
+                              <ShieldAlert className="w-[18px] h-[18px]" size={18} />
                               <span>
                                 {togglingId === u.id
                                   ? "Updating..."
@@ -309,8 +334,8 @@ export default function AdminUsersDirectoryPage() {
       {/* Inspect Profile Modal */}
       {inspectUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in">
-          <div className="bg-[#121214] rounded-2xl border border-white/10 shadow-2xl max-w-lg w-full p-6 space-y-5 text-white">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="bg-white dark:bg-[#121214] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl max-w-lg w-full p-6 space-y-5 text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center space-x-3">
                 {inspectUser.avatar_url ? (
                   <img
@@ -335,9 +360,9 @@ export default function AdminUsersDirectoryPage() {
               </div>
               <button
                 onClick={() => setInspectUser(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-[20px] h-[20px]" size={20} />
               </button>
             </div>
 
@@ -425,7 +450,7 @@ export default function AdminUsersDirectoryPage() {
               )}
               <button
                 onClick={() => setInspectUser(null)}
-                className="px-4 py-2 rounded-xl border border-white/10 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-xs font-semibold transition"
               >
                 Close Profile
               </button>

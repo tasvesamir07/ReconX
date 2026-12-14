@@ -109,7 +109,7 @@ export function DnsVerificationModal({
         {step > 0 && (
           <div className="p-4 rounded-xl bg-[#0B0B0C] border border-white/10 font-mono text-xs space-y-2">
             <div className="flex items-center space-x-2 text-[#C6F432]">
-              <Terminal className="w-3.5 h-3.5" />
+              <Terminal className="w-[16px] h-[16px]" />
               <span className="font-bold">Resolver Output:</span>
             </div>
             <div className="space-y-1 text-zinc-400 text-[11px]">
@@ -282,11 +282,11 @@ export function LoaCertificateModal({
           </Button>
           <div className="flex items-center space-x-2">
             <Button variant="outline" size="sm" onClick={handlePrint}>
-              <Printer className="w-3.5 h-3.5 mr-1.5" />
+              <Printer className="w-[16px] h-[16px] mr-1.5" />
               <span>Print LOA</span>
             </Button>
             <Button variant="primary" size="sm" onClick={handleDownloadJson} className="shadow-[0_0_15px_rgba(198,244,50,0.25)]">
-              <Download className="w-3.5 h-3.5 mr-1.5" />
+              <Download className="w-[16px] h-[16px] mr-1.5" />
               <span>Export Signed JSON</span>
             </Button>
           </div>

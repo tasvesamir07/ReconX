@@ -118,7 +118,7 @@ function FindingMeta({ f }: { f: Finding }) {
       )}
       {f.is_kev && (
         <Chip tone="kev" title="Listed in the CISA Known Exploited Vulnerabilities catalog">
-          <Flame className="h-3 w-3" aria-hidden="true" />
+          <Flame className="w-[16px] h-[16px]" aria-hidden="true" />
           Known exploited
         </Chip>
       )}
@@ -195,7 +195,7 @@ function FindingCard({
                   className="inline-flex items-center gap-1 rounded-md border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-ink hover:border-emerald-500/50"
                 >
                   {c}
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  <ExternalLink className="w-[16px] h-[16px]" aria-hidden="true" />
                 </a>
               ))}
               {(f.cwe_ids ?? []).map((c) => (
@@ -266,7 +266,7 @@ function ComponentGroup({
         </div>
         {kev > 0 && (
           <Chip tone="kev">
-            <Flame className="h-3 w-3" aria-hidden="true" />
+            <Flame className="w-[16px] h-[16px]" aria-hidden="true" />
             {kev} known exploited
           </Chip>
         )}
@@ -325,7 +325,7 @@ function SummaryCard({ summary, onRef }: { summary: ExecutiveSummary; onRef: (re
               : "Generated directly from the findings below"
           }
         >
-          {summary.source === "ai" && <Sparkles className="h-3 w-3" aria-hidden="true" />}
+          {summary.source === "ai" && <Sparkles className="w-[16px] h-[16px]" aria-hidden="true" />}
           {summary.source === "ai" ? "AI-written · validated against findings" : "Generated from findings"}
         </span>
       </div>

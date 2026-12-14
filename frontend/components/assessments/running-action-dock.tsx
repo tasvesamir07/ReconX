@@ -44,7 +44,7 @@ export function RunningActionDock({
           {targetUrl}
         </span>
         <span className="hidden sm:inline-flex items-center space-x-1 pl-2 border-l border-slate-700 text-[11px] font-mono text-emerald-300">
-          <Clock className="w-3 h-3 text-emerald-400" />
+          <Clock className="w-[16px] h-[16px] text-emerald-400" />
           <span>{elapsed}s elapsed · {remaining}s left</span>
         </span>
       </div>
@@ -57,7 +57,7 @@ export function RunningActionDock({
           onClick={onStopClick}
           aria-label={`Halt assessment for ${targetUrl}`}
         >
-          <StopCircle className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+          <StopCircle className="w-[16px] h-[16px] mr-1" aria-hidden="true" />
           <span>Halt</span>
         </Button>
       </div>
