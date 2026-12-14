@@ -145,10 +145,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           const orgList = await apiRequest<Organization[]>("/organizations").catch(() => []);
           setOrgs(orgList);
           if (orgList.length > 0) {
-            setCurrentOrg(orgList[0]);
+            const savedOrgId =
+              typeof window !== "undefined" ? localStorage.getItem("reconx_active_org_id") : null;
+            if (savedOrgId === "solo" && sessionData.user.platform_role !== "MODERATOR") {
+              setCurrentOrg(null);
+            } else {
+              const matched = orgList.find((o) => o.id === savedOrgId) || orgList[0];
+              setCurrentOrg(matched);
+              if (typeof window !== "undefined") {
+                localStorage.setItem("reconx_active_org_id", matched.id);
+              }
+            }
             if (typeof window !== "undefined") {
               localStorage.setItem("reconx_cached_orgs", JSON.stringify(orgList));
             }
+          } else if (typeof window !== "undefined") {
+            localStorage.setItem("reconx_active_org_id", "solo");
           }
         }
 
@@ -431,9 +443,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] hover:bg-[#202024] hover:border-white/20 flex items-center justify-between transition text-left"
             >
               <div className="flex items-center space-x-3 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#0B0B0C] border border-white/15 text-[#C6F432] flex items-center justify-center text-xs font-bold font-mono shrink-0">
-                  {orgInitials}
-                </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs sm:text-sm font-bold text-white truncate">{orgName}</div>
                   <div className="text-[11px] text-zinc-400 font-mono font-medium capitalize mt-0.5">
@@ -444,10 +453,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <ChevronsUpDown size={20} className="w-[20px] h-[20px] text-zinc-400 shrink-0 ml-1.5" />
             </button>
           ) : (
-            <div className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] flex items-center space-x-3 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#0B0B0C] border border-white/15 text-[#C6F432] flex items-center justify-center text-xs font-bold font-mono shrink-0">
-                {orgInitials}
-              </div>
+            <div className="w-full p-2.5 rounded-xl border border-white/10 bg-[#18181B] flex items-center min-w-0">
               <div className="min-w-0 flex-1">
                 <div className="text-xs sm:text-sm font-bold text-white truncate">{orgName}</div>
                 <div className="text-[11px] text-zinc-400 font-mono font-medium capitalize mt-0.5">
@@ -468,6 +474,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onClick={() => {
                     setCurrentOrg(null);
                     setOrgDropdownOpen(false);
+                    if (typeof window !== "undefined") {
+                      localStorage.setItem("reconx_active_org_id", "solo");
+                      window.dispatchEvent(new Event("reconx_workspace_changed"));
+                    }
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
                     currentOrg === null
@@ -490,6 +500,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onClick={() => {
                     setCurrentOrg(org);
                     setOrgDropdownOpen(false);
+                    if (typeof window !== "undefined") {
+                      localStorage.setItem("reconx_active_org_id", org.id);
+                      window.dispatchEvent(new Event("reconx_workspace_changed"));
+                    }
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition text-left ${
                     currentOrg?.id === org.id
@@ -733,8 +747,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         )}
 
-        {/* Team & Members Group (Only for users belonging to an organization) */}
-        {!isSuperAdmin && (
+        {/* Team & Members Group (Only when operating inside an organization workspace) */}
+        {!isSuperAdmin && currentOrg !== null && (
           <div className="space-y-1">
             <div className="px-3.5 text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Workspace
@@ -783,12 +797,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Link
           href="/dashboard/profile"
           {...prefetchProps("/auth/me")}
-          className="p-2.5 rounded-xl border border-white/15 bg-[#18181B] hover:border-white/30 flex items-center space-x-3 min-w-0 transition group"
+          className="p-2.5 rounded-xl border border-white/15 bg-[#18181B] hover:border-white/30 flex items-center min-w-0 transition group"
           title="View personal profile & identity"
         >
-          <div className="w-[40px] h-[40px] rounded-xl bg-[#27272A] border border-white/15 flex items-center justify-center text-sm font-bold text-white shadow-sm shrink-0 overflow-hidden group-hover:border-[#C6F432]/50">
-            {userInitials}
-          </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-bold text-white truncate">
               {user?.display_name || "User"}

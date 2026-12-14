@@ -137,7 +137,9 @@ class OrganizationService:
         safe_email = html.escape(normalized_email)
         safe_url = html.escape(invite_url)
 
-        subject = (custom_subject or "").strip() or f"Invitation to join {org.name} on ReconX"
+        org_label = org.name if org else "ReconX Organization"
+        inviter_label = inviter.display_name or inviter.email
+        subject = (custom_subject or "").strip() or f"Invitation to join {org_label} on ReconX"
         if custom_message and custom_message.strip():
             msg_body = custom_message.strip()
             if "{{INVITE_LINK}}" in msg_body:
@@ -146,22 +148,27 @@ class OrganizationService:
                 text = f"{msg_body}\n\nAccept your one-time invitation link:\n{invite_url}"
             else:
                 text = msg_body
+            if "Best regards," not in text:
+                text = f"{text}\n\nBest regards,\n{inviter_label}\n{org_label}"
         else:
             text = (
                 f"Hello,\n\n"
-                f"You have been invited by {inviter.display_name} to join {org.name} as a {role}.\n\n"
+                f"You have been invited by {inviter_label} to join {org_label} on ReconX as a {role}.\n\n"
                 f"Click this one-time link to accept your invitation:\n{invite_url}\n\n"
                 f"Important: Only the verified account registered with {normalized_email} can accept this link, and it works once.\n"
                 f"This invitation will expire in 7 days.\n\n"
-                f"- The ReconX Security Team"
+                f"Best regards,\n{inviter_label}\n{org_label}"
             )
+        safe_org = html.escape(org_label)
+        safe_inviter = html.escape(inviter_label)
         safe_body_html = html.escape(text).replace("\n", "<br/>")
         body_html = (
-            f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0B0B0C;color:#FFFFFF;border-radius:12px;border:1px solid #27272A;'>"
-            f"<h2 style='margin:0 0 12px;color:#C6F432;'>ReconX Organization Invitation</h2>"
+            f"<div style='font-family:Inter,Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#0B0B0C;color:#FFFFFF;border-radius:14px;border:1px solid #27272A;'>"
+            f"<div style='font-size:11px;font-family:monospace;color:#A1A1AA;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;'>{safe_org}</div>"
+            f"<h2 style='margin:0 0 14px;color:#C6F432;'>ReconX Organization Invitation</h2>"
             f"<p style='color:#D4D4D8;line-height:1.6;font-size:14px;'>{safe_body_html}</p>"
             f"<p style='margin:24px 0;'><a href='{safe_url}' style='display:inline-block;padding:12px 22px;background:#C6F432;color:#0B0B0C;font-weight:700;text-decoration:none;border-radius:8px;'>Accept One-Time Invitation</a></p>"
-            f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Restricted to <strong>{safe_email}</strong>. One-time use only; expires in 7 days.</p>"
+            f"<p style='color:#A1A1AA;font-size:12px;margin-top:20px;border-top:1px solid #27272A;padding-top:12px;'>Invited by <strong style='color:#FFFFFF;'>{safe_inviter}</strong> ({safe_org}). Restricted to <strong>{safe_email}</strong> — one-time use only, expires in 7 days.</p>"
             f"</div>"
         )
         sent_ok = await mail_provider.send_mail(

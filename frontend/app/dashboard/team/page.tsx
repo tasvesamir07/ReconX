@@ -63,6 +63,11 @@ export default function TeamManagementPage() {
       if (orgList.length > 0) {
         const activeId = currentOrgId || orgList[0].id;
         setCurrentOrgId(activeId);
+        const active = orgList.find((o) => o.id === activeId) || orgList[0];
+        const inviterName = sessionData.user.display_name || "Organization Moderator";
+        setInviteTemplate(
+          `Hello,\n\nYou have been invited by ${inviterName} to join ${active.name} on ReconX.\n\nClick this one-time verification link to accept and activate your access:\n{{INVITE_LINK}}\n\nNote: This link is restricted to your invited email address and can only be used once.\n\nBest regards,\n${inviterName}\n${active.name}`
+        );
         const memberList = await apiRequest<OrgMember[]>(`/organizations/${activeId}/members`);
         const filtered = memberList.filter((m) => m.email !== "admin@reconx.local");
         setMembers(filtered);

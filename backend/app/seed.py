@@ -104,55 +104,6 @@ def seed_demo_data():
                 membership.status = "active"
 
 
-        # 4. Create Demo Authorization Request & Approved Asset
-        authz_req = db.query(AuthorizationRequest).filter(
-            AuthorizationRequest.organization_id == org.id,
-            AuthorizationRequest.company_name == "Acme Corporation"
-        ).first()
-
-        if not authz_req:
-            authz_req = AuthorizationRequest(
-                organization_id=org.id,
-                requested_by=users_map["analyst@reconx.local"].id,
-                company_name="Acme Corporation",
-                employee_name="Lead Security Analyst",
-                contact_email="analyst@reconx.local",
-                status="approved",
-                requested_scope={
-                    "domains": ["example.com"],
-                    "allow_subdomains": False,
-                    "categories": ["dns", "tls", "http", "headers", "cookies", "server_leak"]
-                },
-                requested_start_at=now - timedelta(days=5),
-                requested_expiry_at=now + timedelta(days=90),
-                ai_extraction_status="completed",
-                ai_extracted_fields={"company": "Acme Corporation", "domains": ["example.com"]},
-                moderator_id=users_map["moderator@reconx.local"].id,
-                moderator_decision_at=now - timedelta(days=5),
-                moderator_reason="Official corporate authorization letter verified."
-            )
-            db.add(authz_req)
-            db.flush()
-
-        asset = db.query(ApprovedAsset).filter(
-            ApprovedAsset.organization_id == org.id,
-            ApprovedAsset.canonical_host == "example.com"
-        ).first()
-
-        if not asset:
-            asset = ApprovedAsset(
-                organization_id=org.id,
-                authorization_request_id=authz_req.id,
-                canonical_host="example.com",
-                scope_type="exact_host",
-                permitted_categories=["dns", "tls", "http", "headers", "cookies", "server_leak"],
-                valid_from=now - timedelta(days=5),
-                expires_at=now + timedelta(days=90),
-                status="active"
-            )
-            db.add(asset)
-            logger.info("Seeded approved asset: example.com")
-
         db.commit()
         logger.info("Demo data seeding completed successfully.")
 

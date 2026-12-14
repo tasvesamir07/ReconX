@@ -39,6 +39,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [redirectTo, setRedirectTo] = useState<string>("");
+  const [isInviteLocked, setIsInviteLocked] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -47,6 +48,9 @@ export default function RegisterPage() {
     const rawRedirect = params.get("redirect") || "";
     if (rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")) {
       setRedirectTo(rawRedirect);
+      if (prefillEmail && rawRedirect.includes("/accept-invite")) {
+        setIsInviteLocked(true);
+      }
     }
   }, []);
 
@@ -247,12 +251,31 @@ export default function RegisterPage() {
                 id="email"
                 type="email"
                 required
+                readOnly={isInviteLocked}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  if (isInviteLocked) return;
+                  setEmail(e.target.value);
+                }}
                 placeholder="analyst@domain.com"
-                className="w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
+                className={`w-full h-12 pl-11 pr-3.5 text-xs sm:text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200 ${
+                  isInviteLocked ? "opacity-80 cursor-not-allowed" : ""
+                }`}
               />
             </div>
+            {isInviteLocked && (
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#C6F432] font-mono">
+                  Email locked to your organization invitation.
+                </span>
+                <Link
+                  href={`/login?redirect=${encodeURIComponent(redirectTo)}&email=${encodeURIComponent(email)}`}
+                  className="text-zinc-300 hover:text-[#C6F432] underline font-semibold"
+                >
+                  Already have an account? Sign in →
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Phone Number */}

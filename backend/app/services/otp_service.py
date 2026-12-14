@@ -56,19 +56,44 @@ class OTPService:
         db.add(otp_record)
         db.commit()
 
-        # Dispatch email
-        subject = "Your ReconX Verification Code" if purpose == "email_verification" else "ReconX Password Reset Code"
+        # Dispatch branded HTML + plain-text email
+        is_verify = purpose == "email_verification"
+        subject = "Your ReconX Verification Code" if is_verify else "ReconX Password Reset Code"
+        heading = "Verify Your ReconX Account" if is_verify else "Reset Your ReconX Password"
+        intro = (
+            "Use the one-time verification code below to confirm your email address and activate your ReconX workspace."
+            if is_verify
+            else "Use the one-time security code below to reset your ReconX account password."
+        )
+        ttl_mins = max(1, settings.OTP_TTL_SECONDS // 60)
         text = (
             f"Hello,\n\n"
             f"Your one-time verification code is: {raw_code}\n\n"
-            f"This code will expire in {settings.OTP_TTL_SECONDS // 60} minutes.\n"
+            f"This code will expire in {ttl_mins} minutes.\n"
             f"If you did not request this, please ignore this email.\n\n"
-            f"— The ReconX Security Team"
+            f"Best regards,\nReconX Security Operations"
+        )
+        body_html = (
+            "<div style='font-family:Inter,Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;padding:28px;background:#0B0B0C;color:#F4F4F5;border-radius:14px;border:1px solid #27272A;'>"
+            "<div style='display:flex;align-items:center;margin-bottom:18px;'>"
+            "<span style='font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;'>Recon<span style='color:#C6F432;'>X</span></span>"
+            "<span style='margin-left:auto;font-size:11px;font-family:monospace;color:#A1A1AA;text-transform:uppercase;letter-spacing:0.08em;'>Security Identity</span>"
+            "</div>"
+            f"<h2 style='margin:0 0 10px;font-size:20px;color:#FFFFFF;'>{heading}</h2>"
+            f"<p style='margin:0 0 22px;color:#D4D4D8;font-size:14px;line-height:1.6;'>{intro}</p>"
+            "<div style='margin:0 0 22px;padding:18px 20px;background:#141416;border:1px solid rgba(198,244,50,0.35);border-radius:12px;text-align:center;'>"
+            "<div style='font-size:11px;font-family:monospace;color:#A1A1AA;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;'>One-Time Verification Code</div>"
+            f"<div style='font-size:30px;font-weight:800;font-family:Consolas,Monaco,monospace;letter-spacing:0.28em;color:#C6F432;'>{raw_code}</div>"
+            "</div>"
+            f"<p style='margin:0 0 12px;color:#A1A1AA;font-size:12px;line-height:1.5;'>This code expires in <strong style='color:#FFFFFF;'>{ttl_mins} minutes</strong> and can only be used once. Never share this code with anyone.</p>"
+            "<p style='margin:0;color:#71717A;font-size:12px;line-height:1.5;border-top:1px solid #27272A;padding-top:14px;'>If you did not request this, you can safely ignore this message.<br/><strong style='color:#D4D4D8;'>Best regards,</strong><br/>ReconX Security Operations</p>"
+            "</div>"
         )
         await mail_provider.send_mail(
             normalized_email,
             subject,
             text,
+            body_html=body_html,
             from_email=settings.EMAIL_FROM_SUPPORT,
         )
         return raw_code

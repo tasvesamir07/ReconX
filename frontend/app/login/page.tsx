@@ -45,6 +45,7 @@ export default function LoginPage() {
   const [autoFilledRole, setAutoFilledRole] = useState<string | null>(null);
   const [isWarmingUp, setIsWarmingUp] = useState(false);
   const [redirectTo, setRedirectTo] = useState<string>("/dashboard");
+  const [emailLocked, setEmailLocked] = useState(false);
   const [oauthProviders, setOauthProviders] = useState<string[]>([]);
 
   useEffect(() => {
@@ -52,6 +53,13 @@ export default function LoginPage() {
     const raw = params.get("redirect") || "";
     if (raw.startsWith("/") && !raw.startsWith("//")) {
       setRedirectTo(raw);
+    }
+    const prefillEmail = params.get("email") || "";
+    if (prefillEmail) {
+      setEmail(prefillEmail);
+      if (raw.includes("/accept-invite")) {
+        setEmailLocked(true);
+      }
     }
 
     const oauthError = params.get("error");
@@ -209,6 +217,7 @@ export default function LoginPage() {
             loading={loading}
             onSubmit={handleSubmit}
             onClearAutofill={() => setAutoFilledRole(null)}
+            emailLocked={emailLocked}
           />
 
           <p className="text-center text-xs text-zinc-400">

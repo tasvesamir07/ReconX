@@ -14,6 +14,7 @@ export interface LoginFormProps {
   onSubmit: (e: React.FormEvent) => void;
   onInputChange?: () => void;
   onClearAutofill?: () => void;
+  emailLocked?: boolean;
 }
 
 export function LoginForm({
@@ -26,6 +27,7 @@ export function LoginForm({
   onSubmit,
   onInputChange,
   onClearAutofill,
+  emailLocked = false,
 }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -66,13 +68,22 @@ export function LoginForm({
               autoComplete="email"
               spellCheck={false}
               required
+              readOnly={emailLocked}
               value={email}
-              onChange={(e) => handleFieldChange(() => setEmail(e.target.value))}
+              onChange={(e) => {
+                if (emailLocked) return;
+                handleFieldChange(() => setEmail(e.target.value));
+              }}
               placeholder="analyst@reconx.local"
-              className="input input-md input-with-icon"
+              className={`input input-md input-with-icon ${emailLocked ? "opacity-80 cursor-not-allowed" : ""}`}
               aria-describedby={error ? "email-error" : undefined}
             />
           </div>
+          {emailLocked && (
+            <p className="text-[11px] text-[#C6F432] mt-1 font-mono">
+              Locked to your organization invitation email.
+            </p>
+          )}
         </div>
 
         <div>

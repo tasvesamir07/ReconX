@@ -74,6 +74,22 @@ export default function AuthorizationsPage() {
   const [actionReason, setActionReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("reconx_active_org_id");
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    const syncWorkspace = () => {
+      if (typeof window !== "undefined") {
+        setActiveOrgId(localStorage.getItem("reconx_active_org_id"));
+      }
+    };
+    window.addEventListener("reconx_workspace_changed", syncWorkspace);
+    return () => window.removeEventListener("reconx_workspace_changed", syncWorkspace);
+  }, []);
 
   async function loadData() {
     try {
@@ -111,11 +127,26 @@ export default function AuthorizationsPage() {
 
   // Dual-Control Governance Check:
   // ONLY Compliance Moderator, Platform Super Admin, or Org Owner/Admin can revoke/delete.
-  // Security Analysts have strictly read-only access to authorized scopes.
+  // Security Analysts in an Organization have read-only scope (org already invited them; no need to upload docs).
   const isPlatformGovernance = user?.platform_role === "SUPER_ADMIN" || user?.platform_role === "MODERATOR";
   const isModerator = user?.platform_role === "MODERATOR";
   const isOrgLeader = orgs.some((o) => o.role === "OWNER" || o.role === "ADMIN");
   const isGovernanceAdmin = isPlatformGovernance || isOrgLeader;
+  const isPersonalMode = !isModerator && user?.platform_role !== "SUPER_ADMIN" && (!activeOrgId || activeOrgId === "solo");
+  const activeOrgObj = !isPersonalMode && activeOrgId ? orgs.find((o) => o.id === activeOrgId) : null;
+  const isInvitedOrgAnalyst = Boolean(activeOrgObj && activeOrgObj.role === "ANALYST" && !isPlatformGovernance);
+
+  const visibleRequests = isPlatformGovernance
+    ? requests
+    : isPersonalMode
+    ? requests.filter((r) => !r.organization_id)
+    : requests.filter((r) => r.organization_id === activeOrgId);
+
+  const visibleAssets = isPlatformGovernance
+    ? assets
+    : isPersonalMode
+    ? assets.filter((a) => !a.organization_id)
+    : assets.filter((a) => a.organization_id === activeOrgId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -282,7 +313,7 @@ export default function AuthorizationsPage() {
             Manage signed company authorization records, moderator-approved testing domains, and access control.
           </p>
         </div>
-        {!isModerator && (
+        {!isModerator && !isInvitedOrgAnalyst && (
           <div className="flex items-center gap-2">
             <Button
               variant="primary"
@@ -373,7 +404,7 @@ export default function AuthorizationsPage() {
             <FileCheck2 className="w-4 h-4" size={18} />
             <span>Submitted Requests &amp; Docs</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
-              {requests.length}
+              {visibleRequests.length}
             </span>
           </button>
           <button
@@ -387,7 +418,7 @@ export default function AuthorizationsPage() {
             <Globe className="w-4 h-4" size={18} />
             <span>Approved Target Domains</span>
             <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 text-current">
-              {assets.length}
+              {visibleAssets.length}
             </span>
           </button>
         </div>
@@ -421,7 +452,7 @@ export default function AuthorizationsPage() {
             <div className="p-6">
               <SkeletonTable rows={3} />
             </div>
-          ) : requests.length === 0 ? (
+          ) : visibleRequests.length === 0 ? (
             <EmptyState
               icon={FileCheck2}
               title="No Authorization Records Found"
@@ -442,7 +473,7 @@ export default function AuthorizationsPage() {
             />
           ) : (
             <div className="divide-y divide-white/5">
-              {requests.map((req) => (
+              {visibleRequests.map((req) => (
                 <div key={req.id} className="p-6 space-y-4 hover:bg-white/[0.02] transition-all duration-200">
                   {/* Card Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -536,7 +567,7 @@ export default function AuthorizationsPage() {
                           AI Check: {req.ai_extraction_status || "pending"}
                         </span>
                       </div>
-                      {!isModerator && (
+                      {!isModerator && !isInvitedOrgAnalyst && (
                         <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-ink cursor-pointer transition-all duration-200">
                           <Upload className="w-4 h-4 text-[#C6F432]" size={18} />
                           <span>{uploadingForId === req.id ? "Uploading..." : "Upload Document"}</span>
@@ -641,7 +672,7 @@ export default function AuthorizationsPage() {
             <div className="p-6">
               <SkeletonTable rows={3} />
             </div>
-          ) : assets.length === 0 ? (
+          ) : visibleAssets.length === 0 ? (
             <EmptyState
               icon={Globe}
               title="No Authorized Assets Registered"
@@ -662,7 +693,7 @@ export default function AuthorizationsPage() {
             />
           ) : (
             <div className="divide-y divide-white/5">
-              {assets.map((asset) => (
+              {visibleAssets.map((asset) => (
                 <div key={asset.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-all duration-200">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center space-x-2.5">
