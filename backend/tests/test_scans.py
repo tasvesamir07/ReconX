@@ -13,7 +13,7 @@ def create_verified_user(client, email, password, name, role="USER"):
     })
     import re
     latest_email = LocalMailProvider.sent_emails[-1]
-    match = re.search(r"code is: (\d{6})", latest_email["text"])
+    match = re.search(r"code is: ([A-Z0-9]{6})", latest_email["text"])
     client.post("/api/v1/auth/verify-email", json={"email": email, "otp": match.group(1)})
     login_resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     return login_resp.cookies["reconx_session"]

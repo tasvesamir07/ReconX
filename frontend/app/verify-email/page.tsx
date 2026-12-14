@@ -84,7 +84,7 @@ function VerifyEmailContent() {
           <Mail className="w-6 h-6" aria-hidden="true" />
         </div>
         <h1 className="text-display-sm font-bold text-text tracking-tight">Verify Your Email</h1>
-        <p className="text-body-xs text-text-muted mt-1">Enter the 6-digit verification code sent to your email</p>
+        <p className="text-body-xs text-text-muted mt-1">Enter the 6-character alphanumeric code sent to your email</p>
       </div>
 
       {error && (
@@ -128,7 +128,7 @@ function VerifyEmailContent() {
 
         <div>
           <label htmlFor="verify-otp" className="label label-md">
-            6-Digit One-Time Code
+            6-Character Verification Code
           </label>
           <input
             id="verify-otp"
@@ -138,8 +138,8 @@ function VerifyEmailContent() {
             required
             maxLength={6}
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-            placeholder="123456"
+            onChange={(e) => setOtp(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            placeholder="A7K9M2"
             className="input input-md text-center tracking-widest font-mono text-display-sm text-accent"
           />
         </div>

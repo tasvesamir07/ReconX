@@ -71,6 +71,7 @@ class OTPService:
     @staticmethod
     def verify_otp(db: Session, email: str, raw_code: str, purpose: str) -> EmailOTP:
         normalized_email = email.strip().lower()
+        normalized_code = raw_code.strip().upper()
         now = utc_now()
 
         otp_record = db.query(EmailOTP).filter(
@@ -93,7 +94,7 @@ class OTPService:
             raise ReconXException(429, "MAX_ATTEMPTS_EXCEEDED", "Too many invalid attempts. Code invalidated.")
 
         # Constant-time verify
-        expected_hash = hash_token(raw_code.strip())
+        expected_hash = hash_token(normalized_code)
         if not constant_time_compare(expected_hash, otp_record.otp_hash):
             otp_record.attempt_count += 1
             db.commit()

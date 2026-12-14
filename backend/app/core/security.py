@@ -29,11 +29,18 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 def generate_otp_code(digits: int = 6) -> str:
-    """Generates a cryptographically secure numeric OTP."""
-    # e.g., 6 digits between 100000 and 999999
-    lower = 10 ** (digits - 1)
-    upper = (10 ** digits) - 1
-    return str(secrets.randbelow(upper - lower + 1) + lower)
+    """Generates a cryptographically secure 6-character mixed alphanumeric OTP."""
+    letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+    nums = "23456789"
+    all_chars = letters + nums
+    rng = secrets.SystemRandom()
+    if digits >= 4:
+        chars = [rng.choice(letters), rng.choice(letters), rng.choice(nums), rng.choice(nums)]
+        chars.extend(rng.choice(all_chars) for _ in range(digits - 4))
+    else:
+        chars = [rng.choice(all_chars) for _ in range(digits)]
+    rng.shuffle(chars)
+    return "".join(chars)
 
 def constant_time_compare(val1: str, val2: str) -> bool:
     """Compares two strings in constant time."""

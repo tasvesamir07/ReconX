@@ -60,6 +60,41 @@ function AcceptInviteContent() {
         if (!active) return;
         setPreview(invPreview);
         setCurrentUser(sessionData?.user || null);
+
+        if (invPreview.status === "valid") {
+          const inviteReturnPath = `/accept-invite?token=${encodeURIComponent(token)}`;
+          if (!sessionData?.user) {
+            // Take invited user straight to Sign Up with their invited email pre-filled
+            router.replace(
+              `/register?redirect=${encodeURIComponent(inviteReturnPath)}&email=${encodeURIComponent(invPreview.invited_email)}`
+            );
+            return;
+          }
+          if (sessionData.user.email.toLowerCase() === invPreview.invited_email.toLowerCase()) {
+            // Auto-accept membership when signed in with the matching invited email
+            setAccepting(true);
+            try {
+              await apiRequest("/organizations/invitations/accept", {
+                method: "POST",
+                body: JSON.stringify({ token }),
+              });
+              if (!active) return;
+              setAccepted(true);
+              setTimeout(() => {
+                router.push("/dashboard/team");
+              }, 1000);
+            } catch (acceptErr: any) {
+              if (!active) return;
+              setAcceptError(
+                acceptErr instanceof ReconXApiError
+                  ? acceptErr.message
+                  : "Unable to accept invitation. Please verify your account email."
+              );
+            } finally {
+              if (active) setAccepting(false);
+            }
+          }
+        }
       } catch (err: any) {
         if (!active) return;
         setPreviewError(

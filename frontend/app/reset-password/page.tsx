@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
     setError(null);
 
     if (otp.trim().length !== 6) {
-      setError("Enter the 6-digit code from your email.");
+      setError("Enter the 6-character alphanumeric code from your email.");
       return;
     }
     if (password.length < 8) {
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
 
             <div>
               <label htmlFor="otp" className="block text-xs font-semibold text-zinc-300 mb-1">
-                6-Digit Reset Code *
+                6-Character Alphanumeric Reset Code *
               </label>
               <div className="relative">
                 <KeyRound
@@ -153,14 +153,13 @@ export default function ResetPasswordPage() {
                 <input
                   id="otp"
                   type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
+                  pattern="[A-Za-z0-9]{6}"
                   maxLength={6}
                   required
                   autoComplete="one-time-code"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  placeholder="000000"
+                  onChange={(e) => setOtp(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                  placeholder="A7K9M2"
                   className="w-full h-12 pl-11 pr-3.5 text-sm tracking-[0.4em] font-mono rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#C6F432]/60 focus:ring-1 focus:ring-[#C6F432]/40 transition-colors duration-200"
                 />
               </div>

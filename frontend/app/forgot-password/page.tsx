@@ -80,8 +80,8 @@ export default function ForgotPasswordPage() {
               Reset your password
             </h1>
             <p className="text-sm text-zinc-400">
-              Enter the email address tied to your operator account. We will send a
-              one-time verification code if the address is registered.
+              Enter the verified email address tied to your account. We will verify your
+              registration and send a 6-character alphanumeric OTP code.
             </p>
           </div>
 

@@ -103,7 +103,9 @@ def create_scan(
             asset.authorization_request is not None
             and asset.authorization_request.requested_by == user.id
         )
-        if role is None and not is_direct_requester:
+        # is_direct_requester only applies to personal (org-less) assets.
+        # For org-owned assets, active membership is required.
+        if role is None and not is_direct_requester and (asset.organization_id is not None):
             raise PermissionDeniedError("You are not a member of this organization.")
         if role == "VIEWER":
             raise PermissionDeniedError("Viewers have read-only access and cannot create security assessments.")
@@ -609,7 +611,10 @@ def delete_scan(
     if is_moderator and not is_org_moderator:
         mod_org_ids = [
             m.organization_id
-            for m in db.query(OrganizationMembership).filter(OrganizationMembership.user_id == user.id).all()
+            for m in db.query(OrganizationMembership).filter(
+                OrganizationMembership.user_id == user.id,
+                OrganizationMembership.status == "active",
+            ).all()
         ]
         if scan.organization_id is None or not mod_org_ids:
             is_org_moderator = True
@@ -620,6 +625,16 @@ def delete_scan(
             ).first()
             if shared_member:
                 is_org_moderator = True
+
+    if is_moderator and not is_org_moderator:
+        # MODERATOR without org moderator status for this scan's org:
+        # they can only delete their own scans (requester), not scans from other orgs
+        if not is_requester:
+            raise PermissionDeniedError(
+                "Compliance Moderators can only delete assessments within their organization."
+            )
+    # If we reach here and is_org_moderator is still False, the user is not
+    # authorized to delete this scan (the checks above already handled it)
 
     if is_super_admin or is_org_moderator:
         return _execute_scan_deletion(

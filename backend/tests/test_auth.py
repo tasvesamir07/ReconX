@@ -22,7 +22,7 @@ def test_full_auth_flow(client):
     assert latest_email["to"] == email
     # Extract 6-digit code from email text
     import re
-    match = re.search(r"code is: (\d{6})", latest_email["text"])
+    match = re.search(r"code is: ([A-Z0-9]{6})", latest_email["text"])
     assert match is not None
     otp_code = match.group(1)
 

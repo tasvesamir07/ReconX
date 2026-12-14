@@ -10,7 +10,7 @@ def register_and_login(client, email, password, name):
         "display_name": name
     })
     latest_email = LocalMailProvider.sent_emails[-1]
-    match = re.search(r"code is: (\d{6})", latest_email["text"])
+    match = re.search(r"code is: ([A-Z0-9]{6})", latest_email["text"])
     otp_code = match.group(1)
     client.post("/api/v1/auth/verify-email", json={"email": email, "otp": otp_code})
     login_resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})

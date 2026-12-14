@@ -211,9 +211,18 @@ async def forgot_password(
 ):
     await CaptchaService.verify(data.captcha_token, client_ip(request))
     user = db.query(User).filter(User.email == data.email.strip().lower()).first()
-    if user:
-        await OTPService.create_and_send_otp(db, user.email, "password_reset", str(user.id))
-    return {"message": "If this email is registered, a password reset code has been sent."}
+    if not user:
+        from app.core.exceptions import NotFoundError
+        raise NotFoundError("No account found with this email address.")
+    if not user.email_verified_at:
+        from app.core.exceptions import ReconXException
+        raise ReconXException(
+            400,
+            "EMAIL_NOT_VERIFIED",
+            "Please verify your email address before resetting your password.",
+        )
+    await OTPService.create_and_send_otp(db, user.email, "password_reset", str(user.id))
+    return {"message": "A 6-character verification code has been sent to your email."}
 
 @router.post("/reset-password", dependencies=[Depends(limit_auth_requests)])
 def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):

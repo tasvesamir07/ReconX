@@ -301,7 +301,7 @@ export default function TeamManagementPage() {
 
       {/* Moderation Controls: Only visible to Organization Moderator / Admin */}
       {isOrgModerator ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="max-w-2xl">
           {/* Invite Member */}
           <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
             <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
@@ -440,42 +440,6 @@ export default function TeamManagementPage() {
                 )}
               </div>
             )}
-          </div>
-
-          {/* Accept Token */}
-          <div className="p-6 rounded-2xl border border-white/10 dark-card shadow-2xl space-y-4 transition-all duration-200 hover:border-white/15">
-            <div className="flex items-center space-x-3 font-bold text-white text-sm sm:text-base">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0">
-                <Key className="w-5 h-5 text-cyan-400" size={20} />
-              </div>
-              <span>Redeem Workspace Invitation</span>
-            </div>
-            <form onSubmit={handleAcceptInvite} className="space-y-3">
-              <div>
-                <label htmlFor="acceptToken" className="block text-xs font-semibold text-zinc-300 mb-1">
-                  64-Character Invitation Token
-                </label>
-                <input
-                  id="acceptToken"
-                  type="text"
-                  required
-                  value={acceptToken}
-                  onChange={(e) => setAcceptToken(e.target.value)}
-                  placeholder="Paste token received via email..."
-                  className="w-full font-mono text-xs rounded-xl border border-white/10 bg-[#18181B] px-3.5 py-2 text-white placeholder:text-zinc-500 focus:border-[#C6F432]/50 focus:outline-none focus:ring-1 focus:ring-[#C6F432]/30 transition"
-                />
-              </div>
-              <p className="text-[11px] text-zinc-500 leading-relaxed font-sans">
-                Accepting an invitation binds an account to this organization workspace.
-              </p>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full min-h-[40px] py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-semibold transition-all duration-200 disabled:opacity-50"
-              >
-                {loading ? "Joining..." : "Join Organization Workspace"}
-              </button>
-            </form>
           </div>
         </div>
       ) : null}
